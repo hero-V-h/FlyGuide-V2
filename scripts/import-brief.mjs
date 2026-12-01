@@ -485,7 +485,10 @@ for (const b of bullets) {
 }
 // Regulation ids named by waters but defined only as prose stay out; the validator reports them.
 for (const g of regulations) {
-  if (!g.jurisdiction.country) g.jurisdiction.country = g.id.slice(0, 2).toUpperCase();
+  // the id's own country prefix (sd_, eh_, mr_…) wins over the section the row sat in
+  const pre = g.id.slice(0, 2).toUpperCase();
+  if (C[pre] && /^[a-z]{2}_/.test(g.id) && g.jurisdiction.country !== pre) { log.notes.push(`Regulation ${g.id}: country ${g.jurisdiction.country} → ${pre} (id prefix)`); g.jurisdiction.country = pre; }
+  if (!g.jurisdiction.country) g.jurisdiction.country = pre;
   if (!g.confidence) g.confidence = g.flags.includes('nodata') ? 'none' : g.flags.some((f) => ['aggregator', 'unverified'].includes(f)) ? 'low' : 'medium';
   if (/draft/i.test(g.licence.costText + ' ' + g.text) && !g.flags.includes('draft')) g.flags.push('draft');
   if (/expired/i.test(g.licence.costText + ' ' + g.text + ' ' + (g.flagNote || '')) && !g.flags.includes('expired')) g.flags.push('expired');
@@ -616,9 +619,18 @@ for (const t of byHead(/^key \(v19\)\|add species/)) for (const row of t.rows) f
 const tackle = [];
 for (const t of byHead(/^id\|species\|context\|rod\|line/)) for (const row of t.rows) { const [id, sp, ctx, rod, line, leader, tip, hooks, notes, src] = row; tackle.push({ id: clean(id), species: speciesCell(sp), context: val(ctx), rod: val(rod), line: val(line), leader: val(leader), tippet: val(tip), wire: '', backing: '', hooks: val(hooks), notes: val(notes), evidence: 'guide-consensus', flags: flagsIn(notes), sources: clean(src).split(/,\s*/).filter(Boolean) }); }
 for (const t of byHead(/^id\|species\|rod\|line \/ backing/)) for (const row of t.rows) { const [id, sp, rod, line, leader, hooks, src] = row; tackle.push({ id: clean(id), species: speciesCell(sp), context: 'saltwater', rod: val(rod), line: val(line), leader: val(leader), tippet: '', wire: '', backing: '', hooks: val(hooks), notes: '', evidence: 'guide-consensus', flags: [], sources: clean(src).split(/,\s*/).filter(Boolean) }); }
-for (const t of byHead(/^tackleid · variant\|rod/)) for (const row of t.rows) { const [id, rod, line, leader, bite, hooks, fl, src] = row; tackle.push({ id: clean(id).split(/\s*·\s*/).join('__').replace(/\s+/g, '_'), species: [], context: clean(id), rod: val(rod), line: val(line), leader: val(leader), tippet: val(bite), wire: '', backing: '', hooks: val(hooks), notes: val(fl) ? 'Flies: ' + clean(fl) : '', evidence: 'guide-consensus', flags: [], sources: sourcesCell(src) }); }
+// 13.35 rows are "tackle_gt · flats_yd" (species from the base key, or the listed keys in brackets)
+const TACKLE_BASE = { triggerfish: ['trigger_titan', 'trigger_yellowmargin'], kob: ['dusky_kob'], jacks: ['jack_crevalle', 'longfin_jack'] };
+for (const t of byHead(/^tackleid · variant\|rod/)) for (const row of t.rows) {
+  const [id, rod, line, leader, bite, hooks, fl, src] = row;
+  const raw = clean(id), m = /^tackle_([a-z_]+)\s*·\s*(.*)$/.exec(raw) || [null, raw.replace(/^tackle_/, ''), ''];
+  const paren = /\(([^)]*)\)/.exec(m[2]);
+  const keys = paren && /_/.test(paren[1]) ? paren[1].split(/,\s*/).map((x) => x.trim()) : (TACKLE_BASE[m[1]] || [m[1]]);
+  const variant = m[2].replace(/\([^)]*\)/, '').replace(/[^a-z0-9]+/gi, '_').replace(/^_|_$/g, '').toLowerCase() || 'general';
+  tackle.push({ id: `tackle_${m[1]}__${variant}`, species: keys, context: (m[2].replace(/\([^)]*\)/, '').trim() || 'general') + (paren && !/_/.test(paren[1]) ? ' (' + paren[1] + ')' : ''), rod: val(rod), line: val(line), leader: val(leader), tippet: val(bite), wire: '', backing: '', hooks: val(hooks), notes: val(fl) ? 'Flies: ' + clean(fl) : '', evidence: 'guide-consensus', flags: [], sources: sourcesCell(src) });
+}
 const tigerBox = tables.find((t) => sig(t) === 'item|value' && /tackle_tiger/.test(t.label));
-if (tigerBox) { const v = Object.fromEntries(tigerBox.rows.map((r2) => [clean(r2[0]).toLowerCase(), r2[1]])); tackle.push({ id: 'tackle_tiger', species: ['tigerfish'], context: 'big rivers', rod: clean(v.rod), line: clean(v.lines), leader: '', tippet: '', wire: clean(v['bite tippet']), backing: '', hooks: '', notes: 'Flies: ' + clean(v.flies), evidence: 'inferred', flags: ['inferred'], sources: sourcesCell(v.source) }); }
+if (tigerBox && !tackle.some((t) => t.id === 'tackle_tiger')) { const v = Object.fromEntries(tigerBox.rows.map((r2) => [clean(r2[0]).toLowerCase(), r2[1]])); tackle.push({ id: 'tackle_tiger', species: ['tigerfish'], context: 'big rivers', rod: clean(v.rod), line: clean(v.lines), leader: '', tippet: '', wire: clean(v['bite tippet']), backing: '', hooks: '', notes: 'Flies: ' + clean(v.flies), evidence: 'inferred', flags: ['inferred'], sources: sourcesCell(v.source) }); }
 const knots = [];
 for (const t of byHead(/^id\|material\|connection\|knot/)) for (const row of t.rows) knots.push({ id: clean(row[0]), material: val(row[1]), connection: val(row[2]), knot: val(row[3]), notes: val(row[4]), evidence: clean(row[5]), source: clean(row[6]) });
 const techniques = [];
@@ -627,6 +639,12 @@ for (const t of byHead(/^species\|note\|source/)) for (const row of t.rows) tech
 // ── Hatch and food calendars (14.3) ──
 const hatch = [];
 for (const t of tables.filter((t) => /^14\.3/.test(t.h4))) hatch.push({ section: t.h4, header: t.header.map(clean), rows: t.rows.map((row) => row.map(clean)) });
+// 14.3c is a bullet list, not a table
+{
+  const i = MD.findIndex((l) => /^#### 14\.3c/.test(l)), items = [];
+  for (let j = i + 1; j < MD.length && !/^#/.test(MD[j]); j++) if (/^- /.test(MD[j])) items.push(clean(MD[j].slice(2)));
+  if (i > -1) hatch.push({ section: clean(MD[i].slice(5)), header: ['note'], rows: items.map((x) => [x]), bullets: true });
+}
 const tigerCalendars = (byHead(/^system\|poor \/ flood\|best/)[0] || { rows: [] }).rows.map((row) => ({ system: clean(row[0]), poor: clean(row[1]), best: clean(row[2]), notes: val(row[3]), sources: clean(row[4]).split(/,\s*/) }));
 
 // ── Rollout (§21) and market figures ──

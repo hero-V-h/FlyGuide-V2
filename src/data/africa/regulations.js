@@ -3842,7 +3842,7 @@ var AFRICA_REGULATIONS = [
  {
   "id": "tz_marine_parks_fees",
   "jurisdiction": {
-   "country": "KE",
+   "country": "TZ",
    "province": null,
    "park": null,
    "club": null,
@@ -4188,7 +4188,7 @@ var AFRICA_REGULATIONS = [
  {
   "id": "sd_dungonab_np",
   "jurisdiction": {
-   "country": "EG",
+   "country": "SD",
    "province": null,
    "park": null,
    "club": null,
@@ -4863,7 +4863,7 @@ var AFRICA_REGULATIONS = [
  {
   "id": "eh_dakhla_licence",
   "jurisdiction": {
-   "country": "MA",
+   "country": "EH",
    "province": null,
    "park": null,
    "club": null,

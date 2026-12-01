@@ -22,12 +22,12 @@ function buildRules(){
   if (areas.length > 1) h += '<div class="press-row seg rules-areas" role="group" aria-label="Province, park or club">' + ['all'].concat(areas).map(function(a){ return '<button type="button" class="press-btn' + (rulesArea === a ? ' active' : '') + '" aria-pressed="' + (rulesArea === a) + '" onclick="rulesArea=this.getAttribute(\'data-a\');buildRules()" data-a="' + esc(a) + '">' + esc(a === 'all' ? 'All' : a.length > 34 ? a.slice(0, 32) + '…' : a) + '</button>'; }).join('') + '</div>';
   if (iso === 'ZA') h += '<div class="dffe-box">' + ic('link') + '<div><a class="btn btn-primary btn-sm" href="https://fishing.dffe.gov.za" target="_blank" rel="noopener">Buy your DFFE permit</a> <span class="body-6">or at any Post Office. The portal may not download permits on iPhone or iPad; use Chrome on Android or Windows. <a href="https://www.theatlanticdrift.co.za/guides/fishing-permit" target="_blank" rel="noopener">Source</a></span></div></div>';
   h += '<div class="rules-grid">' + regs.filter(function(g){ return rulesArea === 'all' || areaOf(g) === rulesArea; }).map(rulesCard).join('') + '</div>';
-  var ops = AFRICA_OPERATORS.filter(function(o){ return (o.countries || []).indexOf(iso) > -1 && o.kind !== 'research'; }).slice(0, 40);
+  var ops = operatorsFor({ country: iso }).sort(function(a, b){ return (a.url ? 0 : 1) - (b.url ? 0 : 1) || (a.name < b.name ? -1 : 1); });
   var blockedCountry = !!countryBlock(iso);
   if (ops.length){
-    h += '<div class="sec-head"><span class="sec-label">Clubs, operators and authorities</span></div><div class="ops-list">';
-    h += ops.map(function(o){ return '<div class="op-row"><div><b>' + esc(o.name) + '</b><span class="caption-5 muted"> · ' + esc(o.kind) + ' · ' + esc(o.status) + '</span></div>' + (blockedCountry ? '' : (o.contact ? '<div class="caption-5">' + esc(o.contact) + '</div>' : '') + (o.url ? '<a class="caption-5" href="' + esc(o.url) + '" target="_blank" rel="noopener">' + esc(o.url.replace(/^https?:\/\/(www\.)?/, '').replace(/\/$/, '')) + '</a>' : '')) + '</div>'; }).join('');
-    h += '</div><p class="caption-5 muted">Prices and seasons change. Confirm with the operator.</p>';
+    h += '<div class="sec-head"><span class="sec-label">Clubs, operators and authorities · ' + ops.length + '</span></div><div class="rules-grid">';
+    h += ops.map(function(o){ return operatorCard(o, blockedCountry); }).join('');
+    h += '</div>';
   }
   document.getElementById('rules-content').innerHTML = h;
   buildPermitWallet();

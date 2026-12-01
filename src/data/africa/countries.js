@@ -354,8 +354,7 @@ var AFRICA_COUNTRIES = [
    "ke_county",
    "ke_kws",
    "ke_kws_mpa_anchoring",
-   "ke_county_licence",
-   "tz_marine_parks_fees"
+   "ke_county_licence"
   ],
   "hazardIds": [
    "hz_ke_fcdo",
@@ -390,7 +389,8 @@ var AFRICA_COUNTRIES = [
   ],
   "regulationIds": [
    "tz_national",
-   "tz_kili"
+   "tz_kili",
+   "tz_marine_parks_fees"
   ],
   "hazardIds": [
    "hz_tz_kilombero",
@@ -547,7 +547,6 @@ var AFRICA_COUNTRIES = [
   "regulationIds": [
    "eg_nasser",
    "eg_red_sea",
-   "sd_dungonab_np",
    "eg_red_sea_rules"
   ],
   "hazardIds": [
@@ -580,8 +579,7 @@ var AFRICA_COUNTRIES = [
   ],
   "regulationIds": [
    "ma_anef",
-   "ma_marine_licence",
-   "eh_dakhla_licence"
+   "ma_marine_licence"
   ],
   "hazardIds": [],
   "notCovered": [],
@@ -604,7 +602,8 @@ var AFRICA_COUNTRIES = [
   "advisoryNote": "block east of the Berm",
   "regionKeys": [],
   "regulationIds": [
-   "eh_dakhla"
+   "eh_dakhla",
+   "eh_dakhla_licence"
   ],
   "hazardIds": [
    "hz_eh_berm",
@@ -704,7 +703,9 @@ var AFRICA_COUNTRIES = [
   "regionKeys": [
    "sd_nubian"
   ],
-  "regulationIds": [],
+  "regulationIds": [
+   "sd_dungonab_np"
+  ],
   "hazardIds": [
    "hz_sd_fcdo",
    "hz_sd_coral"

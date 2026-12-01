@@ -281,6 +281,30 @@ var AFRICA_HATCH = {
      "use 14.2.5 calendars and tide/flow rules; hide the hatch tab"
     ]
    ]
+  },
+  {
+   "section": "14.3c SA streams (generic) — fosaf_trout",
+   "header": [
+    "note"
+   ],
+   "rows": [
+    [
+     "Headwaters: flattened mayfly nymphs, rock-attaching caddis, blackfly, net-winged midges, terrestrials."
+    ],
+    [
+     "Middle reaches: mayflies (Baetids common), caddis, dragonflies, midges, minnows, crabs, frogs."
+    ],
+    [
+     "Spring: peak insect activity late afternoon and dusk. Autumn: terrestrials peak; winged ants matter."
+    ],
+    [
+     "Summer: fish dawn; fish go deep by day."
+    ],
+    [
+     "W Cape rivers run full in spring after winter rain; other regions low and stable in spring."
+    ]
+   ],
+   "bullets": true
   }
  ],
  "tigerSystems": [

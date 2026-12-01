@@ -1040,3 +1040,18 @@ textarea{min-height:96px;resize:vertical}
 /* Phones: country chips carry the name only, so more of them fit on the Africa view */
 @media (max-width:639px){ .mk-country .mk-text > span{display:none} .mk-country .mk-text b{font-size:13px;line-height:16px} }
 #permit-wallet{margin-top:var(--s-500)}
+/* Tackle and operator blocks (collapsible), My data */
+.tackle-block{border:1px solid var(--border);border-radius:var(--r-lg);background:var(--surface);margin-top:var(--s-100)}
+.tackle-block summary{display:flex;align-items:center;gap:var(--s-75);min-height:44px;padding:0 var(--s-200);cursor:pointer;font-size:14px;line-height:20px;font-weight:700;list-style:none}
+.tackle-block summary::-webkit-details-marker{display:none}
+.tackle-block summary svg{width:16px;height:16px;color:var(--olive);flex-shrink:0}
+.tackle-block summary::after{content:'';margin-left:auto;width:8px;height:8px;border-right:2px solid var(--ink-3);border-bottom:2px solid var(--ink-3);transform:rotate(45deg) translateY(-2px);transition:transform 200ms var(--ease-out)}
+.tackle-block[open] summary::after{transform:rotate(-135deg)}
+.tackle-list{display:grid;gap:var(--s-100);padding:0 var(--s-100) var(--s-100)}
+.tackle-list .rules-card{padding:var(--s-200)}
+.acct-action-btn.danger{color:var(--rust);border-color:var(--rust)}
+.my-data{margin:var(--s-200) 0;text-align:left}
+#acct-sheet-body .field{margin:var(--s-200) 0 var(--s-100);text-align:left}
+@media (prefers-reduced-motion: reduce){ .tackle-block summary::after{transition:none} }
+/* The side panel scrolls; its cards keep their full height (open tackle and operator blocks included) */
+.map-side > *,.venue-detail > *{flex-shrink:0}

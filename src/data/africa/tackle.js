@@ -597,8 +597,10 @@ var AFRICA_TACKLE = {
   },
   {
    "id": "tackle_gt__flats_yd",
-   "species": [],
-   "context": "tackle_gt · flats_yd",
+   "species": [
+    "gt"
+   ],
+   "context": "flats_yd",
    "rod": "9 ft 11 wt for most flats; 12 wt for the biggest fish, boats and structure; 10 wt for smaller fish",
    "line": "GT tropical floating; about 300 yd of backing",
    "leader": "Straight, untapered 8–9 ft of 80/100/130 lb mono or fluoro (150 lb rarely)",
@@ -615,8 +617,10 @@ var AFRICA_TACKLE = {
   },
   {
    "id": "tackle_gt__flats_aardvark",
-   "species": [],
-   "context": "tackle_gt · flats_aardvark",
+   "species": [
+    "gt"
+   ],
+   "context": "flats_aardvark",
    "rod": "9 ft 12 wt (11 wt on white sand or in lagoons)",
    "line": "Tropical line with ≥50 lb core and 50 lb+ braided loops; ≥300 yd of 80 lb gel-spun with a double-looped Bimini",
    "leader": "8–9 ft of 130 lb (1 mm) soft mono; 80 or 60 lb on white sand",
@@ -633,8 +637,10 @@ var AFRICA_TACKLE = {
   },
   {
    "id": "tackle_gt__seychelles",
-   "species": [],
-   "context": "tackle_gt · seychelles",
+   "species": [
+    "gt"
+   ],
+   "context": "seychelles",
    "rod": "9 ft 11–12 wt",
    "line": "Optional 500–700 grain sinking line",
    "leader": "Tippet 80–130 lb",
@@ -651,8 +657,10 @@ var AFRICA_TACKLE = {
   },
   {
    "id": "tackle_gt__farquhar",
-   "species": [],
-   "context": "tackle_gt · farquhar",
+   "species": [
+    "gt"
+   ],
+   "context": "farquhar",
    "rod": "2 × 9 ft 12 wt (also for bluefin, barracuda, bluewater)",
    "line": "WF tropical floating; 300 m of 80 lb braid",
    "leader": "130 lb Shilton mono",
@@ -669,8 +677,10 @@ var AFRICA_TACKLE = {
   },
   {
    "id": "tackle_gt__sa_surf",
-   "species": [],
-   "context": "tackle_gt · sa_surf",
+   "species": [
+    "gt"
+   ],
+   "context": "sa_surf",
    "rod": "12 wt",
    "line": "20 kg intermediate (5–6 cm/s) or sinking (13–15 cm/s); ≥200 m of 25 kg backing",
    "leader": "1 m of 18 kg mono",
@@ -687,8 +697,10 @@ var AFRICA_TACKLE = {
   },
   {
    "id": "tackle_bonefish__flycastaway",
-   "species": [],
-   "context": "tackle_bonefish · flycastaway",
+   "species": [
+    "bonefish"
+   ],
+   "context": "flycastaway",
    "rod": "9 ft 9 wt fast",
    "line": "9 wt tropical; 250+ yd of 50 lb gel-spun",
    "leader": "9 ft 16 lb fluoro (heavier in the Seychelles)",
@@ -705,8 +717,10 @@ var AFRICA_TACKLE = {
   },
   {
    "id": "tackle_bonefish__yd",
-   "species": [],
-   "context": "tackle_bonefish · yd",
+   "species": [
+    "bonefish"
+   ],
+   "context": "yd",
    "rod": "9 ft 9 wt",
    "line": "200–250 yd of 30–50 lb backing",
    "leader": "9–10 ft, 16 lb",
@@ -724,8 +738,10 @@ var AFRICA_TACKLE = {
   },
   {
    "id": "tackle_bonefish__fosaf",
-   "species": [],
-   "context": "tackle_bonefish · fosaf",
+   "species": [
+    "bonefish"
+   ],
+   "context": "fosaf",
    "rod": "8–9 wt",
    "line": "",
    "leader": "6–10 kg fluoro",
@@ -742,8 +758,10 @@ var AFRICA_TACKLE = {
   },
   {
    "id": "tackle_bonefish__farquhar",
-   "species": [],
-   "context": "tackle_bonefish · farquhar",
+   "species": [
+    "bonefish"
+   ],
+   "context": "farquhar",
    "rod": "2 × 9 ft 9 wt (shared with permit)",
    "line": "200–300 m of 50 lb braid",
    "leader": "Tippets 15/20/25/30 lb fluoro (sheet-wide)",
@@ -760,8 +778,10 @@ var AFRICA_TACKLE = {
   },
   {
    "id": "tackle_permit__yd",
-   "species": [],
-   "context": "tackle_permit · yd",
+   "species": [
+    "permit"
+   ],
+   "context": "yd",
    "rod": "9–10 wt",
    "line": "",
    "leader": "10–12 ft, 12 lb",
@@ -779,8 +799,10 @@ var AFRICA_TACKLE = {
   },
   {
    "id": "tackle_permit__blue_safari",
-   "species": [],
-   "context": "tackle_permit · blue_safari",
+   "species": [
+    "permit"
+   ],
+   "context": "blue_safari",
    "rod": "8–9 wt",
    "line": "Tropical floating; 300 yd of 50 lb backing",
    "leader": "",
@@ -797,8 +819,10 @@ var AFRICA_TACKLE = {
   },
   {
    "id": "tackle_permit__farquhar",
-   "species": [],
-   "context": "tackle_permit · farquhar",
+   "species": [
+    "permit"
+   ],
+   "context": "farquhar",
    "rod": "9 ft 9 wt",
    "line": "200–300 m of 50 lb braid",
    "leader": "",
@@ -815,8 +839,10 @@ var AFRICA_TACKLE = {
   },
   {
    "id": "tackle_milkfish__yd",
-   "species": [],
-   "context": "tackle_milkfish · yd",
+   "species": [
+    "milkfish"
+   ],
+   "context": "yd",
    "rod": "10 wt",
    "line": "",
    "leader": "— (leader length not sourced)",
@@ -833,8 +859,10 @@ var AFRICA_TACKLE = {
   },
   {
    "id": "tackle_milkfish__blue_safari",
-   "species": [],
-   "context": "tackle_milkfish · blue_safari",
+   "species": [
+    "milkfish"
+   ],
+   "context": "blue_safari",
    "rod": "9–10 wt (Farquhar: 9 ft 10 wt)",
    "line": "Tropical floating; 300 yd of 50 lb backing (Farquhar: 300 m of 50 lb braid)",
    "leader": "",
@@ -852,8 +880,11 @@ var AFRICA_TACKLE = {
   },
   {
    "id": "tackle_triggerfish__yd",
-   "species": [],
-   "context": "tackle_triggerfish · yd",
+   "species": [
+    "trigger_titan",
+    "trigger_yellowmargin"
+   ],
+   "context": "yd",
    "rod": "9–10 wt",
    "line": "",
    "leader": "10–12 ft, 20 lb fluoro",
@@ -871,8 +902,11 @@ var AFRICA_TACKLE = {
   },
   {
    "id": "tackle_triggerfish__aardvark",
-   "species": [],
-   "context": "tackle_triggerfish · aardvark",
+   "species": [
+    "trigger_titan",
+    "trigger_yellowmargin"
+   ],
+   "context": "aardvark",
    "rod": "9 wt (sometimes 8 wt); Farquhar 9 ft 10 wt",
    "line": "Farquhar: 300 m of 50 lb braid",
    "leader": "12 ft tapered, 16–20 lb",
@@ -890,8 +924,11 @@ var AFRICA_TACKLE = {
   },
   {
    "id": "tackle_triggerfish__sudan",
-   "species": [],
-   "context": "tackle_triggerfish · sudan",
+   "species": [
+    "trigger_titan",
+    "trigger_yellowmargin"
+   ],
+   "context": "sudan",
    "rod": "",
    "line": "",
    "leader": "",
@@ -909,8 +946,10 @@ var AFRICA_TACKLE = {
   },
   {
    "id": "tackle_bumphead__flycastaway",
-   "species": [],
-   "context": "tackle_bumphead · flycastaway",
+   "species": [
+    "bumphead"
+   ],
+   "context": "flycastaway",
    "rod": "9 ft 10 wt",
    "line": "Tropical line; 250 yd of 60 lb braid; drag about 60% of the leader's breaking strain",
    "leader": "9 ft 25–30 lb fluoro; Perfection Loop at the leader end, Improved Homer Rhode to the fly",
@@ -928,8 +967,10 @@ var AFRICA_TACKLE = {
   },
   {
    "id": "tackle_garrick__fosaf",
-   "species": [],
-   "context": "tackle_garrick · fosaf",
+   "species": [
+    "garrick"
+   ],
+   "context": "fosaf",
    "rod": "Surf 9–12 wt; estuary 6–8 wt",
    "line": "Intermediate (surf); intermediate or floating (estuary)",
    "leader": "",
@@ -946,8 +987,10 @@ var AFRICA_TACKLE = {
   },
   {
    "id": "tackle_garrick__fishthefly",
-   "species": [],
-   "context": "tackle_garrick · fishthefly",
+   "species": [
+    "garrick"
+   ],
+   "context": "fishthefly",
    "rod": "Estuary 4–5 wt; surf, rocks and boat 7–9 wt",
    "line": "Floating, intermediate and sinking",
    "leader": "",
@@ -966,8 +1009,10 @@ var AFRICA_TACKLE = {
   },
   {
    "id": "tackle_kob__fosaf",
-   "species": [],
-   "context": "tackle_kob · fosaf",
+   "species": [
+    "dusky_kob"
+   ],
+   "context": "fosaf",
    "rod": "8–9 wt",
    "line": "Intermediate or slow sink",
    "leader": "8–12 kg",
@@ -987,8 +1032,10 @@ var AFRICA_TACKLE = {
   },
   {
    "id": "tackle_spotted_grunter__mavungana",
-   "species": [],
-   "context": "tackle_spotted_grunter · mavungana",
+   "species": [
+    "spotted_grunter"
+   ],
+   "context": "mavungana",
    "rod": "7–8 wt (Garden Route guide: 6–7 wt)",
    "line": "Floating (Royal Wulff Bermuda Triangle)",
    "leader": "Fluoro, 12 lb tippet; extra-long thin leaders (Garden Route)",
@@ -1006,9 +1053,14 @@ var AFRICA_TACKLE = {
    ]
   },
   {
-   "id": "tackle_kingfish__fosaf_(brassy_kingfish,_bluefin_trevally,_bigeye_trevally,_queenfish)",
-   "species": [],
-   "context": "tackle_kingfish · fosaf (brassy_kingfish, bluefin_trevally, bigeye_trevally, queenfish)",
+   "id": "tackle_kingfish__fosaf",
+   "species": [
+    "brassy_kingfish",
+    "bluefin_trevally",
+    "bigeye_trevally",
+    "queenfish"
+   ],
+   "context": "fosaf",
    "rod": "8–9 wt; 12 wt for bluefin over 60 cm; queenfish 8 wt",
    "line": "Intermediate or sinking; 100 m of 14 kg Dacron",
    "leader": "1 m of 10–12.5 kg mono (queenfish 8–10 kg)",
@@ -1026,8 +1078,10 @@ var AFRICA_TACKLE = {
   },
   {
    "id": "tackle_tarpon__sette_cama",
-   "species": [],
-   "context": "tackle_tarpon · sette_cama",
+   "species": [
+    "tarpon"
+   ],
+   "context": "sette_cama",
    "rod": "Surf 12 wt fast; lagoon 10 wt (9–12 wt overall)",
    "line": "Surf: full-sinking intermediate. Lagoon: floating and full-sinking intermediate. A line with a ~50 lb core broke on a fish",
    "leader": "— (no African source gives leader strength)",
@@ -1046,8 +1100,10 @@ var AFRICA_TACKLE = {
   },
   {
    "id": "tackle_tarpon__yd_leader",
-   "species": [],
-   "context": "tackle_tarpon · yd_leader",
+   "species": [
+    "tarpon"
+   ],
+   "context": "yd_leader",
    "rod": "",
    "line": "",
    "leader": "Adult: 4–5 ft of 60 lb nylon butt, 2.5–3 ft of 40 lb, 2.5–3 ft of 16 lb class. Juvenile: straight or tapered with 16–20 lb class",
@@ -1064,9 +1120,11 @@ var AFRICA_TACKLE = {
    ]
   },
   {
-   "id": "tackle_african_threadfin__—",
-   "species": [],
-   "context": "tackle_african_threadfin · —",
+   "id": "tackle_african_threadfin__general",
+   "species": [
+    "african_threadfin"
+   ],
+   "context": "—",
    "rod": "",
    "line": "",
    "leader": "",
@@ -1080,9 +1138,12 @@ var AFRICA_TACKLE = {
    "sources": []
   },
   {
-   "id": "tackle_jacks__yd_(jack_crevalle,_longfin_jack)",
-   "species": [],
-   "context": "tackle_jacks · yd (jack_crevalle, longfin_jack)",
+   "id": "tackle_jacks__yd",
+   "species": [
+    "jack_crevalle",
+    "longfin_jack"
+   ],
+   "context": "yd",
    "rod": "",
    "line": "",
    "leader": "Straight 8–9 ft of 80/100/130 lb (rarely 150), no class tippet",
@@ -1100,8 +1161,10 @@ var AFRICA_TACKLE = {
   },
   {
    "id": "tackle_barracuda__yd",
-   "species": [],
-   "context": "tackle_barracuda · yd",
+   "species": [
+    "barracuda"
+   ],
+   "context": "yd",
    "rod": "Farquhar: 12 wt group",
    "line": "Farquhar: 300 m of 80 lb braid",
    "leader": "6–8 ft of 30 lb",
@@ -1118,9 +1181,11 @@ var AFRICA_TACKLE = {
    ]
   },
   {
-   "id": "tackle_elf__midcurrent_(bluefish)",
-   "species": [],
-   "context": "tackle_elf · midcurrent (bluefish)",
+   "id": "tackle_elf__midcurrent",
+   "species": [
+    "elf"
+   ],
+   "context": "midcurrent (bluefish)",
    "rod": "8–10 wt",
    "line": "",
    "leader": "",
@@ -1137,8 +1202,10 @@ var AFRICA_TACKLE = {
   },
   {
    "id": "tackle_elf__fosaf",
-   "species": [],
-   "context": "tackle_elf · fosaf",
+   "species": [
+    "elf"
+   ],
+   "context": "fosaf",
    "rod": "8 wt",
    "line": "Intermediate or slow sink",
    "leader": "8–10 kg",
@@ -1154,9 +1221,12 @@ var AFRICA_TACKLE = {
    ]
   },
   {
-   "id": "tackle_sailfish__(sailfish,_white_marlin)",
-   "species": [],
-   "context": "tackle_sailfish · (sailfish, white_marlin)",
+   "id": "tackle_sailfish__general",
+   "species": [
+    "sailfish",
+    "white_marlin"
+   ],
+   "context": "general",
    "rod": "A 12 wt was \"not firm enough to set a hook\" in a sailfish (2001, anecdotal)",
    "line": "",
    "leader": "Morocco white marlin: 20 lb tippet in shock leaders",
@@ -1171,30 +1241,6 @@ var AFRICA_TACKLE = {
     "https://www.johanmarais.co.za/posts/20220603-fly-fishing-in-watamu",
     "https://www.aardvarkmcleod.com/billfish-on-the-fly-morocco/",
     "https://alphonsefishingco.com/wp-content/uploads/2025/05/Farquhar-Fishing-Fact-Sheet.pdf"
-   ]
-  },
-  {
-   "id": "tackle_tiger",
-   "species": [
-    "tigerfish"
-   ],
-   "context": "big rivers",
-   "rod": "8–9 wt",
-   "line": "extra-fast sinking and intermediate",
-   "leader": "",
-   "tippet": "",
-   "wire": "20 lb wire, about 10 cm",
-   "backing": "",
-   "hooks": "",
-   "notes": "Flies: Clouser, Deceiver, Zonker, SF Minnow, Whistler, #2–2/0",
-   "evidence": "inferred",
-   "flags": [
-    "inferred"
-   ],
-   "sources": [
-    "https://fosaf.co.za/guide-tigerfish.php",
-    "https://www.south-african-lodges.com/lodges/five-day-tiger-fishing-okavango-delta/",
-    "https://www.aardvarkmcleod.com/in-pursuit-of-african-tigers-a-short-summary-of-when-to-go/"
    ]
   }
  ],

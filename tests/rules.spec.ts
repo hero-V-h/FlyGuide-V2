@@ -10,7 +10,7 @@ test('rules panel: a card for every regulation, with source, last verified and p
     await page.locator('#rules-country').selectOption(iso);
     const res = await page.evaluate((iso) => {
       const w = window as any, want = w.AFRICA_REGULATIONS.filter((g: any) => g.jurisdiction.country === iso).map((g: any) => g.id).sort();
-      const els = [...document.querySelectorAll('#rules-content .rules-card')] as HTMLElement[];
+      const els = [...document.querySelectorAll('#rules-content .rules-card[data-reg]')] as HTMLElement[];
       return {
         want, got: els.map((e) => e.getAttribute('data-reg')).sort(),
         bad: els.filter((e) => !/Last verified/.test(e.innerText) || !(e.querySelector('.rc-foot a') || /Source:/.test(e.innerText))).map((e) => e.getAttribute('data-reg')),
@@ -31,7 +31,7 @@ test('South Africa: DFFE permit link and iPhone note; expired Ezemvelo tariff sh
   await expect(page.getByRole('link', { name: 'Buy your DFFE permit' })).toHaveAttribute('href', 'https://fishing.dffe.gov.za');
   await expect(page.locator('#rules-content')).toContainText('use Chrome on Android or Windows');
   await expect(page.locator('.rules-card[data-reg="za_kzn_ezemvelo"]')).toContainText('Expired');
-  await expect(page.locator('.rules-card').first()).toContainText('Confirm with the authority before you fish.');
+  await expect(page.locator('.rules-card[data-reg]').first()).toContainText('Confirm with the authority before you fish.');
 });
 
 test('permit wallet: Pro only, save and delete through the confirm sheet', async ({ page }) => {

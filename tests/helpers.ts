@@ -4,9 +4,12 @@ import fs from 'node:fs';
 import { fileURLToPath } from 'node:url';
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 
-export const DIST = path.resolve(__dirname, '../dist/FlyGuide_v21.html');
+// The app (all of Africa) is dist/FlyGuide_v21.html. The South Africa launch build (phase 1)
+// runs the core suite, as the brief's §23.1 tests describe it.
+export const APP = path.resolve(__dirname, '../dist/FlyGuide_v21.html');
+export const DIST = path.resolve(__dirname, '../dist/FlyGuide_v21_phase1.html');
 export const DIST_P2 = path.resolve(__dirname, '../dist/FlyGuide_v21_phase2.html');
-export const DIST_P3 = path.resolve(__dirname, '../dist/FlyGuide_v21_phase3.html');
+export const DIST_P3 = APP;
 export const FILE_URL = 'file://' + DIST;
 export const OWNER = 'owner@flyguide.app';
 export const REGIONS = ['dullstroom', 'kzn', 'ec', 'cape'] as const;

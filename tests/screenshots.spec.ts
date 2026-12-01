@@ -113,6 +113,17 @@ test('screens (phases 2 and 3)', async ({ page }, info) => {
   await page.evaluate(() => (window as any).mapRegion('sd_nubian')); await waitFlight(page);
   await shot(page, P, '20d-advisory-sudan');
   if (P === 'phone') { await page.locator('#map-side .status-banner').first().scrollIntoViewIfNeeded(); await shot(page, P, '20d-advisory-sudan-panel'); }
+  // the one app: tackle and operator cards on a water, My data
+  await page.evaluate(() => { (window as any).mapRegion('za_garden_route'); }); await waitFlight(page);
+  await page.evaluate(() => (window as any).selectWater('za_garden_route', 'swartvlei'));
+  await page.locator('#map-side .venue-detail summary', { hasText: 'Tackle for' }).click();
+  await page.locator('#map-side .venue-detail .tackle-block').first().scrollIntoViewIfNeeded();
+  await shot(page, P, '22-water-tackle-card');
+  await page.locator('#map-side .venue-detail summary', { hasText: 'Clubs and operators' }).click();
+  await page.locator('#map-side .venue-detail .op-card').first().scrollIntoViewIfNeeded();
+  await shot(page, P, '23-operator-card');
+  await page.evaluate(() => (window as any).showMyData()); await page.waitForTimeout(600);
+  await shot(page, P, '24-my-data');
 });
 
 // Dark theme: the key screens again

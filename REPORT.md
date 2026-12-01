@@ -4,20 +4,16 @@ Built from `BUILD_FLYGUIDE_AFRICA.md`, starting from the finished v20 project as
 
 ## Summary
 
-- **Three builds**, each one self-contained HTML file that works from disk, on a static host and as a claude.ai artifact:
+- **One app.** `npm run build` makes `dist/FlyGuide_v21.html`, FlyGuide for all of Africa: 57 countries on the Africa view, every region and water in the catalogue, and the complete feature set. It is one self-contained HTML file that works from disk, on a static host and as a claude.ai artifact. The brief's staged launch builds stay available with a flag:
 
-  | Build | File | HTML | Map imagery (raw) | Data JSON | Limits |
-  |---|---|---|---|---|---|
-  | Phase 1 (default) | `dist/FlyGuide_v21.html` (+ `.artifact.html`) | 4.03 MB | 2.03 MB | 243 KB | 4.3 MB · 2.8 MB · 250 KB |
-  | Phase 2 | `dist/FlyGuide_v21_phase2.html` | 5.15 MB | 2.70 MB | 483 KB | 6 MB · 4.2 MB |
-  | Phase 3 | `dist/FlyGuide_v21_phase3.html` | 5.34 MB | 2.70 MB | 693 KB | 6 MB · 4.2 MB |
+  | Build | Command | File | HTML | Map imagery (raw) | Data JSON | Limits |
+  |---|---|---|---|---|---|---|
+  | **The app: all of Africa** | `npm run build` | `dist/FlyGuide_v21.html` (+ `.artifact.html`) | 5.35 MB | 2.70 MB | 690 KB | 6 MB · 4.2 MB |
+  | South Africa launch (phase 1) | `npm run build -- --phase=1` | `dist/FlyGuide_v21_phase1.html` | 4.05 MB | 2.03 MB | 249 KB | 4.3 MB · 2.8 MB · 250 KB |
+  | Southern Africa launch (phase 2) | `npm run build -- --phase=2` | `dist/FlyGuide_v21_phase2.html` | 5.15 MB | 2.70 MB | 472 KB | 6 MB · 4.2 MB |
 
-- **Published (private claude.ai links):**
-  - Phase 1, South Africa: https://claude.ai/artifact/BnTckrXYoaiz8fjmQCX5ry
-  - Phase 2, southern Africa: https://claude.ai/artifact/2g8MwNubg8QZXqrf77wk1d
-  - Phase 3, all of Africa: https://claude.ai/artifact/QvxFcKGh7Ngq4QMhbkouTE
-
-  Each phase also has a `.artifact.html` variant in `dist/`.
+  `npm run build:all` makes all three. The core §23.1 tests run on the South Africa launch build, as the brief describes them; the Africa tests run on the app.
+- **Published (private claude.ai link):** the app is on https://claude.ai/artifact/BnTckrXYoaiz8fjmQCX5ry. Earlier separate links for phase 2 (https://claude.ai/artifact/2g8MwNubg8QZXqrf77wk1d) and phase 3 (https://claude.ai/artifact/QvxFcKGh7Ngq4QMhbkouTE) still exist and can be deleted.
 - **The map now has three levels**: Africa → country → region. Phase 1 opens on South Africa (Africa is one tap up the breadcrumb). Phases 2 and 3 open on Africa.
 - **The Africa catalogue is loaded from the brief, not retyped**: 57 countries, 53 regions, 199 waters, 124 species, 86 scoring rules, 87 new fly patterns, 124 regulations, 217 operators and 64 hazards.
   - `scripts/import-brief.mjs` parses the brief's tables by header into `src/data/africa/*.js`.
@@ -31,7 +27,7 @@ Built from `BUILD_FLYGUIDE_AFRICA.md`, starting from the finished v20 project as
   - Payment-provider adapters: `simulate` by default, Paystack written, PayFast stubbed, Stripe kept.
   - Saltwater inputs with a moon-based spring/neap estimate.
 - **The design is unchanged**, as asked: the field-journal look, map-first Explore, light/dark switch and accessibility work from v20. The brief's §6 tokens (Geist, forest/copper) describe the older v20 look. New components use the current tokens instead, with closed = rust and advisory = brass.
-- **Tests: 89 passed, 19 skipped.** Every skip is a test meant to run at one viewport only. Screenshots are in `dist/screenshots/` (82 files, both sizes, light and dark).
+- **Tests: 99 passed, 19 skipped.** Every skip is a test meant to run at one viewport only. Screenshots are in `dist/screenshots/` (88 files, both sizes, light and dark).
 
 ## What changed
 
@@ -94,7 +90,7 @@ All of D1–D4 matched the extracted v19 values exactly (after whitespace and da
 | OD-2 | Payment provider | `PAYMENT.provider = 'simulate'`. Paystack adapter written (hosted checkout via the backend). PayFast stubbed. Stripe path kept | `src/config/payment.js`, `src/js/core/payments/` |
 | OD-3 | Plan-screen payment line | "Cancel anytime · Secure card payment" | `src/index.html` |
 | OD-4 | Open-Meteo paid plan | `OPEN_METEO_API_KEY = ''` uses the free endpoint and shows the credit | `src/config/payment.js` |
-| OD-5 | Launch order | `--phase=1` is the default. Phases 2 and 3 are built and tested. `ROLLOUT` visibility per build: phase 1 shows ZA; phase 2 shows ZA, LS, NA, BW, ZW and ZM (SC, MU and KE stay in the data but hidden, per §21); phase 3 shows every country for testing, and its wave-3 list (`launchShow`) is ready in the build report | `scripts/build.mjs` (`ROLLOUT_FOR`), `src/config/rollout.js` |
+| OD-5 | Launch order | **Decided: one app with all of Africa** is the default build (owner request, 1 Dec 2026). The staged launch builds remain: `--phase=1` (South Africa) and `--phase=2` (ZA, LS, NA, BW, ZW, ZM visible; SC, MU and KE in the data but hidden, per §21). In the app every researched country is visible; `ROLLOUT.show` in `src/config/rollout.js` can still hide countries | `scripts/build.mjs` (`ROLLOUT_FOR`), `src/config/rollout.js` |
 | OD-6 | Privacy and terms rewrite | POPIA addendum and ECTA clause appended, each marked "Draft, pending legal review". `{OWNER: …}` placeholders mark the responsible party, address, Information Officer, Regulator contact and support email | `LEGAL_CONTENT` via `src/data/corrections.js` |
 | Other | Region fit | `mtentu` (Wild Coast) sits about 400 km from `za_sunshine_coast`; consider a new `za_wild_coast` region | §13.23 |
 | Other | Held waters | `lake_chivero` (ZW) and `kafue` (ZM) are marked "no E2 region; hold" and are not loaded | §13.8, §13.9 |
@@ -160,7 +156,7 @@ All of D1–D4 matched the extracted v19 values exactly (after whitespace and da
 
 ## Tests (Playwright, Chromium, 390×844 and 1440×900, external network blocked)
 
-`npm test` runs the data validation, then the suite: **89 passed, 19 skipped** (one-viewport tests).
+`npm test` runs the data validation, then the suite: **99 passed, 19 skipped** (one-viewport tests).
 
 | Brief | File | Covers |
 |---|---|---|
@@ -172,16 +168,21 @@ All of D1–D4 matched the extracted v19 values exactly (after whitespace and da
 | 23.15 | `scoring-generic.spec.ts` | Legacy invariant over 20,000+ combinations against the untouched v19 extraction. Every non-legacy region × water × month gives four cards, deterministically (1,500+ cases). §14.2.7 checks |
 | 23.17 | `phases.spec.ts` | Titles; no phase-3-only names in phase-1 visible UI; phase-2 wave visibility |
 | 23.18 | `rules.spec.ts` | A card for every regulation, each with source and last verified; Expired pill; DFFE link; permit wallet |
+| The app | `app-africa.spec.ts` | Opens on Africa with all 57 countries; tackle and operator cards on a water (date and confirm line; no mailto or tel links); contacts hidden inside a block advisory; Learn calendars, wire knots and species tackle; Account → My data view, correct, delete |
 | 23.19 | `payments.spec.ts` | Simulate flow; Paystack with no key falls back with one warning; refund on day 6, gone on day 8; prices only from `PRICING` |
 | 23.11, 23.20 | `screenshots.spec.ts` | Every screen at both sizes, light and dark, plus the Africa view (all phases), Lesotho, rules panel, Sudan advisory, KZN July closed season, permit wallet and POPIA notice |
+
+## Completed after the first v21 build
+
+- **Tackle cards** (§15.2): on every water's detail card and on Learn species cards, collapsible, with rod, line and backing, leader, tippet or wire, hooks, notes, the evidence tag, the technique note and source links. "Not documented" where the brief has a dash. Not wired into the rig builder. The §13.35 saltwater rows now link to their species.
+- **Food calendars** (§14.3): Learn → Entomology adds SA stillwaters (14.3b), SA streams (14.3c) and Western Cape streams (14.3d) beside the Eastern Cape calendar. Learn → Knots adds the wire and bite-tippet knots (§15.3).
+- **Account → My data** (POPIA access and correction, GDPR erasure): shows everything this browser holds, corrects the name, and deletes the account, catch log, permits, consent and preferences behind a confirm sheet.
+- **Operator cards** (§18): name, kind, waters, season, price with its date, booking and contact as text, link, Last verified and "Prices and seasons change. Confirm with the operator." On each water, each region (collapsible) and the Rules panel. Name-only listings stay as text rows. Inside a block advisory the contact hides behind "Show contact details anyway". No mailto: or tel: links anywhere.
+- **Regulation countries**: six rows took their country from the section they sat in; they now follow their id prefix (`sd_dungonab_np` → Sudan, `eh_dakhla_licence` → Western Sahara, `tz_marine_parks_fees` → Tanzania, and three West African rows).
 
 ## Not done, or uncertain
 
 - **Design tokens**: kept the current field-journal design (as asked) instead of the brief's §6 Geist forest/copper values.
-- **Tackle cards** (optional in phases 2–3) are in the data (`tackle.js`, 61 entries plus knots) but not yet shown on water or species detail.
-- **Hatch for new regions** is derived from each region's month code (P/G/T/W/X/U) with Sourced or Inferred pills. Only the Eastern Cape terrestrial calendar (§14.3a) appears in Learn. §14.3b–d are in the data and not yet in the UI.
-- **Account → "My data"** (view, correct, delete) is not built. The POPIA text points to Account. Owner and legal decision.
-- **Operator cards**: operators show as text rows in the Rules panel. No dedicated operator card with price and season yet.
 - **Saltwater rules that need inputs the form does not ask for** stay silent: `windHours`, `seaTempTrend`, `coldFrontDaysAgo`, `flowM3s`, `rainDaysAgo`, night. Rules with a null input never fire (§14.2.1).
 
 ## Known limitations (carried over, §25)

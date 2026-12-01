@@ -48,6 +48,7 @@ function addAfricaLearn(el){
       if (chips.length) body += '<div class="chips">' + chips.map(function(c){ return '<span class="chip">' + esc(c) + '</span>'; }).join('') + '</div>';
       [['Where', x.distribution], ['Water temperature', x.tempText], ['Feeding', x.feeding], ['Spawning and season', x.spawning], ['Handling', x.handling], ['Records', x.records]].forEach(function(r){ var v = phaseText(r[1]); body += '<div class="know-body-text"><b>' + r[0] + ':</b> ' + (v ? esc(v) : 'Not documented') + '</div>'; });
       if (x.nemba && x.nemba.wording) body += '<div class="know-tip">' + esc(x.nemba.wording) + '</div>';
+      body += tackleBlock([x.key], 3);
       html += card(esc(x.common), body);
     });
     sp.insertAdjacentHTML('beforeend', html);
@@ -62,6 +63,20 @@ function addAfricaLearn(el){
     t += '</table></div><p class="source-note">H peak, M present, blank not stated by the source (not "absent"). Source: Ed Herbst, Wild Trout Association.</p>';
     t += '<div class="know-tip"><b>"Angler\'s curse":</b> clouds of tiny Caenis spinners over dams and slow silty water. Fish a Caenis spinner #18–22. The family is disputed in the sources, so only the common name is given.</div>';
     en.insertAdjacentHTML('beforeend', card('Eastern Cape terrestrial calendar', t));
+  }
+  // The other §14.3 food calendars: SA stillwaters, SA streams, Western Cape streams
+  if (en) AFRICA_HATCH.calendars.filter(function(t){ return /^14\.3[bcd]/.test(t.section); }).forEach(function(t){
+    var title = t.section.replace(/^14\.3[a-z]\s*/, '').replace(/\s*[—-]\s*[a-z_]+(;.*)?$/i, '').replace(/\s*\(.*\)\s*$/, '');
+    var body;
+    if (t.bullets) body = '<ul class="consent-list">' + t.rows.map(function(r){ return '<li>' + esc(r[0]) + '</li>'; }).join('') + '</ul>';
+    else body = '<div class="table-wrap"><table class="hatch-table ec-cal"><tr>' + t.header.map(function(x){ return '<th>' + esc(x.replace(/^./, function(c){ return c.toUpperCase(); })) + '</th>'; }).join('') + '</tr>' + t.rows.map(function(r){ return '<tr>' + r.map(function(c){ return '<td>' + (c === '·' ? '' : esc(c)) + '</td>'; }).join('') + '</tr>'; }).join('') + '</table></div><p class="source-note">H peak, M present, blank not stated by the source (not "absent").</p>';
+    en.insertAdjacentHTML('beforeend', card(esc(title.charAt(0).toUpperCase() + title.slice(1)) + ' food calendar', body));
+  });
+  // Wire and bite-tippet knots (§15.3)
+  var kn = document.getElementById('know-knots');
+  if (kn && AFRICA_TACKLE.knots.length){
+    var kt = '<div class="table-wrap"><table class="hatch-table ec-cal"><tr><th>Knot</th><th>Material</th><th>Connection</th><th>Notes</th></tr>' + AFRICA_TACKLE.knots.map(function(k){ return '<tr><td><b>' + esc(k.knot) + '</b></td><td>' + esc(k.material) + '</td><td>' + esc(k.connection) + '</td><td>' + esc(k.notes) + ' <span class="ev-pill">' + esc(EV_LABEL[k.evidence] || k.evidence) + '</span></td></tr>'; }).join('') + '</table></div>';
+    kn.insertAdjacentHTML('beforeend', card('Wire and bite-tippet knots', kt));
   }
   // Regulations: the full Rules and permits panel
   var rg = document.getElementById('know-regs');

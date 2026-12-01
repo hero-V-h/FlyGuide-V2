@@ -3,9 +3,9 @@
 // data: URIs) and the app script. The only external requests are Google Fonts,
 // Chart.js on cdnjs and the live runtime APIs (Open-Meteo, Wikipedia, Anthropic).
 //
-//   npm run build                  phase 1 (South Africa) → dist/FlyGuide_v21.html (+ .artifact.html)
-//   npm run build -- --phase=2     → dist/FlyGuide_v21_phase2.html
-//   npm run build -- --phase=3     → dist/FlyGuide_v21_phase3.html
+//   npm run build                  the app: all of Africa → dist/FlyGuide_v21.html (+ .artifact.html)
+//   npm run build -- --phase=1     South Africa launch build → dist/FlyGuide_v21_phase1.html
+//   npm run build -- --phase=2     southern Africa launch build → dist/FlyGuide_v21_phase2.html
 //   npm run build -- --all         all three phases
 //   npm run build -- --dev         readable output
 // Before bundling it applies the §12 corrections, re-imports the brief and validates the data.
@@ -20,10 +20,11 @@ const ROOT = path.resolve(path.dirname(new URL(import.meta.url).pathname), '..')
 const r = (p) => path.join(ROOT, p);
 const read = (p) => fs.readFileSync(r(p), 'utf8');
 const DEV = process.argv.includes('--dev');
-const phaseArg = (process.argv.find((a) => a.startsWith('--phase=')) || '--phase=1').split('=')[1];
+// One app: the default build carries all of Africa (phase 3). Phases 1 and 2 remain as staged launch builds (§21).
+const phaseArg = (process.argv.find((a) => a.startsWith('--phase=')) || '--phase=3').split('=')[1];
 const PHASES = process.argv.includes('--all') ? [1, 2, 3] : [Number(phaseArg)];
 if (!PHASES.every((p) => [1, 2, 3].includes(p))) throw new Error('--phase must be 1, 2 or 3');
-const OUT_NAME = (p) => p === 1 ? 'dist/FlyGuide_v21.html' : `dist/FlyGuide_v21_phase${p}.html`;
+const OUT_NAME = (p) => p === 3 ? 'dist/FlyGuide_v21.html' : `dist/FlyGuide_v21_phase${p}.html`;
 const BUILD_DATE = new Date().toISOString().slice(0, 10);
 
 // ── Data pipeline: corrections → brief import → validation (fails the build on any error) ──
@@ -68,8 +69,8 @@ const ORDER = [
   'src/js/core/log.js', 'src/js/core/payments/index.js', 'src/js/core/payments/simulate.js', 'src/js/core/payments/paystack.js',
   'src/js/core/payments/payfast.js', 'src/js/core/payments/stripe.js', 'src/js/core/auth.js', 'src/js/core/chat.js', 'src/js/core/knowledge.js',
   'src/js/ui/sheets.js', 'src/js/ui/nav.js', 'src/js/ui/hero.js', 'src/js/ui/advisory-banner.js', 'src/js/ui/rules-card.js',
-  'src/js/ui/water-card.js', 'src/js/ui/country-list.js', 'src/js/ui/map.js', 'src/js/ui/rules.js', 'src/js/ui/permit-wallet.js',
-  'src/js/ui/consent.js', 'src/js/ui/whats-new.js', 'src/js/ui/theme.js', 'src/js/ui/init.js'
+  'src/js/ui/water-card.js', 'src/js/ui/tackle-card.js', 'src/js/ui/operator-card.js', 'src/js/ui/country-list.js', 'src/js/ui/map.js', 'src/js/ui/rules.js', 'src/js/ui/permit-wallet.js',
+  'src/js/ui/consent.js', 'src/js/ui/my-data.js', 'src/js/ui/whats-new.js', 'src/js/ui/theme.js', 'src/js/ui/init.js'
 ];
 // Build-time inputs that are not part of the bundle
 const BUILD_ONLY = new Set(['src/data/corrections.js']);
@@ -100,11 +101,19 @@ function africaFor(P) {
   ctx.AFRICA_FLIES.flies.forEach((f) => f.species.forEach((s) => used.add(s)));
   const groupOf = {}; ctx.AFRICA_SPECIES.species.forEach((s) => (s.group || []).forEach((m) => { groupOf[m] = s.key; }));
   [...used].forEach((s) => { if (groupOf[s]) used.add(groupOf[s]); });
-  const species = { ...ctx.AFRICA_SPECIES, species: ctx.AFRICA_SPECIES.species.filter((s) => used.has(s.key) || (s.group || []).some((m) => used.has(m))) };
+  const held = new Set(); waters.forEach((w) => w.species.forEach((x) => held.add(x)));
+  const species = { ...ctx.AFRICA_SPECIES, species: ctx.AFRICA_SPECIES.species.filter((s) => used.has(s.key) || (s.group || []).some((m) => used.has(m)))
+    .map((s) => held.has(s.key) || (s.group || []).some((m) => held.has(m)) ? s : { key: s.key, common: s.common, sci: s.sci, status: s.status, legal: [], flags: [...new Set([...(s.flags || []), 'no-profile'])], group: s.group, generic: s.generic, sources: [] }) };
   const rulesMeta = ctx.AFRICA_RULES_META.map((r) => ({ id: r.id, group: r.group, evidence: r.evidence, legacy: r.legacy, source: r.source, note: r.note, speciesText: r.speciesText, condition: r.condition }));
-  const tackle = P === 1 ? { tackle: [], knots: [], techniques: [] } : ctx.AFRICA_TACKLE;
-  const hatch = { calendars: ctx.AFRICA_HATCH.calendars.filter((t) => /^14\.3a/.test(t.section)), tigerSystems: P === 1 ? [] : ctx.AFRICA_HATCH.tigerSystems };
-  const sources = { sources: ctx.AFRICA_SOURCES.sources, dataSources: [] };
+  // tackle for the species this build carries
+  const inWaters = new Set(); waters.forEach((w) => w.species.forEach((s) => { inWaters.add(s); (ctx.AFRICA_SPECIES.species.find((x) => x.key === s) || {}).group?.forEach((m) => inWaters.add(m)); }));
+  const tackle = { tackle: ctx.AFRICA_TACKLE.tackle.filter((t) => t.species.some((s) => inWaters.has(s))), knots: P === 1 ? [] : ctx.AFRICA_TACKLE.knots, techniques: ctx.AFRICA_TACKLE.techniques.filter((x) => [...inWaters].some((s) => s === x.species || x.species.toLowerCase().includes(s.replace(/_/g, ' ')))) };
+  const hatch = { calendars: ctx.AFRICA_HATCH.calendars.filter((t) => /^14\.3[a-d]/.test(t.section)), tigerSystems: P === 1 ? [] : ctx.AFRICA_HATCH.tigerSystems };
+  // the source registry: only ids this build cites (species, tackle, rules, flies)
+  const cited = new Set();
+  [...species.species, ...tackle.tackle, ...ctx.AFRICA_FLIES.flies].forEach((x) => (x.sources || []).forEach((id) => cited.add(id)));
+  ctx.AFRICA_RULES_META.forEach((r) => r.source.forEach((id) => cited.add(id)));
+  const sources = { sources: ctx.AFRICA_SOURCES.sources.filter((x) => cited.has(x.id)), dataSources: [] };
   const out = {
     AFRICA_COUNTRIES: countries, AFRICA_REGIONS: regions, AFRICA_WATERS: waters, AFRICA_SPECIES: species, AFRICA_RULES_META: rulesMeta,
     AFRICA_FLIES: ctx.AFRICA_FLIES, AFRICA_TACKLE: tackle, AFRICA_REGULATIONS: regulations, AFRICA_OPERATORS: operators, AFRICA_HAZARDS: hazards,
@@ -200,7 +209,7 @@ let art = html
   .replace(/<body>\s*/i, '').replace(/<\/body>\s*/i, '')
   .replace(/<meta charset="UTF-8"\/>\s*/i, '')
   .replace(/<meta name="viewport"[^>]*>\s*/i, '')
-  .replace(/<title>[^<]*<\/title>/i, '<title>' + (P === 1 ? 'FlyGuide' : P === 2 ? 'FlyGuide Southern Africa' : 'FlyGuide Africa') + '</title>\n<script>document.documentElement.lang="en-ZA"</script>');
+  .replace(/<title>[^<]*<\/title>/i, '<title>' + (P === 3 ? 'FlyGuide' : P === 2 ? 'FlyGuide Southern Africa' : 'FlyGuide South Africa') + '</title>\n<script>document.documentElement.lang="en-ZA"</script>');
 for (const t of ['<html', '<head>', '<body', 'name="viewport"']) if (art.toLowerCase().includes(t.toLowerCase())) throw new Error('Artifact variant still contains ' + t);
 fs.writeFileSync(ART, art);
 }

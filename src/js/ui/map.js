@@ -658,6 +658,8 @@ function renderMapSide(initial){
     var cons = ws.filter(function(w){ return w.status === 'conservation-only'; });
     if (cons.length) h += '<div class="eyebrow side-sub">Conservation only</div><ul class="plain-list">' + cons.map(function(w){ return '<li>' + esc(w.name) + '</li>'; }).join('') + '</ul>';
     if (pins.some(function(p){ return p.blocked; })) h += '<label class="toggle-row"><input type="checkbox"' + (MAP.showBlocked ? ' checked' : '') + ' onchange="toggleBlocked()"/> Show advisory areas</label>';
+    var rops = operatorsFor({ region: k, waterIds: ws.map(function(w){ return w.id; }) });
+    if (rops.length) h += '<details class="tackle-block"><summary>' + ic('pin') + 'Clubs and operators in ' + esc(R.name) + ' · ' + rops.length + '</summary><div class="tackle-list">' + rops.slice(0, 12).map(function(x){ return operatorCard(x, regionBlocked(k)); }).join('') + '</div></details>';
     if (AF.regions[k] && AF.regions[k].notCovered.length) h += '<p class="caption-5 muted"><b>Not yet covered:</b> ' + esc(AF.regions[k].notCovered.join('; ')) + '</p>';
     h += '</div>' + MAP_NOTE;
   }
@@ -682,6 +684,9 @@ function waterDetail(k, id, locked){
   var month = new Date().getMonth() + 1, rc = rulesChip(w, month);
   h += '<div class="chips">' + (legacyPin ? '<span class="chip"><b>Access</b> ' + esc(vi.access || '') + '</span><span class="chip"><b>Best</b> ' + esc(vi.best || '') + '</span><span class="chip rules-' + rc.cls + '"><b>Rules</b> ' + rc.label + '</span>' + hazardChips(w, 3) + (w.pPrecision === 'estimate' ? '<span class="chip chip-approx">Approximate location</span>' : '') : waterChips(w)) + '</div>';
   h += '<p>' + esc(vi.desc || '') + '</p><div class="vd-flies"><b>Top flies:</b> ' + esc(vi.flies || '') + '</div>';
+  h += tackleBlock(w.species || [], 2);
+  var ops = operatorsFor({ ids: w.operatorIds || [], waterIds: [w.id] }).slice(0, 3);
+  if (ops.length) h += '<details class="tackle-block"><summary>' + ic('pin') + 'Clubs and operators · ' + ops.length + '</summary><div class="tackle-list">' + ops.map(function(x){ return operatorCard(x, blocked); }).join('') + '</div></details>';
   h += '<div class="vd-actions">' + (blocked || infoCountry ? '' : '<button type="button" class="btn btn-primary btn-sm" onclick="' + (legacyPin ? 'fishHere(\'' + k + '\',' + (num - 1) + ')' : 'fishHereWater(\'' + k + '\',\'' + id + '\')') + '">' + (locked ? ic('lock') : ic('target')) + 'Fish here</button>') + '<button type="button" class="btn btn-dark btn-sm" onclick="setRegionIfAllowed(\'' + k + '\') && go(\'hatch\')">' + ic('calendar') + 'Hatch calendar</button></div></div>';
   return h;
 }

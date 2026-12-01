@@ -267,6 +267,7 @@ function showAccountMenu(){
   h += '<div class="acct-name-lg">' + (currentUser.name || 'Angler') + '</div><div class="acct-email-lg">' + (currentUser.email || '') + '</div><div class="acct-plan-pill">' + planLabel + '</div>';
   if (!isPro && currentUser.plan !== 'owner') h += '<button class="acct-action-btn primary" onclick="closeSheets();showPlanScreen();">Upgrade to FlyGuide Pro</button>';
   h += subscriptionBlock();
+  h += '<button class="acct-action-btn" onclick="closeSheets();showMyData()">My data</button>';
   h += '<button class="acct-action-btn" onclick="closeSheets();showConsent(true)">Privacy notice</button>';
   h += '<button class="acct-action-btn" onclick="closeSheets();handleLogout();">Sign out</button><button class="acct-action-btn ghost" onclick="closeSheets()">Close</button>';
   document.getElementById('acct-sheet-body').innerHTML = h;
