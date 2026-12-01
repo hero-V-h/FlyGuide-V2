@@ -27,7 +27,7 @@
     {
       "phase": 2,
       "file": "dist/FlyGuide_v21_phase2.html",
-      "artifact": null,
+      "artifact": "dist/FlyGuide_v21_phase2.artifact.html",
       "htmlBytes": 5399670,
       "mapImageryRawBytes": 2831062,
       "dataBytes": 494156,
@@ -55,7 +55,7 @@
     {
       "phase": 3,
       "file": "dist/FlyGuide_v21_phase3.html",
-      "artifact": null,
+      "artifact": "dist/FlyGuide_v21_phase3.artifact.html",
       "htmlBytes": 5599214,
       "mapImageryRawBytes": 2831062,
       "dataBytes": 709526,

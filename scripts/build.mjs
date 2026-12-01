@@ -187,12 +187,12 @@ put('<!--BUILD:app-script-->', '<script>' + safeScript(appOut) + '</script>');
 fs.mkdirSync(path.dirname(OUT), { recursive: true });
 fs.writeFileSync(OUT, html);
 let ART = null;
-if (P === 1) {
+{
 
 // claude.ai artifact variant: the platform wraps the page in its own document
 // skeleton (doctype, html, head, body and a viewport meta with viewport-fit=cover),
 // so this copy leaves those out and names the page by the product.
-ART = r('dist/FlyGuide_v21.artifact.html');
+ART = r(OUT_NAME(P).replace(/\.html$/, '.artifact.html'));
 let art = html
   .replace(/^<!DOCTYPE html>\s*/i, '')
   .replace(/<html[^>]*>\s*/i, '').replace(/<\/html>\s*$/i, '')
@@ -200,7 +200,7 @@ let art = html
   .replace(/<body>\s*/i, '').replace(/<\/body>\s*/i, '')
   .replace(/<meta charset="UTF-8"\/>\s*/i, '')
   .replace(/<meta name="viewport"[^>]*>\s*/i, '')
-  .replace(/<title>[^<]*<\/title>/i, '<title>FlyGuide</title>\n<script>document.documentElement.lang="en-ZA"</script>');
+  .replace(/<title>[^<]*<\/title>/i, '<title>' + (P === 1 ? 'FlyGuide' : P === 2 ? 'FlyGuide Southern Africa' : 'FlyGuide Africa') + '</title>\n<script>document.documentElement.lang="en-ZA"</script>');
 for (const t of ['<html', '<head>', '<body', 'name="viewport"']) if (art.toLowerCase().includes(t.toLowerCase())) throw new Error('Artifact variant still contains ' + t);
 fs.writeFileSync(ART, art);
 }

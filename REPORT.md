@@ -12,6 +12,12 @@ Built from `BUILD_FLYGUIDE_AFRICA.md`, starting from the finished v20 project as
   | Phase 2 | `dist/FlyGuide_v21_phase2.html` | 5.15 MB | 2.70 MB | 483 KB | 6 MB · 4.2 MB |
   | Phase 3 | `dist/FlyGuide_v21_phase3.html` | 5.34 MB | 2.70 MB | 693 KB | 6 MB · 4.2 MB |
 
+- **Published (private claude.ai links):**
+  - Phase 1, South Africa: https://claude.ai/artifact/BnTckrXYoaiz8fjmQCX5ry
+  - Phase 2, southern Africa: https://claude.ai/artifact/2g8MwNubg8QZXqrf77wk1d
+  - Phase 3, all of Africa: https://claude.ai/artifact/QvxFcKGh7Ngq4QMhbkouTE
+
+  Each phase also has a `.artifact.html` variant in `dist/`.
 - **The map now has three levels**: Africa → country → region. Phase 1 opens on South Africa (Africa is one tap up the breadcrumb). Phases 2 and 3 open on Africa.
 - **The Africa catalogue is loaded from the brief, not retyped**: 57 countries, 53 regions, 199 waters, 124 species, 86 scoring rules, 87 new fly patterns, 124 regulations, 217 operators and 64 hazards.
   - `scripts/import-brief.mjs` parses the brief's tables by header into `src/data/africa/*.js`.
