@@ -887,3 +887,156 @@ textarea{min-height:96px;resize:vertical}
 #knowledge-content svg text{font-family:var(--font)}
 /* the dealt-in rotation must never widen the page */
 #results{overflow-x:clip;overflow-clip-margin:8px}
+
+/* ══════════════ v21 · Africa edition components (same field-journal tokens) ══════════════ */
+:root{--closed:var(--rust);--closed-tint:var(--rust-tint);--advisory:var(--gold-ink);--advisory-tint:var(--gold-tint)}
+/* Status banners: closed season and advisories (full border, icon, text; never colour alone) */
+.status-banner{display:flex;gap:var(--s-100);align-items:flex-start;padding:var(--s-100) var(--s-200);border-radius:var(--r-lg);border:1px solid;font-size:14px;line-height:20px;margin-bottom:var(--s-200);color:var(--ink)}
+.status-banner > svg{width:18px;height:18px;flex-shrink:0;margin-top:1px}
+.status-banner > div{flex:1;min-width:0;overflow-wrap:anywhere}
+.status-banner a{color:inherit;font-weight:700;text-decoration:underline;text-underline-offset:2px}
+.status-banner.closed{background:var(--closed-tint);border-color:var(--closed)}
+.status-banner.closed > svg{color:var(--closed)}
+.status-banner.advisory{background:var(--advisory-tint);border-color:var(--gold)}
+.status-banner.advisory > svg{color:var(--advisory)}
+.banner-x{display:grid;place-items:center;width:36px;height:36px;margin:-8px -8px -8px 0;border-radius:var(--r-md);color:var(--ink-3)}
+.banner-x svg{width:16px;height:16px}
+/* Evidence and confidence pills */
+.ev-pill{display:inline-block;padding:0 var(--s-50);border-radius:var(--r-sm);background:var(--surface-3);border:1px solid var(--border);font-family:var(--mono);font-size:11px;line-height:16px;color:var(--ink-2);white-space:nowrap;vertical-align:1px}
+.why-line{font-size:14px;line-height:20px;color:var(--ink-2);margin:0 0 var(--s-200)}
+.why-line b{color:var(--ink);margin-right:var(--s-50)}
+.advice-list{margin:0 0 var(--s-200);padding-left:var(--s-300);font-size:13px;line-height:20px;color:var(--ink-2)}
+.for-label{font-size:13px;line-height:16px;font-weight:700;text-transform:uppercase;letter-spacing:.08em;color:var(--rust);margin:0 0 var(--s-100)}
+.fly-origin{font-size:12px;line-height:16px;color:var(--ink-3);margin-top:var(--s-50)}
+#panel-recommend.advisory-locked .btn-row .btn-secondary{display:none}
+/* New season ratings */
+.season-bar .m i.closed{background:var(--closed-tint);box-shadow:inset 0 0 0 1px var(--closed)}
+.season-bar .m i.unknown{background:var(--surface-3)}
+.legend .lg-closed{background:var(--closed-tint);box-shadow:inset 0 0 0 1px var(--closed)}
+.legend .lg-unknown{background:var(--surface-3)}
+.pill-closed{background:var(--closed-tint);color:var(--closed);box-shadow:inset 0 0 0 1px var(--closed)}
+.pill-unknown{background:var(--surface-3);color:var(--ink-3)}
+#tm-rules .status-banner{margin:var(--s-100) 0 0}
+/* Fly types added in v21 */
+.badge.popper{background:var(--gold-tint);color:var(--gold-ink)}
+.badge.crab,.badge.shrimp,.badge.algae{background:var(--slate-tint);color:var(--slate)}
+.badge.baitfish{background:var(--rust-tint);color:var(--rust)}
+.badge.egg{background:var(--rust-tint);color:var(--rust)}
+/* Chips */
+.chip.rules-closed{background:var(--closed-tint);border-color:var(--closed);color:var(--closed)}
+.chip.rules-closed b{color:var(--closed)}
+.chip.rules-check{background:var(--advisory-tint);border-color:var(--gold)}
+.chip.rules-open b{color:var(--olive)}
+.chip.hz-block{background:var(--closed-tint);border-color:var(--closed);color:var(--closed)}
+.chip.hz-warn{background:var(--advisory-tint);border-color:var(--gold);color:var(--advisory)}
+.chip svg{width:12px;height:12px}
+.chip-approx{border-style:dashed}
+/* Typographic plate for regions without a photo */
+.plate-typo{display:none}
+.plate.typo .hero-media{display:none}
+.plate.typo .plate-typo{display:flex;flex-direction:column;justify-content:flex-end;gap:var(--s-75);min-height:220px;padding:var(--s-300);border-radius:var(--r-xl);background:var(--olive);color:var(--on-olive);position:relative;overflow:hidden}
+.plate.typo .plate-typo::before{content:'';position:absolute;inset:0;background:currentColor;opacity:.16;-webkit-mask:var(--contours) center/cover;mask:var(--contours) center/cover}
+.pt-mark{position:relative;font-size:40px;line-height:40px;font-weight:800;font-stretch:var(--condensed);text-transform:uppercase;letter-spacing:.01em;text-wrap:balance}
+.pt-meta{position:relative;font-family:var(--mono);font-size:12px;line-height:16px;opacity:.86}
+/* Side panel additions */
+.side-sub{margin:var(--s-200) 0 var(--s-75)}
+.badge-init{width:52px;height:52px;border-radius:var(--r-md);display:grid;place-items:center;flex-shrink:0;background:var(--olive);color:var(--on-olive);font-family:var(--mono);font-size:14px;line-height:20px;font-weight:600;letter-spacing:.04em}
+.badge-init.hollow{background:transparent;color:var(--ink-2);box-shadow:inset 0 0 0 1.5px var(--border-strong)}
+.list-btn.small{min-height:44px}
+.list-btn.small .t b{font-size:14px;line-height:20px;font-weight:600}
+.dot-pin{width:12px;height:12px;border-radius:var(--r-full);background:#F7F4EE;box-shadow:0 0 0 2px var(--olive);flex-shrink:0;margin:0 var(--s-75)}
+.dot-pin.hollow{background:transparent;box-shadow:0 0 0 1.5px var(--ink-4)}
+.plain-list{margin:0;padding-left:var(--s-200);font-size:13px;line-height:20px;color:var(--ink-2)}
+.toggle-row{display:flex;align-items:center;gap:var(--s-100);min-height:44px;font-size:14px;line-height:20px;color:var(--ink-2)}
+.toggle-row input{width:20px;height:20px;accent-color:var(--olive)}
+.seg{flex-wrap:wrap;margin-bottom:var(--s-100)}
+.country-list{display:flex;flex-direction:column}
+/* Map: country markers, compact region tags, extra and approximate pins */
+.mk-country.muted .mk-pin{background:#6F6A5E}
+.mk-country.hollow .mk-pin{background:transparent;box-shadow:0 0 0 2px #F7F4EE,0 0 0 3px rgb(0 0 0 / .4)}
+.mk-region.compact .mk-text{padding-top:var(--s-25);padding-bottom:var(--s-25)}
+.mk-region.compact .mk-text b{font-size:13px;line-height:16px}
+.mk-region.nolabel .mk-text{display:none}
+.mk-venue.extra .v-btn{width:20px;height:20px;font-size:0;box-shadow:0 0 0 2px #3E4A33,0 0 0 3px rgb(247 244 238 / .6),0 3px 8px rgb(0 0 0 / .45)}
+.mk-venue.extra .v-btn::after{inset:-12px}
+.mk-venue.approx .v-btn{outline:2px dashed #F7F4EE;outline-offset:3px}
+.mk-venue.extra .v-label{display:none}
+.mk-venue.extra.sel .v-label{display:block}
+.mk-venue.blocked .v-btn{background:#6F6A5E;color:#F7F4EE}
+.b-af{stroke:rgb(255 248 230 / .28);stroke-width:calc(.6px * var(--k,1))}
+.b-af-coast{stroke:rgb(255 248 230 / .1);stroke-width:calc(.6px * var(--k,1))}
+.lvl-africa .b-za{display:none}
+.lvl-africa .b-af{stroke:rgb(255 248 230 / .42)}
+.crumb.top .sep,.crumb.top .here{display:none}
+.crumb.top button svg{display:none}
+/* Rules and permits */
+.rules-country{max-width:360px;margin-bottom:var(--s-200)}
+.rules-grid{display:grid;gap:var(--s-200);margin:var(--s-200) 0 var(--s-400)}
+.rules-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--r-xl);padding:var(--s-200);display:flex;flex-direction:column;gap:var(--s-100);min-width:0}
+.rules-card.is-expired .rc-grid dd{color:var(--ink-3)}
+.rc-head{display:flex;justify-content:space-between;gap:var(--s-100);align-items:flex-start;flex-wrap:wrap}
+.rc-head .title-2{margin-top:var(--s-25);overflow-wrap:anywhere}
+.rc-pills{display:flex;gap:var(--s-50);flex-wrap:wrap}
+.pill-conf{background:var(--surface-3);color:var(--ink-2);box-shadow:inset 0 0 0 1px var(--border)}
+.pill-expired{background:var(--advisory-tint);color:var(--advisory);box-shadow:inset 0 0 0 1px var(--gold)}
+.pill-draft,.pill-unverified{background:var(--surface-3);color:var(--ink-2);box-shadow:inset 0 0 0 1px var(--border-strong)}
+.pill-conflict{background:var(--rust-tint);color:var(--rust);box-shadow:inset 0 0 0 1px var(--rust)}
+.rc-grid{display:grid;gap:var(--s-75);margin:0}
+.rc-row{display:grid;gap:var(--s-25)}
+.rc-row dt{font-size:12px;line-height:16px;font-weight:700;text-transform:uppercase;letter-spacing:.08em;color:var(--ink-3)}
+.rc-row dd{margin:0;font-size:14px;line-height:20px;color:var(--ink-2);overflow-wrap:anywhere}
+.rc-hidden,.rc-note{font-size:14px;line-height:20px;color:var(--ink-2);margin:0}
+.rc-table{width:100%;font-size:13px;line-height:20px}
+.rc-foot{display:flex;justify-content:space-between;gap:var(--s-100);flex-wrap:wrap;font-family:var(--mono);font-size:12px;line-height:16px;color:var(--ink-3);border-top:1px solid var(--border);padding-top:var(--s-100)}
+.rc-foot a{display:inline-flex;align-items:center;gap:var(--s-50);color:var(--ink);font-weight:600;min-height:24px}
+.rc-foot svg{width:14px;height:14px}
+.rc-confirm{margin:0;font-size:12px;line-height:16px;color:var(--ink-3)}
+.dffe-box{display:flex;gap:var(--s-100);align-items:flex-start;padding:var(--s-200);border-radius:var(--r-xl);border:1px solid var(--border);background:var(--surface);margin-bottom:var(--s-200)}
+.dffe-box > svg{width:18px;height:18px;flex-shrink:0;margin-top:var(--s-75);color:var(--olive)}
+.dffe-box .btn{margin:0 var(--s-100) var(--s-75) 0}
+.ops-list{display:grid;gap:var(--s-75);margin-bottom:var(--s-100)}
+.op-row{padding:var(--s-100) var(--s-200);border:1px solid var(--border);border-radius:var(--r-lg);background:var(--surface);display:grid;gap:var(--s-25);overflow-wrap:anywhere;font-size:14px;line-height:20px}
+.op-row a{color:var(--ink-2)}
+/* Permit wallet */
+.wallet{display:grid;gap:var(--s-200)}
+.wallet-form{display:grid;gap:var(--s-100);grid-template-columns:1fr;max-width:560px}
+.wallet-form input[type=file]{min-height:44px}
+.wallet-err{color:var(--rust);font-size:14px;line-height:20px;min-height:0}
+.wallet-err:empty{display:none}
+.permit{display:flex;align-items:center;gap:var(--s-100);padding:var(--s-100);border:1px solid var(--border);border-radius:var(--r-lg);background:var(--surface)}
+.permit-thumb{width:52px;height:52px;border-radius:var(--r-md);overflow:hidden;display:grid;place-items:center;background:var(--surface-3);flex-shrink:0}
+.permit-thumb img{width:100%;height:100%;object-fit:cover}
+.permit-thumb svg{width:20px;height:20px;color:var(--ink-3)}
+.permit .t{flex:1;min-width:0;display:grid}
+.permit .t span{font-size:13px;line-height:16px;color:var(--ink-3)}
+.pw-inline{display:flex;gap:var(--s-100);align-items:center;flex-wrap:wrap;padding:var(--s-100) var(--s-200);border-radius:var(--r-lg);border:1px solid var(--gold);background:var(--gold-tint);margin-bottom:var(--s-100);font-size:14px;line-height:20px}
+.pw-inline svg{width:16px;height:16px}
+/* POPIA notice, What's new, subscription */
+.consent-note{font-size:13px;line-height:20px;color:var(--ink-2);margin:var(--s-100) 0}
+.consent-note.done{color:var(--ink-3)}
+.consent-list{margin:var(--s-100) 0 var(--s-200);padding-left:var(--s-300);display:grid;gap:var(--s-75);font-size:14px;line-height:20px;color:var(--ink-2)}
+.sub-block{display:grid;gap:var(--s-75);padding:var(--s-200) 0;border-top:1px solid var(--border);margin-top:var(--s-100);text-align:left}
+.plan-ecta{text-align:center;margin:var(--s-200) 0 0}
+.weather-credit{font-size:12px;line-height:16px;padding:var(--s-75) var(--s-200) 0;color:var(--ink-3)}
+.weather-credit a{color:var(--ink-3)}
+/* Recommend: segmented inputs */
+.seg-field{margin-top:var(--s-200)}
+.seg-label{display:block;font-size:13px;line-height:16px;font-weight:600;color:var(--ink-2);margin-bottom:var(--s-75)}
+#trend-row,#tide-row,#tiderange-row{flex-wrap:wrap}
+/* Learn */
+.sci{font-family:var(--mono);font-size:13px;line-height:20px;color:var(--ink-3)}
+.ec-cal td,.ec-cal th{padding:var(--s-50) var(--s-75);text-align:center}
+.ec-cal td:first-child,.ec-cal td:last-child{text-align:left}
+.see-rules{margin:var(--s-300) 0 0}
+@media (min-width:960px){
+  .rules-grid{grid-template-columns:1fr 1fr}
+  .wallet-form{grid-template-columns:1fr 1fr}
+}
+@media (prefers-reduced-motion: reduce){ .mk-venue.enter .mk-inner{animation:none} }
+/* The POPIA notice opens over the sign-up overlay */
+#consent-sheet{z-index:9701}
+.scrim.top{z-index:9700}
+.mk-label.clash .mk-inner{opacity:0}
+/* Phones: country chips carry the name only, so more of them fit on the Africa view */
+@media (max-width:639px){ .mk-country .mk-text > span{display:none} .mk-country .mk-text b{font-size:13px;line-height:16px} }
+#permit-wallet{margin-top:var(--s-500)}

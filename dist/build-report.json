@@ -1,12 +1,147 @@
 {
-  "file": "dist/FlyGuide_v20.html",
-  "htmlBytes": 3515826,
-  "mapImageryRawBytes": 1903678,
-  "heroPhotoRawBytes": 312146,
-  "scriptBytes": 3251816,
-  "cssBytes": 207736,
-  "limits": {
-    "htmlBytes": 4194304,
-    "mapImageryRawBytes": 2621440
-  }
+  "built": "2026-12-01",
+  "phases": [
+    {
+      "phase": 1,
+      "file": "dist/FlyGuide_v21.html",
+      "artifact": "dist/FlyGuide_v21.artifact.html",
+      "htmlBytes": 4226532,
+      "mapImageryRawBytes": 2126214,
+      "dataBytes": 248640,
+      "heroPhotoRawBytes": 312146,
+      "scriptBytes": 3942116,
+      "cssBytes": 218708,
+      "rollout": {
+        "wave": 1,
+        "show": [
+          "ZA"
+        ]
+      },
+      "limits": {
+        "htmlBytes": 4508876.8,
+        "mapImageryRawBytes": 2936012.8,
+        "dataBytes": 256000
+      },
+      "overBudget": false
+    },
+    {
+      "phase": 2,
+      "file": "dist/FlyGuide_v21_phase2.html",
+      "artifact": null,
+      "htmlBytes": 5399670,
+      "mapImageryRawBytes": 2831062,
+      "dataBytes": 494156,
+      "heroPhotoRawBytes": 312146,
+      "scriptBytes": 5115239,
+      "cssBytes": 218708,
+      "rollout": {
+        "wave": 2,
+        "show": [
+          "ZA",
+          "LS",
+          "NA",
+          "BW",
+          "ZW",
+          "ZM"
+        ]
+      },
+      "limits": {
+        "htmlBytes": 6291456,
+        "mapImageryRawBytes": 4404019.2,
+        "dataBytes": null
+      },
+      "overBudget": false
+    },
+    {
+      "phase": 3,
+      "file": "dist/FlyGuide_v21_phase3.html",
+      "artifact": null,
+      "htmlBytes": 5599214,
+      "mapImageryRawBytes": 2831062,
+      "dataBytes": 709526,
+      "heroPhotoRawBytes": 312146,
+      "scriptBytes": 5314783,
+      "cssBytes": 218708,
+      "rollout": {
+        "wave": 3,
+        "show": [
+          "ZA",
+          "LS",
+          "NA",
+          "BW",
+          "ZW",
+          "ZM",
+          "SC",
+          "MU",
+          "KE",
+          "TZ",
+          "MW",
+          "MZ",
+          "UG",
+          "ET",
+          "EG",
+          "MA",
+          "EH",
+          "GA",
+          "AO",
+          "SD",
+          "CD",
+          "CG",
+          "CF",
+          "MG",
+          "SZ",
+          "RW",
+          "BI",
+          "GW",
+          "SL",
+          "SN",
+          "CV",
+          "ST",
+          "MR",
+          "CM",
+          "ER",
+          "DJ",
+          "SO",
+          "SS",
+          "ML",
+          "DZ",
+          "TN",
+          "LY",
+          "GH",
+          "LR",
+          "CI",
+          "KM",
+          "RE",
+          "YT",
+          "GM",
+          "GN",
+          "TG",
+          "BJ",
+          "NG",
+          "GQ",
+          "NE",
+          "BF",
+          "TD"
+        ],
+        "launchShow": [
+          "ZA",
+          "LS",
+          "NA",
+          "BW",
+          "ZW",
+          "ZM",
+          "SC",
+          "MU",
+          "KE",
+          "TZ"
+        ]
+      },
+      "limits": {
+        "htmlBytes": 6291456,
+        "mapImageryRawBytes": 4404019.2,
+        "dataBytes": null
+      },
+      "overBudget": false
+    }
+  ]
 }

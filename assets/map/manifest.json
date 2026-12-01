@@ -1,14 +1,37 @@
 {
   "source": "EOxCloudless 2016 (Sentinel-2 cloudless, layer s2cloudless_3857), CC BY 4.0",
-  "attribution": "EOxCloudless https://cloudless.eox.at by EOX IT Services GmbH (Contains modified Copernicus Sentinel data 2016 & 2017)",
+  "attribution": "EOxCloudless https://cloudless.eox.at by EOX IT Services GmbH (Contains modified Copernicus Sentinel data 2016)",
+  "attributionNote": "Exact abstract of WMTS layer s2cloudless_3857 (CC BY 4.0). The EOX non-commercial licence page gives the 2016 text as \"… Sentinel data 2016 & 2017\".",
   "bordersAttribution": "Borders and coastline: Natural Earth",
   "projection": "Web Mercator; bounds in normalised world units 0..1",
   "quality": 80,
-  "generated": "2026-11-21T10:47:54.827Z",
+  "generated": "2026-12-01T07:50:41.644Z",
   "images": [
+    {
+      "id": "africa",
+      "region": null,
+      "kind": "africa",
+      "phase": 1,
+      "z": 4,
+      "file": "africa.webp",
+      "bounds": {
+        "x0": 0.427734375,
+        "y0": 0.385498046875,
+        "x1": 0.677978515625,
+        "y1": 0.607421875
+      },
+      "px": {
+        "w": 1025,
+        "h": 909
+      },
+      "bytes": 80712,
+      "quality": 80
+    },
     {
       "id": "country",
       "region": null,
+      "kind": "country",
+      "phase": 1,
       "z": 7,
       "file": "country.webp",
       "bounds": {
@@ -21,11 +44,14 @@
         "w": 1640,
         "h": 2079
       },
-      "bytes": 344454
+      "bytes": 252656,
+      "quality": 74
     },
     {
       "id": "dullstroom-context",
       "region": "dullstroom",
+      "kind": "context",
+      "phase": 1,
       "z": 9,
       "file": "dullstroom-context.webp",
       "bounds": {
@@ -38,28 +64,34 @@
         "w": 1166,
         "h": 1292
       },
-      "bytes": 195408
+      "bytes": 129260,
+      "quality": 66
     },
     {
       "id": "dullstroom-detail",
       "region": "dullstroom",
+      "kind": "detail",
+      "phase": 1,
       "z": 11,
       "file": "dullstroom-detail.webp",
       "bounds": {
-        "x0": 0.5830078125,
+        "x0": 0.5827293395996094,
         "y0": 0.5712776184082031,
         "x1": 0.5850257873535156,
         "y1": 0.5743370056152344
       },
       "px": {
-        "w": 1058,
+        "w": 1204,
         "h": 1604
       },
-      "bytes": 166880
+      "bytes": 136514,
+      "quality": 74
     },
     {
       "id": "kzn-context",
       "region": "kzn",
+      "kind": "context",
+      "phase": 1,
       "z": 9,
       "file": "kzn-context.webp",
       "bounds": {
@@ -72,11 +104,14 @@
         "w": 1166,
         "h": 1338
       },
-      "bytes": 170320
+      "bytes": 108424,
+      "quality": 66
     },
     {
       "id": "kzn-detail",
       "region": "kzn",
+      "kind": "detail",
+      "phase": 1,
       "z": 11,
       "file": "kzn-detail.webp",
       "bounds": {
@@ -89,11 +124,14 @@
         "w": 1169,
         "h": 1810
       },
-      "bytes": 204978
+      "bytes": 154684,
+      "quality": 74
     },
     {
       "id": "ec-context",
       "region": "ec",
+      "kind": "context",
+      "phase": 1,
       "z": 9,
       "file": "ec-context.webp",
       "bounds": {
@@ -106,28 +144,34 @@
         "w": 1166,
         "h": 1359
       },
-      "bytes": 216444
+      "bytes": 141174,
+      "quality": 66
     },
     {
       "id": "ec-detail",
       "region": "ec",
+      "kind": "detail",
+      "phase": 1,
       "z": 11,
       "file": "ec-detail.webp",
       "bounds": {
         "x0": 0.5751819610595703,
         "y0": 0.5892314910888672,
         "x1": 0.5780963897705078,
-        "y1": 0.5910549163818359
+        "y1": 0.591033935546875
       },
       "px": {
         "w": 1528,
-        "h": 956
+        "h": 945
       },
-      "bytes": 171906
+      "bytes": 128824,
+      "quality": 74
     },
     {
       "id": "cape-context",
       "region": "cape",
+      "kind": "context",
+      "phase": 1,
       "z": 9,
       "file": "cape-context.webp",
       "bounds": {
@@ -140,26 +184,682 @@
         "w": 1167,
         "h": 1402
       },
-      "bytes": 219582
+      "bytes": 150502,
+      "quality": 66
     },
     {
       "id": "cape-detail",
       "region": "cape",
+      "kind": "detail",
+      "phase": 1,
       "z": 11,
       "file": "cape-detail.webp",
       "bounds": {
         "x0": 0.5523910522460938,
-        "y0": 0.5986747741699219,
+        "y0": 0.5987567901611328,
         "x1": 0.5544338226318359,
-        "y1": 0.6003684997558594
+        "y1": 0.6003913879394531
       },
       "px": {
         "w": 1071,
-        "h": 888
+        "h": 857
       },
-      "bytes": 213706
+      "bytes": 161288,
+      "quality": 74
+    },
+    {
+      "id": "za_clarens-context",
+      "region": "za_clarens",
+      "kind": "context",
+      "phase": 1,
+      "z": 9,
+      "file": "za_clarens-context.webp",
+      "bounds": {
+        "x0": 0.5761642456054688,
+        "y0": 0.579559326171875,
+        "x1": 0.58172607421875,
+        "y1": 0.5858917236328125
+      },
+      "px": {
+        "w": 729,
+        "h": 830
+      },
+      "bytes": 61588,
+      "quality": 72
+    },
+    {
+      "id": "za_escarpment-context",
+      "region": "za_escarpment",
+      "kind": "context",
+      "phase": 1,
+      "z": 9,
+      "file": "za_escarpment-context.webp",
+      "bounds": {
+        "x0": 0.5816650390625,
+        "y0": 0.5671844482421875,
+        "x1": 0.5872268676757812,
+        "y1": 0.5745315551757812
+      },
+      "px": {
+        "w": 729,
+        "h": 963
+      },
+      "bytes": 69854,
+      "quality": 72
+    },
+    {
+      "id": "za_vaal_orange-context",
+      "region": "za_vaal_orange",
+      "kind": "context",
+      "phase": 1,
+      "z": 9,
+      "file": "za_vaal_orange-context.webp",
+      "bounds": {
+        "x0": 0.570831298828125,
+        "y0": 0.5779342651367188,
+        "x1": 0.5763931274414062,
+        "y1": 0.5842361450195312
+      },
+      "px": {
+        "w": 729,
+        "h": 826
+      },
+      "bytes": 81286,
+      "quality": 72
+    },
+    {
+      "id": "za_cederberg-context",
+      "region": "za_cederberg",
+      "kind": "context",
+      "phase": 1,
+      "z": 9,
+      "file": "za_cederberg-context.webp",
+      "bounds": {
+        "x0": 0.5499954223632812,
+        "y0": 0.5916213989257812,
+        "x1": 0.5555572509765625,
+        "y1": 0.5981979370117188
+      },
+      "px": {
+        "w": 729,
+        "h": 862
+      },
+      "bytes": 107924,
+      "quality": 72
+    },
+    {
+      "id": "za_jozini-context",
+      "region": "za_jozini",
+      "kind": "context",
+      "phase": 1,
+      "z": 9,
+      "file": "za_jozini-context.webp",
+      "bounds": {
+        "x0": 0.5863037109375,
+        "y0": 0.5761260986328125,
+        "x1": 0.5918655395507812,
+        "y1": 0.5823974609375
+      },
+      "px": {
+        "w": 729,
+        "h": 822
+      },
+      "bytes": 44094,
+      "quality": 72
+    },
+    {
+      "id": "za_amatola-context",
+      "region": "za_amatola",
+      "kind": "context",
+      "phase": 1,
+      "z": 9,
+      "file": "za_amatola-context.webp",
+      "bounds": {
+        "x0": 0.572021484375,
+        "y0": 0.592559814453125,
+        "x1": 0.5775909423828125,
+        "y1": 0.5991668701171875
+      },
+      "px": {
+        "w": 730,
+        "h": 866
+      },
+      "bytes": 72358,
+      "quality": 72
+    },
+    {
+      "id": "za_kzn_coast-context",
+      "region": "za_kzn_coast",
+      "kind": "context",
+      "phase": 1,
+      "z": 9,
+      "file": "za_kzn_coast-context.webp",
+      "bounds": {
+        "x0": 0.5883331298828125,
+        "y0": 0.5751419067382812,
+        "x1": 0.5938949584960938,
+        "y1": 0.5830612182617188
+      },
+      "px": {
+        "w": 729,
+        "h": 1038
+      },
+      "bytes": 26528,
+      "quality": 72
+    },
+    {
+      "id": "za_garden_route-context",
+      "region": "za_garden_route",
+      "kind": "context",
+      "phase": 1,
+      "z": 9,
+      "file": "za_garden_route-context.webp",
+      "bounds": {
+        "x0": 0.5571746826171875,
+        "y0": 0.5976943969726562,
+        "x1": 0.565643310546875,
+        "y1": 0.6044158935546875
+      },
+      "px": {
+        "w": 1110,
+        "h": 881
+      },
+      "bytes": 69040,
+      "quality": 72
+    },
+    {
+      "id": "za_sunshine_coast-context",
+      "region": "za_sunshine_coast",
+      "kind": "context",
+      "phase": 1,
+      "z": 9,
+      "file": "za_sunshine_coast-context.webp",
+      "bounds": {
+        "x0": 0.5702743530273438,
+        "y0": 0.5962066650390625,
+        "x1": 0.575836181640625,
+        "y1": 0.6028900146484375
+      },
+      "px": {
+        "w": 729,
+        "h": 876
+      },
+      "bytes": 42930,
+      "quality": 72
+    },
+    {
+      "id": "za_west_overberg-context",
+      "region": "za_west_overberg",
+      "kind": "context",
+      "phase": 1,
+      "z": 9,
+      "file": "za_west_overberg-context.webp",
+      "bounds": {
+        "x0": 0.5493850708007812,
+        "y0": 0.5966644287109375,
+        "x1": 0.55694580078125,
+        "y1": 0.6039047241210938
+      },
+      "px": {
+        "w": 991,
+        "h": 949
+      },
+      "bytes": 106574,
+      "quality": 72
+    },
+    {
+      "id": "ls_highlands-base",
+      "region": "ls_highlands",
+      "kind": "base",
+      "phase": 2,
+      "z": 9,
+      "file": "ls_highlands-base.webp",
+      "bounds": {
+        "x0": 0.5765228271484375,
+        "y0": 0.5818557739257812,
+        "x1": 0.5822296142578125,
+        "y1": 0.588653564453125
+      },
+      "px": {
+        "w": 748,
+        "h": 891
+      },
+      "bytes": 82212,
+      "quality": 78
+    },
+    {
+      "id": "na_zambezi-base",
+      "region": "na_zambezi",
+      "kind": "base",
+      "phase": 2,
+      "z": 9,
+      "file": "na_zambezi-base.webp",
+      "bounds": {
+        "x0": 0.5660247802734375,
+        "y0": 0.5479278564453125,
+        "x1": 0.5713119506835938,
+        "y1": 0.551666259765625
+      },
+      "px": {
+        "w": 693,
+        "h": 490
+      },
+      "bytes": 58032,
+      "quality": 78
+    },
+    {
+      "id": "na_kavango-base",
+      "region": "na_kavango",
+      "kind": "base",
+      "phase": 2,
+      "z": 9,
+      "file": "na_kavango-base.webp",
+      "bounds": {
+        "x0": 0.5582733154296875,
+        "y0": 0.549407958984375,
+        "x1": 0.561614990234375,
+        "y1": 0.5529251098632812
+      },
+      "px": {
+        "w": 438,
+        "h": 461
+      },
+      "bytes": 34466,
+      "quality": 78
+    },
+    {
+      "id": "na_central-base",
+      "region": "na_central",
+      "kind": "base",
+      "phase": 2,
+      "z": 9,
+      "file": "na_central-base.webp",
+      "bounds": {
+        "x0": 0.5460205078125,
+        "y0": 0.5611724853515625,
+        "x1": 0.5509796142578125,
+        "y1": 0.5717620849609375
+      },
+      "px": {
+        "w": 650,
+        "h": 1388
+      },
+      "bytes": 116554,
+      "quality": 78
+    },
+    {
+      "id": "na_coast-base",
+      "region": "na_coast",
+      "kind": "base",
+      "phase": 2,
+      "z": 9,
+      "file": "na_coast-base.webp",
+      "bounds": {
+        "x0": 0.538055419921875,
+        "y0": 0.5615310668945312,
+        "x1": 0.5417251586914062,
+        "y1": 0.5668258666992188
+      },
+      "px": {
+        "w": 481,
+        "h": 694
+      },
+      "bytes": 18296,
+      "quality": 78
+    },
+    {
+      "id": "bw_panhandle-base",
+      "region": "bw_panhandle",
+      "kind": "base",
+      "phase": 2,
+      "z": 9,
+      "file": "bw_panhandle-base.webp",
+      "bounds": {
+        "x0": 0.5592727661132812,
+        "y0": 0.5504302978515625,
+        "x1": 0.5635299682617188,
+        "y1": 0.5551300048828125
+      },
+      "px": {
+        "w": 558,
+        "h": 616
+      },
+      "bytes": 64522,
+      "quality": 78
+    },
+    {
+      "id": "bw_chobe-base",
+      "region": "bw_chobe",
+      "kind": "base",
+      "phase": 2,
+      "z": 9,
+      "file": "bw_chobe-base.webp",
+      "bounds": {
+        "x0": 0.5681915283203125,
+        "y0": 0.5485076904296875,
+        "x1": 0.571533203125,
+        "y1": 0.5520172119140625
+      },
+      "px": {
+        "w": 438,
+        "h": 460
+      },
+      "bytes": 26630,
+      "quality": 78
+    },
+    {
+      "id": "zw_nyanga-base",
+      "region": "zw_nyanga",
+      "kind": "base",
+      "phase": 2,
+      "z": 9,
+      "file": "zw_nyanga-base.webp",
+      "bounds": {
+        "x0": 0.5892333984375,
+        "y0": 0.5499267578125,
+        "x1": 0.5925750732421875,
+        "y1": 0.5534439086914062
+      },
+      "px": {
+        "w": 438,
+        "h": 461
+      },
+      "bytes": 25970,
+      "quality": 78
+    },
+    {
+      "id": "zw_kariba-base",
+      "region": "zw_kariba",
+      "kind": "base",
+      "phase": 2,
+      "z": 9,
+      "file": "zw_kariba-base.webp",
+      "bounds": {
+        "x0": 0.5783309936523438,
+        "y0": 0.5447998046875,
+        "x1": 0.5816726684570312,
+        "y1": 0.5482864379882812
+      },
+      "px": {
+        "w": 438,
+        "h": 457
+      },
+      "bytes": 25426,
+      "quality": 78
+    },
+    {
+      "id": "zw_mana-base",
+      "region": "zw_mana",
+      "kind": "base",
+      "phase": 2,
+      "z": 9,
+      "file": "zw_mana-base.webp",
+      "bounds": {
+        "x0": 0.5798873901367188,
+        "y0": 0.5425186157226562,
+        "x1": 0.5832290649414062,
+        "y1": 0.545989990234375
+      },
+      "px": {
+        "w": 438,
+        "h": 455
+      },
+      "bytes": 21816,
+      "quality": 78
+    },
+    {
+      "id": "zm_upper_zambezi-base",
+      "region": "zm_upper_zambezi",
+      "kind": "base",
+      "phase": 2,
+      "z": 9,
+      "file": "zm_upper_zambezi-base.webp",
+      "bounds": {
+        "x0": 0.5640716552734375,
+        "y0": 0.5454635620117188,
+        "x1": 0.5703353881835938,
+        "y1": 0.5509033203125
+      },
+      "px": {
+        "w": 821,
+        "h": 713
+      },
+      "bytes": 93434,
+      "quality": 78
+    },
+    {
+      "id": "zm_lower_zambezi-base",
+      "region": "zm_lower_zambezi",
+      "kind": "base",
+      "phase": 2,
+      "z": 9,
+      "file": "zm_lower_zambezi-base.webp",
+      "bounds": {
+        "x0": 0.5798263549804688,
+        "y0": 0.54248046875,
+        "x1": 0.5831680297851562,
+        "y1": 0.5459518432617188
+      },
+      "px": {
+        "w": 438,
+        "h": 455
+      },
+      "bytes": 22256,
+      "quality": 78
+    },
+    {
+      "id": "sc_outer_atolls-1",
+      "region": "sc_outer_atolls",
+      "kind": "atoll",
+      "phase": 2,
+      "z": 11,
+      "file": "sc_outer_atolls-1.webp",
+      "bounds": {
+        "x0": 0.6458702087402344,
+        "y0": 0.5188770294189453,
+        "x1": 0.6470928192138672,
+        "y1": 0.5201091766357422
+      },
+      "px": {
+        "w": 641,
+        "h": 646
+      },
+      "bytes": 920,
+      "quality": 78
+    },
+    {
+      "id": "sc_outer_atolls-2",
+      "region": "sc_outer_atolls",
+      "kind": "atoll",
+      "phase": 2,
+      "z": 11,
+      "file": "sc_outer_atolls-2.webp",
+      "bounds": {
+        "x0": 0.6415176391601562,
+        "y0": 0.5277690887451172,
+        "x1": 0.6427421569824219,
+        "y1": 0.5290126800537109
+      },
+      "px": {
+        "w": 642,
+        "h": 652
+      },
+      "bytes": 846,
+      "quality": 78
+    },
+    {
+      "id": "sc_outer_atolls-3",
+      "region": "sc_outer_atolls",
+      "kind": "atoll",
+      "phase": 2,
+      "z": 11,
+      "file": "sc_outer_atolls-3.webp",
+      "bounds": {
+        "x0": 0.6408233642578125,
+        "y0": 0.525421142578125,
+        "x1": 0.6420478820800781,
+        "y1": 0.5266609191894531
+      },
+      "px": {
+        "w": 642,
+        "h": 650
+      },
+      "bytes": 846,
+      "quality": 78
+    },
+    {
+      "id": "sc_outer_atolls-4",
+      "region": "sc_outer_atolls",
+      "kind": "atoll",
+      "phase": 2,
+      "z": 11,
+      "file": "sc_outer_atolls-4.webp",
+      "bounds": {
+        "x0": 0.6315631866455078,
+        "y0": 0.5265007019042969,
+        "x1": 0.6332511901855469,
+        "y1": 0.5288238525390625
+      },
+      "px": {
+        "w": 885,
+        "h": 1218
+      },
+      "bytes": 14284,
+      "quality": 78
+    },
+    {
+      "id": "sc_outer_atolls-5",
+      "region": "sc_outer_atolls",
+      "kind": "atoll",
+      "phase": 2,
+      "z": 11,
+      "file": "sc_outer_atolls-5.webp",
+      "bounds": {
+        "x0": 0.6474895477294922,
+        "y0": 0.5144920349121094,
+        "x1": 0.6497325897216797,
+        "y1": 0.5166606903076172
+      },
+      "px": {
+        "w": 1176,
+        "h": 1137
+      },
+      "bytes": 2654,
+      "quality": 78
+    },
+    {
+      "id": "sc_outer_atolls-6",
+      "region": "sc_outer_atolls",
+      "kind": "atoll",
+      "phase": 2,
+      "z": 11,
+      "file": "sc_outer_atolls-6.webp",
+      "bounds": {
+        "x0": 0.6532211303710938,
+        "y0": 0.5156917572021484,
+        "x1": 0.6544456481933594,
+        "y1": 0.5169219970703125
+      },
+      "px": {
+        "w": 642,
+        "h": 645
+      },
+      "bytes": 920,
+      "quality": 78
+    },
+    {
+      "id": "mu_st_brandon-1",
+      "region": "mu_st_brandon",
+      "kind": "atoll",
+      "phase": 2,
+      "z": 11,
+      "file": "mu_st_brandon-1.webp",
+      "bounds": {
+        "x0": 0.6650352478027344,
+        "y0": 0.5462284088134766,
+        "x1": 0.666259765625,
+        "y1": 0.5475063323974609
+      },
+      "px": {
+        "w": 642,
+        "h": 670
+      },
+      "bytes": 864,
+      "quality": 78
+    },
+    {
+      "id": "ke_highlands-base",
+      "region": "ke_highlands",
+      "kind": "base",
+      "phase": 2,
+      "z": 9,
+      "file": "ke_highlands-base.webp",
+      "bounds": {
+        "x0": 0.600555419921875,
+        "y0": 0.49872589111328125,
+        "x1": 0.605560302734375,
+        "y1": 0.5033340454101562
+      },
+      "px": {
+        "w": 656,
+        "h": 604
+      },
+      "bytes": 37332,
+      "quality": 78
+    },
+    {
+      "id": "ke_rift-base",
+      "region": "ke_rift",
+      "kind": "base",
+      "phase": 2,
+      "z": 9,
+      "file": "ke_rift-base.webp",
+      "bounds": {
+        "x0": 0.59930419921875,
+        "y0": 0.5004653930664062,
+        "x1": 0.6026458740234375,
+        "y1": 0.5038070678710938
+      },
+      "px": {
+        "w": 438,
+        "h": 438
+      },
+      "bytes": 18758,
+      "quality": 78
+    },
+    {
+      "id": "ke_coast-base",
+      "region": "ke_coast",
+      "kind": "base",
+      "phase": 2,
+      "z": 9,
+      "file": "ke_coast-base.webp",
+      "bounds": {
+        "x0": 0.6097183227539062,
+        "y0": 0.5048599243164062,
+        "x1": 0.615142822265625,
+        "y1": 0.5107040405273438
+      },
+      "px": {
+        "w": 711,
+        "h": 766
+      },
+      "bytes": 37810,
+      "quality": 78
     }
   ],
-  "ocean": "#0a152a",
-  "totalBytes": 1903678
+  "ocean": "#091427",
+  "totalBytes": 2831062,
+  "bytesByPhase": [
+    2126214,
+    2831062,
+    2831062
+  ],
+  "borderIds": {
+    "checked": 57,
+    "missing": [
+      "RE 638 Réunion (FR)",
+      "YT 175 Mayotte (FR)"
+    ]
+  }
 }

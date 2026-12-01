@@ -54,6 +54,7 @@ function starKeys(e){
 
 // ── Focus trap for open dialogs ───────────────────────────────
 function openDialog(){
+  var top = document.querySelector('#consent-sheet.open'); if (top) return top;
   var order = ['#auth-overlay', '#plan-screen', '#legal-overlay'];
   for (var i = order.length - 1; i >= 0; i--){ var d = document.querySelector(order[i]); if (d && d.style.display === 'block') return d; }
   return document.querySelector('.sheet.open');

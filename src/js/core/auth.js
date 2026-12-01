@@ -156,7 +156,7 @@ function selectPlan(plan){
 function setBilling(cycle, el){
   billingCycle = cycle;
   document.querySelectorAll('.plan-toggle-btn').forEach(function(b){ b.classList.toggle('active', b === el); });
-  document.getElementById('pro-price').innerHTML = cycle === 'annual' ? 'R749 <span>/ year</span>' : 'R89 <span>/ month</span>';
+  document.getElementById('pro-price').innerHTML = cycle === 'annual' ? priceText(PRICING.annual) + ' <span>/ year</span>' : priceText(PRICING.monthly) + ' <span>/ month</span>';
   document.getElementById('plan-saving').style.display = cycle === 'annual' ? 'block' : 'none';
 }
 
@@ -168,8 +168,19 @@ function confirmPlan(){
     updateAppForUser(); showToast('Continuing with the free plan');
     return;
   }
-  simulateStripePayment();
+  // §5.17: the payment provider takes over (simulate reproduces the v19 trial flow)
+  getProvider().startCheckout({ plan: billingCycle, email: currentUser ? currentUser.email : '', userId: currentUser ? currentUser.email : '' });
   persistUserRecord();
+}
+
+// Prices come only from PRICING (OD-1)
+function priceText(n){ return 'R' + (Math.round(n * 100) % 100 ? Number(n).toFixed(2) : String(Math.round(n))).replace(/\B(?=(\d{3})+(?!\d))/g, ','); }
+function applyPricing(){
+  var yearOfMonths = PRICING.monthly * 12;
+  document.getElementById('plan-saving').textContent = PRICING.annualSaveLabel.replace(/^./, function(c){ return c.toUpperCase(); }) + ' with ' + priceText(PRICING.annual) + ' a year instead of ' + priceText(yearOfMonths);
+  document.getElementById('pro-price').innerHTML = billingCycle === 'annual' ? priceText(PRICING.annual) + ' <span>/ year</span>' : priceText(PRICING.monthly) + ' <span>/ month</span>';
+  document.querySelectorAll('[data-trial-days]').forEach(function(el){ el.textContent = String(PRICING.trialDays); });
+  document.getElementById('plan-live-note').hidden = PAYMENT.provider === 'simulate' || paymentsLive();
 }
 
 function simulateStripePayment() {
@@ -255,10 +266,25 @@ function showAccountMenu(){
   var h = '<div class="acct-avatar-lg">' + (currentUser.name ? currentUser.name.charAt(0).toUpperCase() : '?') + '</div>';
   h += '<div class="acct-name-lg">' + (currentUser.name || 'Angler') + '</div><div class="acct-email-lg">' + (currentUser.email || '') + '</div><div class="acct-plan-pill">' + planLabel + '</div>';
   if (!isPro && currentUser.plan !== 'owner') h += '<button class="acct-action-btn primary" onclick="closeSheets();showPlanScreen();">Upgrade to FlyGuide Pro</button>';
+  h += subscriptionBlock();
+  h += '<button class="acct-action-btn" onclick="closeSheets();showConsent(true)">Privacy notice</button>';
   h += '<button class="acct-action-btn" onclick="closeSheets();handleLogout();">Sign out</button><button class="acct-action-btn ghost" onclick="closeSheets()">Close</button>';
   document.getElementById('acct-sheet-body').innerHTML = h;
   openSheet('acct-sheet-overlay');
 }
+
+// Account → Subscription (§19.6): status, renew date, ECTA cooling-off refund for refundWindowDays
+function subscriptionBlock(now){
+  var u = currentUser; if (!u || u.guest || u.plan === 'owner' || u.plan === 'free') return '';
+  var renew = '';
+  if (u.trialStart){ var d = new Date(u.trialStart); d.setDate(d.getDate() + (u.plan === 'trial' ? PRICING.trialDays : u.plan === 'pro_y' ? 365 : 30)); renew = d.toLocaleDateString('en-ZA', { day: 'numeric', month: 'short', year: 'numeric' }); }
+  var h = '<div class="sub-block"><div class="eyebrow">Subscription</div><div class="body-6">' + (u.cancelAtPeriodEnd ? 'Cancels on ' : (u.plan === 'trial' ? 'Trial ends ' : 'Renews ')) + renew + '</div>';
+  if (inRefundWindow(u, now)) h += '<button class="acct-action-btn" id="refund-btn" onclick="cancelAndRefund()">Cancel and refund</button><div class="caption-5 muted">Within ' + PAYMENT.refundWindowDays + ' days of your first payment you get a full refund (ECTA s44).</div>';
+  else if (!u.cancelAtPeriodEnd) h += '<button class="acct-action-btn" id="cancel-btn" onclick="cancelAtPeriodEnd()">Cancel at period end</button>';
+  return h + '</div>';
+}
+function cancelAndRefund(){ confirmSheet('Cancel and refund?', 'Your Pro access ends now and the full amount is refunded within 30 days.', 'Cancel and refund', function(){ getProvider().requestRefund(currentUser.email, 'ecta-7day').then(function(){ updateAppForUser(); showToast('Subscription cancelled. Refund requested'); }); }); }
+function cancelAtPeriodEnd(){ confirmSheet('Cancel at period end?', 'You keep Pro until the end of this period.', 'Cancel subscription', function(){ getProvider().cancel(currentUser.email).then(function(){ showToast('Subscription will end at the period end'); }); }); }
 
 function handleLogout(){ confirmSheet('Sign out?', 'You can sign back in anytime.', 'Sign out', doLogout); }
 

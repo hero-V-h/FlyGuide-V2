@@ -1,0 +1,1507 @@
+{
+  "generated": "scripts/apply-corrections.mjs",
+  "note": "D5.1 (plan footer \"Cancel anytime · Secure card payment\") is applied in src/index.html; prices come from src/config/pricing.js (OD-1, OD-3).",
+  "patches": [
+    {
+      "id": "D1.1",
+      "target": "REGIONS.ec",
+      "field": "bestMonths",
+      "mode": "exact",
+      "source": "https://wildtrout.co.za/index.php/wta-home/winter-fishing",
+      "soften": false,
+      "changes": [
+        {
+          "path": "REGIONS.ec.bestMonths",
+          "before": "Prime: Sep–May. Closed Jun–Aug (some areas)",
+          "after": "Prime: Sep–May. WTA waters open all year since 2011 (Willow Stream brown-trout section on Balloch closed Jun–Aug)"
+        }
+      ],
+      "result": "applied"
+    },
+    {
+      "id": "D1.2",
+      "target": "REGIONS.ec.hatch[5]",
+      "field": "r",
+      "mode": "exact",
+      "source": "WTA",
+      "soften": false,
+      "changes": [
+        {
+          "path": "REGIONS.ec.hatch[5].r",
+          "before": "wd",
+          "after": "tech"
+        }
+      ],
+      "result": "applied"
+    },
+    {
+      "id": "D1.2",
+      "target": "REGIONS.ec.hatch[5]",
+      "field": "flies",
+      "mode": "exact",
+      "source": "WTA",
+      "soften": false,
+      "changes": [
+        {
+          "path": "REGIONS.ec.hatch[5].flies",
+          "before": "Closed season (most WTA waters)",
+          "after": "Small nymphs #16–18, Hare's Ear, Pheasant Tail under indicator"
+        }
+      ],
+      "result": "applied"
+    },
+    {
+      "id": "D1.2",
+      "target": "REGIONS.ec.hatch[5]",
+      "field": "note",
+      "mode": "exact",
+      "source": "WTA",
+      "soften": false,
+      "changes": [
+        {
+          "path": "REGIONS.ec.hatch[5].note",
+          "before": "Most Wild Trout Association waters closed. Check individual beat rules.",
+          "after": "Winter fishing allowed on WTA waters since 2011. Willow Stream (Balloch) brown-trout section closed Jun–Aug. Beats can be closed if winter fishing harms them; check with the Rhodes Info Centre."
+        }
+      ],
+      "result": "applied"
+    },
+    {
+      "id": "D1.3",
+      "target": "REGIONS.ec.hatch[6]",
+      "field": "r",
+      "mode": "exact",
+      "source": "WTA",
+      "soften": false,
+      "changes": [
+        {
+          "path": "REGIONS.ec.hatch[6].r",
+          "before": "wd",
+          "after": "tech"
+        }
+      ],
+      "result": "applied"
+    },
+    {
+      "id": "D1.3",
+      "target": "REGIONS.ec.hatch[6]",
+      "field": "flies",
+      "mode": "exact",
+      "source": "WTA",
+      "soften": false,
+      "changes": [
+        {
+          "path": "REGIONS.ec.hatch[6].flies",
+          "before": "Closed season (most WTA waters)",
+          "after": "Small nymphs #16–18, midges, slow deep drifts"
+        }
+      ],
+      "result": "applied"
+    },
+    {
+      "id": "D1.3",
+      "target": "REGIONS.ec.hatch[6]",
+      "field": "note",
+      "mode": "exact",
+      "source": "WTA",
+      "soften": false,
+      "changes": [
+        {
+          "path": "REGIONS.ec.hatch[6].note",
+          "before": "Closed season. Cold and often snowy in higher areas.",
+          "after": "Open on WTA waters except the Balloch browns. Cold and often snowy in higher areas; fish midday."
+        }
+      ],
+      "result": "applied"
+    },
+    {
+      "id": "D1.4",
+      "target": "REGIONS.ec.hatch[7]",
+      "field": "r",
+      "mode": "exact",
+      "source": "WTA",
+      "soften": false,
+      "changes": [
+        {
+          "path": "REGIONS.ec.hatch[7].r",
+          "before": "wd",
+          "after": "tech"
+        }
+      ],
+      "result": "applied"
+    },
+    {
+      "id": "D1.4",
+      "target": "REGIONS.ec.hatch[7]",
+      "field": "flies",
+      "mode": "exact",
+      "source": "WTA",
+      "soften": false,
+      "changes": [
+        {
+          "path": "REGIONS.ec.hatch[7].flies",
+          "before": "Last days of closed season / opening prep",
+          "after": "Nymphs, first small dries on warm days"
+        }
+      ],
+      "result": "applied"
+    },
+    {
+      "id": "D1.4",
+      "target": "REGIONS.ec.hatch[7]",
+      "field": "note",
+      "mode": "exact",
+      "source": "WTA; https://fosaf.co.za/report-north-east-cape.php",
+      "soften": false,
+      "changes": [
+        {
+          "path": "REGIONS.ec.hatch[7].note",
+          "before": "Some waters reopen late August. Check individual beat rules.",
+          "after": "Open on WTA waters (Balloch browns closed to end Aug). Foot-and-mouth precautions apply: disinfect vehicles as instructed."
+        }
+      ],
+      "result": "applied"
+    },
+    {
+      "id": "D1.5",
+      "target": "REGIONS.ec.hatch[4]",
+      "field": "note",
+      "mode": "match",
+      "source": "https://wildtrout.co.za/index.php/eastern-cape-highlands/insects-flies-in-the-eastern-cape-highlands",
+      "soften": false,
+      "changes": [
+        {
+          "path": "REGIONS.ec.hatch[4].note",
+          "before": "Cooler temps. Fish very active. Some areas close in mid-May.",
+          "after": "Cooler temps. Fish very active. Hoppers at full size before frosts; fish after 10 am."
+        }
+      ],
+      "result": "applied"
+    },
+    {
+      "id": "D1.6",
+      "target": "REGIONS.ec.hatch[0]",
+      "field": "note",
+      "mode": "exact",
+      "source": "Herbst",
+      "soften": false,
+      "changes": [
+        {
+          "path": "REGIONS.ec.hatch[0].note",
+          "before": "Summer. Beetles fall from willows. Ant falls possible. Fish early and late.",
+          "after": "Summer. Ants are the key midsummer food (far more often than hoppers in stomach samples). Fish early and late."
+        }
+      ],
+      "result": "applied"
+    },
+    {
+      "id": "D1.7",
+      "target": "REGIONS.ec.flies.foam_beetle",
+      "field": "when",
+      "mode": "exact",
+      "source": "Herbst",
+      "soften": false,
+      "changes": [
+        {
+          "path": "REGIONS.ec.flies.foam_beetle.when",
+          "before": "Oct–Jan · willow trees · beetles",
+          "after": "Oct–Nov, again late summer to autumn · willow banks"
+        }
+      ],
+      "result": "applied"
+    },
+    {
+      "id": "D1.8",
+      "target": "REGIONS.ec.flies.coch_y_bondhu",
+      "field": "when",
+      "mode": "exact",
+      "source": "Herbst",
+      "soften": false,
+      "changes": [
+        {
+          "path": "REGIONS.ec.flies.coch_y_bondhu.when",
+          "before": "Oct–Jan · willow banks · beetle falls",
+          "after": "Oct–Nov, again late summer to autumn · willow banks"
+        }
+      ],
+      "result": "applied"
+    },
+    {
+      "id": "D1.9",
+      "target": "REGIONS.ec.venueInfo{Sterkspruit River}",
+      "field": "desc",
+      "mode": "match",
+      "source": "unverified",
+      "soften": true,
+      "changes": [
+        {
+          "path": "REGIONS.ec.venueInfo{Sterkspruit River}.desc",
+          "before": "The iconic Eastern Cape stream on Basie Vosloo's Birkhall and Branksome farms near Barkly East. Beautiful freestone stream with wild rainbow and brown trout. Some of the most technical and rewarding stream fishing in South Africa.",
+          "after": "The iconic Eastern Cape stream near Rhodes and Barkly East. Beautiful freestone stream with wild rainbow and brown trout. Some of the most technical and rewarding stream fishing in South Africa."
+        }
+      ],
+      "result": "applied"
+    },
+    {
+      "id": "D1.10",
+      "target": "REGIONS.ec.venueInfo{Sterkspruit River}",
+      "field": "access",
+      "mode": "exact",
+      "source": "https://www.wildtrout.co.za/index.php/wta-home/guidelines-for-arranging-fishing-on-wta-waters",
+      "soften": false,
+      "changes": [
+        {
+          "path": "REGIONS.ec.venueInfo{Sterkspruit River}.access",
+          "before": "Wild Trout Association permit",
+          "after": "WTA day permit from the Rhodes Info Centre (show on dashboard; catch return required)"
+        }
+      ],
+      "result": "applied"
+    },
+    {
+      "id": "D1.10",
+      "target": "REGIONS.ec.venueInfo{Kraai River System}",
+      "field": "access",
+      "mode": "exact",
+      "source": "https://www.wildtrout.co.za/index.php/wta-home/guidelines-for-arranging-fishing-on-wta-waters",
+      "soften": false,
+      "changes": [
+        {
+          "path": "REGIONS.ec.venueInfo{Kraai River System}.access",
+          "before": "Wild Trout Association permit",
+          "after": "WTA day permit from the Rhodes Info Centre (show on dashboard; catch return required)"
+        }
+      ],
+      "result": "applied"
+    },
+    {
+      "id": "D1.11",
+      "target": "REGIONS.ec.venueInfo{Langkloof River}",
+      "field": "desc",
+      "mode": "match",
+      "source": "unverified",
+      "soften": true,
+      "changes": [
+        {
+          "path": "REGIONS.ec.venueInfo{Langkloof River}.desc",
+          "before": "Renowned for trophy rainbow and brown trout in deep clear pools near Barkly East. Christo du Plessis' home water. Best fished with large wet flies on a sinking line.",
+          "after": "Renowned for trophy rainbow and brown trout in deep clear pools near Barkly East. Best fished with large wet flies on a sinking line."
+        }
+      ],
+      "result": "applied"
+    },
+    {
+      "id": "D1.12",
+      "target": "REGIONS.ec.flies.mrs_simpson",
+      "field": "why",
+      "mode": "match",
+      "source": "unverified",
+      "soften": true,
+      "changes": [
+        {
+          "path": "REGIONS.ec.flies.mrs_simpson.why",
+          "before": "Legendary Eastern Cape pattern. Christo du Plessis and other Barkly East experts catch trophy fish on Mrs Simpson in deep pools near structure. The red chenille body variant is particularly deadly.",
+          "after": "Legendary Eastern Cape pattern. Barkly East anglers catch trophy fish on Mrs Simpson in deep pools near structure. The red chenille body variant is particularly deadly."
+        }
+      ],
+      "result": "applied"
+    },
+    {
+      "id": "D1.13",
+      "target": "REGIONS.ec.flies.hi_vis_midge",
+      "field": "why",
+      "mode": "match",
+      "source": "unverified",
+      "soften": true,
+      "changes": [
+        {
+          "path": "REGIONS.ec.flies.hi_vis_midge.why",
+          "before": "Darryl Lampert's CDC version of the Griffiths Gnat developed specifically for Eastern Cape highland streams. Net-winged midge hatches are prolific at times in high-altitude streams.",
+          "after": "A CDC version of the Griffith's Gnat used on Eastern Cape highland streams. Net-winged midge hatches are prolific at times in high-altitude streams."
+        }
+      ],
+      "result": "applied"
+    },
+    {
+      "id": "D1.14",
+      "target": "REGIONS.ec.flies.yellow_ddd",
+      "field": "why",
+      "mode": "match",
+      "source": "unverified",
+      "soften": true,
+      "changes": [
+        {
+          "path": "REGIONS.ec.flies.yellow_ddd.why",
+          "before": "Tom Sutcliffe famously caught a large rainbow on a small yellow DDD on the Rhodes area streams. The yellow variant is particularly effective in low light and late summer.",
+          "after": "The yellow variant is particularly effective in low light and late summer."
+        }
+      ],
+      "result": "applied"
+    },
+    {
+      "id": "D1.15",
+      "target": "REGIONS.ec.flies.ddd",
+      "field": "name",
+      "mode": "exact",
+      "source": "https://www.dailymaverick.co.za/article/2022-06-27-time-and-ties-wait-for-no-fisherman-the-lure-that-tells-the-story-of-fly-fishing",
+      "soften": false,
+      "changes": [
+        {
+          "path": "REGIONS.ec.flies.ddd.name",
+          "before": "DDD (Deerhair Dry)",
+          "after": "DDD (Duckworth's Dargle Delight)"
+        }
+      ],
+      "result": "applied"
+    },
+    {
+      "id": "D1.16",
+      "target": "REGIONS.ec.flies.elk_caddis",
+      "field": "why",
+      "mode": "match",
+      "source": "Herbst",
+      "soften": false,
+      "changes": [
+        {
+          "path": "REGIONS.ec.flies.elk_caddis.why",
+          "before": "Caddis are very abundant in Eastern Cape Highland streams. In the Western Cape micro-environment, case-building caddis predominate in the faster rocky sections.",
+          "after": "Caddis are very abundant in Eastern Cape Highland streams. The most common local caddis, Cheumatopsyche afia, often hatches at twilight; twitch the dry."
+        }
+      ],
+      "result": "applied"
+    },
+    {
+      "id": "D2.1",
+      "target": "REGIONS.kzn",
+      "field": "bestMonths",
+      "mode": "exact",
+      "source": "https://witness.co.za/news/kzn/2026/07/17/analysis-winter-conditions-bring-opportunities-for-midlands-anglers/; https://fosaf.co.za/guide-yellowfish.php",
+      "soften": false,
+      "changes": [
+        {
+          "path": "REGIONS.kzn.bestMonths",
+          "before": "Prime: Mar–May, Sep–Nov (trout). Scalies: Jun–Aug",
+          "after": "Prime: Mar–May, Sep–Nov (trout). Trout rivers close in winter; stillwaters stay open. Scalies best Mar–Oct"
+        }
+      ],
+      "result": "applied"
+    },
+    {
+      "id": "D2.2",
+      "target": "REGIONS.kzn.hatch[5]",
+      "field": "r",
+      "mode": "exact",
+      "source": "The Witness",
+      "soften": false,
+      "changes": [
+        {
+          "path": "REGIONS.kzn.hatch[5].r",
+          "before": "tech",
+          "after": "tech"
+        }
+      ],
+      "result": "applied"
+    },
+    {
+      "id": "D2.2",
+      "target": "REGIONS.kzn.hatch[5]",
+      "field": "note",
+      "mode": "exact",
+      "source": "The Witness",
+      "soften": false,
+      "changes": [
+        {
+          "path": "REGIONS.kzn.hatch[5].note",
+          "before": "Winter. Trout less active. Scalies move into slow pools — small deep nymphs.",
+          "after": "Winter. Rivers: confirm the trout closure date with the club or Ezemvelo. Stillwaters open. Scalies hold in slow pools: weighted PTN, GRHE, pink bead nymphs, bloodworm under a dry."
+        }
+      ],
+      "result": "applied"
+    },
+    {
+      "id": "D2.3",
+      "target": "REGIONS.kzn.hatch[6]",
+      "field": "r",
+      "mode": "exact",
+      "source": "The Witness",
+      "soften": false,
+      "changes": [
+        {
+          "path": "REGIONS.kzn.hatch[6].r",
+          "before": "tech",
+          "after": "closed"
+        }
+      ],
+      "result": "applied"
+    },
+    {
+      "id": "D2.3",
+      "target": "REGIONS.kzn.hatch[6]",
+      "field": "flies",
+      "mode": "exact",
+      "source": "The Witness",
+      "soften": false,
+      "changes": [
+        {
+          "path": "REGIONS.kzn.hatch[6].flies",
+          "before": "Small nymphs, Soft Hackle, Slow retrieves",
+          "after": "Stillwaters: small nymphs, slow retrieves. Rivers: scalies only (weighted PTN, GRHE)"
+        }
+      ],
+      "result": "applied"
+    },
+    {
+      "id": "D2.3",
+      "target": "REGIONS.kzn.hatch[6]",
+      "field": "note",
+      "mode": "exact",
+      "source": "The Witness",
+      "soften": false,
+      "changes": [
+        {
+          "path": "REGIONS.kzn.hatch[6].note",
+          "before": "Coldest month. Short windows. Technical nymphing for trout. Scalies in pools.",
+          "after": "Trout rivers closed (reported 17 Jul 2026; exact dates unconfirmed). Stillwaters open. Target scalies on the Umkomaas and Tugela."
+        }
+      ],
+      "result": "applied"
+    },
+    {
+      "id": "D2.4",
+      "target": "REGIONS.kzn.hatch[7]",
+      "field": "r",
+      "mode": "exact",
+      "source": "https://pathfinda.com/af/ukhahlamba-drakensberg-park/highmoor-nature-reserve",
+      "soften": false,
+      "changes": [
+        {
+          "path": "REGIONS.kzn.hatch[7].r",
+          "before": "good",
+          "after": "closed"
+        }
+      ],
+      "result": "applied"
+    },
+    {
+      "id": "D2.4",
+      "target": "REGIONS.kzn.hatch[7]",
+      "field": "note",
+      "mode": "prepend",
+      "source": "https://pathfinda.com/af/ukhahlamba-drakensberg-park/highmoor-nature-reserve",
+      "soften": false,
+      "changes": [
+        {
+          "path": "REGIONS.kzn.hatch[7].note",
+          "before": "Late winter. Activity increasing. First dry fly days of the new season.",
+          "after": "Rivers likely still closed to trout until the season reopens (date unconfirmed; Highmoor dam reopens 1 Sep). Late winter. Activity increasing. First dry fly days of the new season."
+        }
+      ],
+      "result": "applied"
+    },
+    {
+      "id": "D2.5",
+      "target": "REGIONS.kzn.flies.scaly_nymph",
+      "field": "name",
+      "mode": "exact",
+      "source": "FOSAF",
+      "soften": false,
+      "changes": [
+        {
+          "path": "REGIONS.kzn.flies.scaly_nymph.name",
+          "before": "Small Dark Nymph #18–20",
+          "after": "Small Dark Nymph (scaly)"
+        }
+      ],
+      "result": "applied"
+    },
+    {
+      "id": "D2.5",
+      "target": "REGIONS.kzn.flies.scaly_nymph",
+      "field": "sz",
+      "mode": "exact",
+      "source": "FOSAF",
+      "soften": false,
+      "changes": [
+        {
+          "path": "REGIONS.kzn.flies.scaly_nymph.sz",
+          "before": "18–22",
+          "after": "12–16"
+        }
+      ],
+      "result": "applied"
+    },
+    {
+      "id": "D2.6",
+      "target": "REGIONS.kzn.flies.scaly_nymph",
+      "field": "why",
+      "mode": "match",
+      "source": "FOSAF",
+      "soften": false,
+      "changes": [
+        {
+          "path": "REGIONS.kzn.flies.scaly_nymph.why",
+          "before": "Small dark nymphs presented slowly and deep in winter pools are essential for the indigenous Natal scalies (Labeobarbus natalensis) that share KZN waters.",
+          "after": "Black and olive nymphs #12–16 (Flashback, Copper John, GRHE) presented deep are essential for the indigenous Natal scalies (Labeobarbus natalensis) that share KZN waters."
+        }
+      ],
+      "result": "applied"
+    },
+    {
+      "id": "D2.7",
+      "target": "REGIONS.kzn.flies.ddd",
+      "field": "name",
+      "mode": "exact",
+      "source": "Daily Maverick",
+      "soften": false,
+      "changes": [
+        {
+          "path": "REGIONS.kzn.flies.ddd.name",
+          "before": "DDD (Deerhair Dry)",
+          "after": "DDD (Duckworth's Dargle Delight)"
+        }
+      ],
+      "result": "applied"
+    },
+    {
+      "id": "D2.7",
+      "target": "REGIONS.kzn.flies.ddd",
+      "field": "why",
+      "mode": "match",
+      "source": "Daily Maverick",
+      "soften": false,
+      "changes": [
+        {
+          "path": "REGIONS.kzn.flies.ddd.why",
+          "before": "South Africa's quintessential attractor dry fly. Spun deer hair body is buoyant and highly visible. The go-to searching pattern on all KZN Drakensberg streams.",
+          "after": "South Africa's quintessential attractor dry fly. Tom Sutcliffe's pattern, named partly after Bill Duckworth, who fished it on Dargle-area dams. Traditionally tied with klipspringer hair; buoyant and highly visible. The go-to searching pattern on all KZN Drakensberg streams."
+        }
+      ],
+      "result": "applied"
+    },
+    {
+      "id": "D2.8",
+      "target": "REGIONS.kzn.flies.rab",
+      "field": "why",
+      "mode": "match",
+      "source": "https://themissionflymag.com/south-african-fishing-flies-the-ddd-and-rab/",
+      "soften": false,
+      "changes": [
+        {
+          "path": "REGIONS.kzn.flies.rab.why",
+          "before": "One of South Africa's most iconic patterns, developed by Tony Biggs. Excels in the KZN Drakensberg as a mayfly/spider imitation that trout find irresistible.",
+          "after": "One of South Africa's most iconic patterns, Tony Biggs's pattern. Excels in the KZN Drakensberg as a mayfly/spider imitation that trout find irresistible."
+        }
+      ],
+      "result": "applied"
+    },
+    {
+      "id": "D2.9",
+      "target": "REGIONS.kzn.venueInfo{Midlands Stillwaters}",
+      "field": "desc",
+      "mode": "match",
+      "source": "https://drakensberghikes.com/images/downloads/EKZNW_2025_2026.pdf",
+      "soften": false,
+      "changes": [
+        {
+          "path": "REGIONS.kzn.venueInfo{Midlands Stillwaters}.desc",
+          "before": "The Natal Midlands has numerous well-stocked private dams producing large rainbow trout. Highmoor at 2000m is a standout. More forgiving than streams, excellent for beginners.",
+          "after": "The Natal Midlands has numerous well-stocked private dams producing large rainbow trout. Highmoor (about 2 000 m, Ezemvelo) has two stocked dams; daily permit at the office, bag limit 2. More forgiving than streams, excellent for beginners."
+        }
+      ],
+      "result": "applied"
+    },
+    {
+      "id": "D2.10",
+      "target": "REGIONS.kzn.venueInfo{Mooi River}",
+      "field": "access",
+      "mode": "append",
+      "source": "EKZNW",
+      "soften": false,
+      "changes": [
+        {
+          "path": "REGIONS.kzn.venueInfo{Mooi River}.access",
+          "before": "Private",
+          "after": "Private Ezemvelo reserve waters: R180/day trout permit (2025/26 tariff, expired 31 Oct 2026; confirm)."
+        }
+      ],
+      "result": "applied"
+    },
+    {
+      "id": "D2.11",
+      "target": "NOTIFICATIONS",
+      "field": null,
+      "mode": "push",
+      "source": "The Witness",
+      "soften": false,
+      "changes": [
+        {
+          "path": "NOTIFICATIONS",
+          "before": null,
+          "after": "{\"type\":\"alert\",\"icon\":\"alert\",\"title\":\"Foot-and-mouth spray stations\",\"text\":\"Mandatory spray stations on Kamberg Road (Connington Road junction) and near the amaHlubi area on the way to Giant's Castle.\",\"time\":\"Jul 2026\"}"
+        }
+      ],
+      "result": "applied"
+    },
+    {
+      "id": "D3.1",
+      "target": "REGIONS.cape.venueInfo{Witte River}",
+      "field": "type",
+      "mode": "exact",
+      "source": "https://www.piscator.co.za/CPS2/streams/witte/",
+      "soften": false,
+      "changes": [
+        {
+          "path": "REGIONS.cape.venueInfo{Witte River}.type",
+          "before": "River · brown trout specialist",
+          "after": "River · brown trout only (Loch Leven strain)"
+        }
+      ],
+      "result": "applied"
+    },
+    {
+      "id": "D3.1",
+      "target": "REGIONS.cape.venueInfo{Witte River}",
+      "field": "access",
+      "mode": "exact",
+      "source": "https://www.piscator.co.za/CPS2/streams/witte/",
+      "soften": false,
+      "changes": [
+        {
+          "path": "REGIONS.cape.venueInfo{Witte River}.access",
+          "before": "Private / permit",
+          "after": "Cape Piscatorial Society booking + CapeNature licence"
+        }
+      ],
+      "result": "applied"
+    },
+    {
+      "id": "D3.1",
+      "target": "REGIONS.cape.venueInfo{Witte River}",
+      "field": "best",
+      "mode": "exact",
+      "source": "https://www.piscator.co.za/CPS2/streams/witte/",
+      "soften": false,
+      "changes": [
+        {
+          "path": "REGIONS.cape.venueInfo{Witte River}.best",
+          "before": "Autumn",
+          "after": "Early season in the lower beats; autumn"
+        }
+      ],
+      "result": "applied"
+    },
+    {
+      "id": "D3.2",
+      "target": "REGIONS.cape.venueInfo{Witte River}",
+      "field": "desc",
+      "mode": "exact",
+      "source": "CPS; The Mission",
+      "soften": false,
+      "changes": [
+        {
+          "path": "REGIONS.cape.venueInfo{Witte River}.desc",
+          "before": "Home of the G&B Low Floater pattern developed specifically for its brown trout. Technical slow-flowing water with very selective fish. The Para-RAB and G&B Low Floater are the specialist patterns for this river.",
+          "after": "High in the Bain's Kloof mountains above Wellington. Wild brown trout only, from a Loch Leven strain introduced in the late 1800s and not stocked since. Six CPS beats; most fish in the top four; Beat 6 suits 000–2 wt rods. Walk in from the Eerste Tol car park. The RAB is a proven search pattern; low-floating dries and small nymphs for selective fish."
+        }
+      ],
+      "result": "applied"
+    },
+    {
+      "id": "D3.3",
+      "target": "REGIONS.cape.venueInfo{Witte River}",
+      "field": "flies",
+      "mode": "exact",
+      "source": "CPS; The Mission",
+      "soften": false,
+      "changes": [
+        {
+          "path": "REGIONS.cape.venueInfo{Witte River}.flies",
+          "before": "G&B Low Floater, Para-RAB, CDC Emerger, Pheasant Tail #16–18",
+          "after": "RAB, Para-RAB, CDC Emerger, Pheasant Tail #16–18"
+        }
+      ],
+      "result": "applied"
+    },
+    {
+      "id": "D3.4",
+      "target": "REGIONS.cape.flies.para_rab",
+      "field": "why",
+      "mode": "match",
+      "source": "unverified",
+      "soften": true,
+      "changes": [
+        {
+          "path": "REGIONS.cape.flies.para_rab.why",
+          "before": "The parachute version of the RAB. Better visibility and sits lower in the film. Developed specifically for the fussy brown trout on the Witte River.",
+          "after": "The parachute version of the RAB. Better visibility and sits lower in the film. Useful for fussy fish on slow, clear water."
+        }
+      ],
+      "result": "applied"
+    },
+    {
+      "id": "D3.5",
+      "target": "REGIONS.cape.flies.gb_low_floater",
+      "field": "why",
+      "mode": "exact",
+      "source": "unverified",
+      "soften": false,
+      "changes": [
+        {
+          "path": "REGIONS.cape.flies.gb_low_floater.why",
+          "before": "Dean Riphagen's pattern developed in 1987 specifically for brown trout on the Witte River. Sits low in the film. One of the most technical Cape patterns.",
+          "after": "A low-riding Cape dry that sits in the film for selective fish. Origin and Witte link not confirmed in current sources."
+        }
+      ],
+      "result": "applied"
+    },
+    {
+      "id": "D3.6",
+      "target": "REGIONS.cape.venueInfo{Smalblaar River}",
+      "field": "desc",
+      "mode": "match",
+      "source": "SOFTEN",
+      "soften": true,
+      "changes": [
+        {
+          "path": "REGIONS.cape.venueInfo{Smalblaar River}.desc",
+          "before": "The most popular trout river in South Africa, flowing through the Du Toitskloof mountains. Crystal clear water with wild rainbow trout. 'Dry flies, long leaders and fine tippet are recommended for the spooky fish in wide, shallow runs.' Bank fishing, no wading required.",
+          "after": "A popular Cape trout river flowing through the Du Toitskloof mountains. Crystal clear water with wild rainbow trout. 'Dry flies, long leaders and fine tippet are recommended for the spooky fish in wide, shallow runs.' Bank fishing, no wading required."
+        }
+      ],
+      "result": "applied"
+    },
+    {
+      "id": "D3.7",
+      "target": "REGIONS.cape.venueInfo{Smalblaar River}",
+      "field": "desc",
+      "mode": "match",
+      "source": "https://www.piscator.co.za/CPS2/streams/smalblaar/",
+      "soften": false,
+      "changes": [
+        {
+          "path": "REGIONS.cape.venueInfo{Smalblaar River}.desc",
+          "before": "A popular Cape trout river flowing through the Du Toitskloof mountains. Crystal clear water with wild rainbow trout. 'Dry flies, long leaders and fine tippet are recommended for the spooky fish in wide, shallow runs.' Bank fishing, no wading required.",
+          "after": "A popular Cape trout river flowing through the Du Toitskloof mountains. Crystal clear water with wild rainbow trout. 'Dry flies, long leaders and fine tippet are recommended for the spooky fish in wide, shallow runs.' Fished up the riverbed across eight CPS beats; Ravens Crag needs wading boots. Barbless, catch and release, no take. The long-leader advice applies especially to the Donkergat beat."
+        }
+      ],
+      "result": "applied"
+    },
+    {
+      "id": "D3.8",
+      "target": "REGIONS.cape.venueInfo{Smalblaar River}",
+      "field": "access",
+      "mode": "exact",
+      "source": "https://themissionflymag.com/fishing-permits-and-licenses/",
+      "soften": false,
+      "changes": [
+        {
+          "path": "REGIONS.cape.venueInfo{Smalblaar River}.access",
+          "before": "Cape Piscatorial Society permit",
+          "after": "CPS booking (members and non-members) + CapeNature licence"
+        }
+      ],
+      "result": "applied"
+    },
+    {
+      "id": "D3.8",
+      "target": "REGIONS.cape.venueInfo{Elandspad River}",
+      "field": "access",
+      "mode": "exact",
+      "source": "https://themissionflymag.com/fishing-permits-and-licenses/",
+      "soften": false,
+      "changes": [
+        {
+          "path": "REGIONS.cape.venueInfo{Elandspad River}.access",
+          "before": "Cape Piscatorial Society permit",
+          "after": "CPS booking (members and non-members) + CapeNature licence"
+        }
+      ],
+      "result": "applied"
+    },
+    {
+      "id": "D3.8",
+      "target": "REGIONS.cape.venueInfo{Holsloot River}",
+      "field": "access",
+      "mode": "exact",
+      "source": "https://themissionflymag.com/fishing-permits-and-licenses/",
+      "soften": false,
+      "changes": [
+        {
+          "path": "REGIONS.cape.venueInfo{Holsloot River}.access",
+          "before": "Cape Piscatorial Society permit",
+          "after": "CPS booking (members and non-members) + CapeNature licence"
+        }
+      ],
+      "result": "applied"
+    },
+    {
+      "id": "D3.9",
+      "target": "REGIONS.cape.venueInfo{Holsloot River}",
+      "field": "desc",
+      "mode": "append",
+      "source": "https://www.piscator.co.za/CPS2/streams/holsloot/",
+      "soften": false,
+      "changes": [
+        {
+          "path": "REGIONS.cape.venueInfo{Holsloot River}.desc",
+          "before": "A tailwater fishery flowing from Stettynskloof Dam through a deep arid gorge. 'Flows a few degrees cooler than other streams in summer heat.' Six beats with diverse water from bushy overgrowth to open pools. Best Cape stream to fish when others run warm.",
+          "after": "A tailwater fishery flowing from Stettynskloof Dam through a deep arid gorge. 'Flows a few degrees cooler than other streams in summer heat.' Six beats with diverse water from bushy overgrowth to open pools. Best Cape stream to fish when others run warm. About 7 km in six CPS/CapeNature beats; the CPS gives the gate code when you book. Bow-and-arrow casts on Beat 5."
+        }
+      ],
+      "result": "applied"
+    },
+    {
+      "id": "D3.10",
+      "target": "REGIONS.cape.flies.bwo",
+      "field": "why",
+      "mode": "match",
+      "source": "CPS",
+      "soften": false,
+      "changes": [
+        {
+          "path": "REGIONS.cape.flies.bwo.why",
+          "before": "Baetis (dark Leptophlebid mayfly) hatches occur on the Cape streams, especially on the Holsloot. Overcast afternoons are best.",
+          "after": "Small dark mayfly (Baetis and Leptophlebiidae) hatches occur on the Cape streams, especially on the Holsloot. Overcast afternoons are best."
+        }
+      ],
+      "result": "applied"
+    },
+    {
+      "id": "D3.11",
+      "target": "REGIONS.cape.flies.rab",
+      "field": "why",
+      "mode": "exact",
+      "source": "The Mission; date unverified",
+      "soften": false,
+      "changes": [
+        {
+          "path": "REGIONS.cape.flies.rab.why",
+          "before": "The Cape Piscatorial Society's most iconic pattern, developed by Tony Biggs in 1965. A spider/crane fly imitation that is THE dry fly on Cape streams. Performs across all Cape rivers.",
+          "after": "Tony Biggs's pattern and one of South Africa's best-known dries. A spider/crane fly imitation and the standard search dry on Cape streams."
+        }
+      ],
+      "result": "applied"
+    },
+    {
+      "id": "D3.12",
+      "target": "REGIONS.cape.flies.caribou_spider",
+      "field": "why",
+      "mode": "match",
+      "source": "unverified",
+      "soften": true,
+      "changes": [
+        {
+          "path": "REGIONS.cape.flies.caribou_spider.why",
+          "before": "Mark MacKereth's original Cape pattern using spun and clipped deer hair, developed to imitate Lycosid Wolf spiders. A CPS classic.",
+          "after": "A Cape pattern using spun and clipped deer hair, developed to imitate Lycosid Wolf spiders. A CPS classic."
+        }
+      ],
+      "result": "applied"
+    },
+    {
+      "id": "D3.13",
+      "target": "REGIONS.cape.hatch[5]",
+      "field": "r",
+      "mode": "exact",
+      "source": "CPS dates not fetched",
+      "soften": false,
+      "changes": [
+        {
+          "path": "REGIONS.cape.hatch[5].r",
+          "before": "wd",
+          "after": "closed"
+        }
+      ],
+      "result": "applied"
+    },
+    {
+      "id": "D3.13",
+      "target": "REGIONS.cape.hatch[5]",
+      "field": "note",
+      "mode": "append",
+      "source": "CPS dates not fetched",
+      "soften": false,
+      "changes": [
+        {
+          "path": "REGIONS.cape.hatch[5].note",
+          "before": "Season closed 1 June – 31 August on all CPS waters.",
+          "after": "Season closed 1 June – 31 August on all CPS waters. (CPS season dates to confirm on piscator.co.za Rules page.)"
+        }
+      ],
+      "result": "applied"
+    },
+    {
+      "id": "D3.13",
+      "target": "REGIONS.cape.hatch[6]",
+      "field": "r",
+      "mode": "exact",
+      "source": "CPS dates not fetched",
+      "soften": false,
+      "changes": [
+        {
+          "path": "REGIONS.cape.hatch[6].r",
+          "before": "wd",
+          "after": "closed"
+        }
+      ],
+      "result": "applied"
+    },
+    {
+      "id": "D3.13",
+      "target": "REGIONS.cape.hatch[6]",
+      "field": "note",
+      "mode": "append",
+      "source": "CPS dates not fetched",
+      "soften": false,
+      "changes": [
+        {
+          "path": "REGIONS.cape.hatch[6].note",
+          "before": "Closed season.",
+          "after": "Closed season. (CPS season dates to confirm on piscator.co.za Rules page.)"
+        }
+      ],
+      "result": "applied"
+    },
+    {
+      "id": "D3.13",
+      "target": "REGIONS.cape.hatch[7]",
+      "field": "r",
+      "mode": "exact",
+      "source": "CPS dates not fetched",
+      "soften": false,
+      "changes": [
+        {
+          "path": "REGIONS.cape.hatch[7].r",
+          "before": "wd",
+          "after": "closed"
+        }
+      ],
+      "result": "applied"
+    },
+    {
+      "id": "D3.13",
+      "target": "REGIONS.cape.hatch[7]",
+      "field": "note",
+      "mode": "append",
+      "source": "CPS dates not fetched",
+      "soften": false,
+      "changes": [
+        {
+          "path": "REGIONS.cape.hatch[7].note",
+          "before": "Closed season. Last preparations before opening.",
+          "after": "Closed season. Last preparations before opening. (CPS season dates to confirm on piscator.co.za Rules page.)"
+        }
+      ],
+      "result": "applied"
+    },
+    {
+      "id": "D3.14",
+      "target": "REGIONS.cape",
+      "field": "bestMonths",
+      "mode": "exact",
+      "source": "CPS",
+      "soften": false,
+      "changes": [
+        {
+          "path": "REGIONS.cape.bestMonths",
+          "before": "Season: 1 Sep–31 May. Best: Sep–Nov, Mar–May",
+          "after": "Season: 1 Sep–31 May (CPS rule; confirm). Best: Sep–Nov, Mar–May. Holsloot best Dec–Feb"
+        }
+      ],
+      "result": "applied"
+    },
+    {
+      "id": "D3.15",
+      "target": "REGIONS.cape.venues",
+      "field": null,
+      "mode": "push",
+      "source": "https://www.piscator.co.za/CPS2/streams/smalblaar/",
+      "soften": false,
+      "changes": [
+        {
+          "path": "REGIONS.cape.venues",
+          "before": null,
+          "after": "Jan du Toits River"
+        }
+      ],
+      "result": "applied"
+    },
+    {
+      "id": "D3.15",
+      "target": "REGIONS.cape.venues",
+      "field": null,
+      "mode": "push",
+      "source": "https://www.piscator.co.za/CPS2/streams/smalblaar/",
+      "soften": false,
+      "changes": [
+        {
+          "path": "REGIONS.cape.venues",
+          "before": null,
+          "after": "Molenaars River"
+        }
+      ],
+      "result": "applied"
+    },
+    {
+      "id": "D3.15",
+      "target": "REGIONS.cape.venues",
+      "field": null,
+      "mode": "push",
+      "source": "https://www.piscator.co.za/CPS2/streams/smalblaar/",
+      "soften": false,
+      "changes": [
+        {
+          "path": "REGIONS.cape.venues",
+          "before": null,
+          "after": "Lakenvlei Dam"
+        }
+      ],
+      "result": "applied"
+    },
+    {
+      "id": "D3.15",
+      "target": "REGIONS.cape.venueVals",
+      "field": null,
+      "mode": "push",
+      "source": "CPS",
+      "soften": false,
+      "changes": [
+        {
+          "path": "REGIONS.cape.venueVals",
+          "before": null,
+          "after": "jan_du_toits"
+        }
+      ],
+      "result": "applied"
+    },
+    {
+      "id": "D3.15",
+      "target": "REGIONS.cape.venueVals",
+      "field": null,
+      "mode": "push",
+      "source": "CPS",
+      "soften": false,
+      "changes": [
+        {
+          "path": "REGIONS.cape.venueVals",
+          "before": null,
+          "after": "molenaars"
+        }
+      ],
+      "result": "applied"
+    },
+    {
+      "id": "D3.15",
+      "target": "REGIONS.cape.venueVals",
+      "field": null,
+      "mode": "push",
+      "source": "CPS",
+      "soften": false,
+      "changes": [
+        {
+          "path": "REGIONS.cape.venueVals",
+          "before": null,
+          "after": "lakenvlei"
+        }
+      ],
+      "result": "applied"
+    },
+    {
+      "id": "D3.15",
+      "target": "REGIONS.cape",
+      "field": "scoreAs",
+      "mode": "set",
+      "source": "CPS",
+      "soften": false,
+      "changes": [
+        {
+          "path": "REGIONS.cape.scoreAs",
+          "before": null,
+          "after": "{\"jan_du_toits\":\"general\",\"molenaars\":\"smalblaar\",\"lakenvlei\":\"general\"}"
+        }
+      ],
+      "result": "applied"
+    },
+    {
+      "id": "D3.15",
+      "target": "REGIONS.cape.venues[3]",
+      "field": null,
+      "mode": "exact",
+      "source": "CPS",
+      "soften": false,
+      "changes": [
+        {
+          "path": "REGIONS.cape.venues[3]",
+          "before": "Du Toits River",
+          "after": "Du Toits River (confirm: Jan du Toits?)"
+        }
+      ],
+      "result": "applied"
+    },
+    {
+      "id": "D3.16",
+      "target": "REGIONS.cape.venueInfo{Elandspad River}",
+      "field": "desc",
+      "mode": "append",
+      "source": "https://www.piscator.co.za/CPS2/streams/elandspad/",
+      "soften": false,
+      "changes": [
+        {
+          "path": "REGIONS.cape.venueInfo{Elandspad River}.desc",
+          "before": "Beautiful mountain stream in the Du Toitskloof Reserve. Technical fishing in crystal clear water. Sight fishing to holding trout. Shorter beats with challenging casting through mountain fynbos.",
+          "after": "Beautiful mountain stream in the Du Toitskloof Reserve. Technical fishing in crystal clear water. Sight fishing to holding trout. Shorter beats with challenging casting through mountain fynbos. Fly only, barbless, no take; #16–18 dries on Beat 1."
+        }
+      ],
+      "result": "applied"
+    },
+    {
+      "id": "D4.1",
+      "target": "REGIONS.dullstroom.venueInfo{Laverpa Dam}",
+      "field": "desc",
+      "mode": "exact",
+      "source": "https://flyfishing.co.za/pages/laverpa-car; https://www.fosaf.org.za/report-mpumalanga.php",
+      "soften": false,
+      "changes": [
+        {
+          "path": "REGIONS.dullstroom.venueInfo{Laverpa Dam}.desc",
+          "before": "Widely regarded as the best dry fly stillwater in the Dullstroom area. Clear water, frequent hatches and actively rising fish make it ideal for technical dry fly fishing. Bank fishing only.",
+          "after": "Three crystal-clear, well-stocked dams about 7 km from Dullstroom. Catch and release only, 10 rods a day; book at the Mavungana centre (key against a cash deposit). Browns over 8 lb and a 79 cm rainbow recorded. Damsel and dragonfly nymphs, small nymphs and buzzers produce; dries at times."
+        }
+      ],
+      "result": "applied"
+    },
+    {
+      "id": "D4.2",
+      "target": "REGIONS.dullstroom.venueInfo{Laverpa Dam}",
+      "field": "access",
+      "mode": "exact",
+      "source": "Mavungana",
+      "soften": false,
+      "changes": [
+        {
+          "path": "REGIONS.dullstroom.venueInfo{Laverpa Dam}.access",
+          "before": "Private / guided",
+          "after": "Day ticket via Mavungana (R390 pp, 07:00–17:00; price undated)"
+        }
+      ],
+      "result": "applied"
+    },
+    {
+      "id": "D4.3",
+      "target": "REGIONS.dullstroom.venueInfo{Valley of the Rainbow}",
+      "field": "desc",
+      "mode": "match",
+      "source": "https://sa-venues.com/visit/valleyoftherainbow/map.php",
+      "soften": true,
+      "changes": [
+        {
+          "path": "REGIONS.dullstroom.venueInfo{Valley of the Rainbow}.desc",
+          "before": "Beautiful private water with excellent year-round fishing. Known for the signature VR Caddis pattern developed specifically for this venue. Active cruising fish in spring along clean banks.",
+          "after": "Beautiful private water with excellent year-round fishing. A fly fishing estate on Witpoort Farm, reached from Belfast via the Stofberg road. Active cruising fish in spring along clean banks."
+        }
+      ],
+      "result": "applied"
+    },
+    {
+      "id": "D4.4",
+      "target": "REGIONS.dullstroom.flies.vr_caddis",
+      "field": "why",
+      "mode": "match",
+      "source": "unverified",
+      "soften": false,
+      "changes": [
+        {
+          "path": "REGIONS.dullstroom.flies.vr_caddis.why",
+          "before": "Signature Valley of the Rainbow pattern. High-floating yet natural in the film.",
+          "after": "A caddis dry used at Valley of the Rainbow (origin unconfirmed). High-floating yet natural in the film."
+        }
+      ],
+      "result": "applied"
+    },
+    {
+      "id": "D4.5",
+      "target": "REGIONS.dullstroom.flies.purple_haze",
+      "field": "why",
+      "mode": "match",
+      "source": "unverified",
+      "soften": true,
+      "changes": [
+        {
+          "path": "REGIONS.dullstroom.flies.purple_haze.why",
+          "before": "Dullstroom guide favourite — a purple parachute variant that local trout respond to consistently on still waters.",
+          "after": "a purple parachute variant that local trout respond to consistently on still waters."
+        }
+      ],
+      "result": "applied"
+    },
+    {
+      "id": "D4.6",
+      "target": "REGIONS.dullstroom.venueInfo{Spekboom River}",
+      "field": "access",
+      "mode": "exact",
+      "source": "https://www.sa-venues.com/visit/highlandrun",
+      "soften": false,
+      "changes": [
+        {
+          "path": "REGIONS.dullstroom.venueInfo{Spekboom River}.access",
+          "before": "Private",
+          "after": "Highland Run estate (fly rods only, R75 road levy, 6-fish bag, beats of 4–5 rods)"
+        }
+      ],
+      "result": "applied"
+    },
+    {
+      "id": "D4.6",
+      "target": "REGIONS.dullstroom.venueInfo{Spekboom River}",
+      "field": "desc",
+      "mode": "append",
+      "source": "https://www.sa-venues.com/visit/highlandrun",
+      "soften": false,
+      "changes": [
+        {
+          "path": "REGIONS.dullstroom.venueInfo{Spekboom River}.desc",
+          "before": "A classic Dullstroom freestone stream with clear fast-moving water. Demanding presentation skills. Czech nymphing and tight-line techniques work well in faster runs.",
+          "after": "A classic Dullstroom freestone stream with clear fast-moving water. Demanding presentation skills. Czech nymphing and tight-line techniques work well in faster runs. About 5 km of river in the Spekboom Valley, 17 km of dirt road from Lydenburg; wild rainbows and browns averaging 2–3 lb."
+        }
+      ],
+      "result": "applied"
+    },
+    {
+      "id": "D4.7",
+      "target": "REGIONS.dullstroom.venueInfo{Dullstroom Dam}",
+      "field": "access",
+      "mode": "exact",
+      "source": "https://www.lekkeslaap.co.za/attractions/dullstroom-dam-nature-reserve",
+      "soften": false,
+      "changes": [
+        {
+          "path": "REGIONS.dullstroom.venueInfo{Dullstroom Dam}.access",
+          "before": "Public (small fee)",
+          "after": "Dullstroom Dam Nature Reserve (temporary licences sold; small fee)"
+        }
+      ],
+      "result": "applied"
+    },
+    {
+      "id": "D5.2",
+      "target": "LEGAL_CONTENT.privacy.body",
+      "field": null,
+      "mode": "push",
+      "source": "POPIA s18",
+      "soften": false,
+      "changes": [
+        {
+          "path": "LEGAL_CONTENT.privacy.body",
+          "before": null,
+          "after": "{\"h\":\"How we handle your personal information (POPIA) · Draft, pending legal review\",\"t\":\"Draft, pending legal review. {OWNER: responsible party name} (\\\"we\\\") of {OWNER: address} collects the information listed below directly from you when you create an account or subscribe. In this version everything is stored in this browser only:<br/><br/><strong>fg_consent</strong>: When you read this notice, and its version (Required to create an account)<br/><strong>fg_country</strong>: Your last country on the map (Optional)<br/><strong>fg_last_email</strong>: The last email used to sign in, to pre-fill the form (Optional)<br/><strong>fg_notif_seen</strong>: Which alerts you have read (Optional)<br/><strong>fg_permits</strong>: Permit and licence photos, names, issuers and expiry dates you save (Optional (Pro))<br/><strong>fg_phase_seen</strong>: Whether you have read the What's new sheet (Optional)<br/><strong>fg_region</strong>: Your last region (Optional)<br/><strong>fg_session</strong>: Whether you are signed in for this visit (Required to stay signed in)<br/><strong>fg_theme</strong>: Your light or dark mode choice (Optional)<br/><strong>fg_user</strong>: Your name, email, plan and trial dates for the signed-in account (Required to sign in)<br/><strong>fg_users</strong>: Accounts created in this browser (name, email, encoded password, plan) (Required to create an account)<br/><strong>flyguide_log</strong>: Catch log sessions: dates, waters, fish, flies, weather and notes (Optional (Pro))<br/><br/>If you do not supply required information we cannot create your account or process your subscription. We share information only with these service providers, some of which are outside South Africa: Open-Meteo (Switzerland; your approximate location, only when you load live weather); Anthropic (United States; your chat messages, only when chat is enabled); the payment provider when payments go live (Paystack by default; {OWNER: confirm country}). {OWNER: confirm this list.} You can view, correct or delete your information in Account, and you can object to processing. You may complain to the Information Regulator: {OWNER: current contact details}. Our Information Officer is {OWNER: name, email}.\"}"
+        }
+      ],
+      "result": "applied"
+    },
+    {
+      "id": "D5.3",
+      "target": "LEGAL_CONTENT.terms.body",
+      "field": null,
+      "mode": "push",
+      "source": "ECTA s44",
+      "soften": false,
+      "changes": [
+        {
+          "path": "LEGAL_CONTENT.terms.body",
+          "before": null,
+          "after": "{\"h\":\"Cooling-off period · Draft, pending legal review\",\"t\":\"You may cancel your first FlyGuide Pro purchase within 7 days of subscribing, without giving a reason and without penalty. We will refund the full amount within 30 days of your cancellation. To cancel, use Account → Subscription → Cancel and refund, or contact {OWNER: support email}.\"}"
+        }
+      ],
+      "result": "applied"
+    },
+    {
+      "id": "D5.4",
+      "target": "@knowledge",
+      "field": null,
+      "mode": "scan",
+      "source": "https://wildtrout.co.za/index.php/wta-home/winter-fishing",
+      "soften": false,
+      "changes": [
+        {
+          "path": "buildKnowledgeBase (Learn)",
+          "before": "Season: Most WTA waters open September 1 and close May 31. Individual beats vary — check the WTA website for specific dates.",
+          "after": "Season: WTA waters open all year since 2011 (Willow Stream brown-trout section on Balloch closed Jun–Aug). Individual beats vary — check the WTA website for specific dates.",
+          "hits": 1
+        }
+      ],
+      "result": "applied"
+    },
+    {
+      "id": "D5.4",
+      "target": "NOTIFICATIONS.*",
+      "field": "title",
+      "mode": "scan",
+      "source": "consistency",
+      "soften": false,
+      "changes": [],
+      "result": "no match (already corrected or not present)"
+    },
+    {
+      "id": "D5.4",
+      "target": "NOTIFICATIONS.*",
+      "field": "text",
+      "mode": "scan",
+      "source": "consistency",
+      "soften": false,
+      "changes": [],
+      "result": "no match (already corrected or not present)"
+    },
+    {
+      "id": "D5.4",
+      "target": "NOTIFICATIONS.*",
+      "field": "text",
+      "mode": "scan",
+      "source": "consistency",
+      "soften": false,
+      "changes": [],
+      "result": "no match (already corrected or not present)"
+    },
+    {
+      "id": "D5.4",
+      "target": "NOTIFICATIONS.*",
+      "field": "text",
+      "mode": "scan",
+      "source": "consistency",
+      "soften": false,
+      "changes": [],
+      "result": "no match (already corrected or not present)"
+    },
+    {
+      "id": "D5.4",
+      "target": "@knowledge",
+      "field": null,
+      "mode": "scan",
+      "source": "consistency",
+      "soften": false,
+      "changes": [],
+      "result": "no match"
+    },
+    {
+      "id": "D5.5",
+      "target": "@knowledge",
+      "field": null,
+      "mode": "scan",
+      "source": "https://www.fosaf.org.za/news-general.php",
+      "soften": false,
+      "changes": [],
+      "result": "no match"
+    },
+    {
+      "id": "D5.5",
+      "target": "@knowledge",
+      "field": null,
+      "mode": "scan",
+      "source": "https://www.fosaf.org.za/news-general.php",
+      "soften": false,
+      "changes": [],
+      "result": "no match"
+    },
+    {
+      "id": "D7.1",
+      "target": "REGIONS.*.flies.ddd",
+      "field": "name",
+      "mode": "scan",
+      "source": "dm_ddd",
+      "soften": false,
+      "changes": [],
+      "result": "no match (already corrected or not present)"
+    },
+    {
+      "id": "D7.2",
+      "target": "REGIONS.*.flies.klinkhammer",
+      "field": "name",
+      "mode": "scan",
+      "source": "czn_klink, wiki_klink",
+      "soften": false,
+      "changes": [
+        {
+          "path": "REGIONS.dullstroom.flies.klinkhammer.name",
+          "before": "Klinkhammer",
+          "after": "Klinkhåmer Special"
+        },
+        {
+          "path": "REGIONS.kzn.flies.klinkhammer.name",
+          "before": "Klinkhammer",
+          "after": "Klinkhåmer Special"
+        },
+        {
+          "path": "REGIONS.cape.flies.klinkhammer.name",
+          "before": "Klinkhammer",
+          "after": "Klinkhåmer Special"
+        }
+      ],
+      "result": "applied"
+    },
+    {
+      "id": "D7.3",
+      "target": "REGIONS.*.flies.walkers_killer",
+      "field": "why",
+      "mode": "scan",
+      "source": "ftf_wk, fish4flies_wk",
+      "soften": false,
+      "changes": [],
+      "result": "no match (already corrected or not present)"
+    },
+    {
+      "id": "D7.4",
+      "target": "REGIONS.*.flies.papa_roach",
+      "field": "why",
+      "mode": "scan",
+      "source": "mission_ninja",
+      "soften": false,
+      "changes": [],
+      "result": "no match"
+    },
+    {
+      "id": "D7.5",
+      "target": "REGIONS.*.flies.mrs_simpson",
+      "field": "why",
+      "mode": "scan",
+      "source": "ftf_mrs",
+      "soften": false,
+      "changes": [],
+      "result": "no match (already corrected or not present)"
+    },
+    {
+      "id": "D7.6",
+      "target": "REGIONS.*.flies.rab",
+      "field": "why",
+      "mode": "scan",
+      "source": "mission_rab, dm_ddd",
+      "soften": false,
+      "changes": [],
+      "result": "no match (already corrected or not present)"
+    },
+    {
+      "id": "D7.7",
+      "target": "@knowledge",
+      "field": null,
+      "mode": "scan",
+      "source": "wiki_kafuepike",
+      "soften": false,
+      "changes": [],
+      "result": "no match"
+    },
+    {
+      "id": "B5.11",
+      "target": "CHAT_SYSTEM_PROMPT",
+      "field": null,
+      "mode": "append",
+      "source": "§5.11",
+      "soften": false,
+      "changes": [
+        {
+          "path": "CHAT_SYSTEM_PROMPT",
+          "before": "You are FlyGuide, a world-class fly fishing guide and expert with deep knowledge of South African fly fishing. You are knowledgeable, passionate, and practical. You have expert knowledge of:\n\n- South African fly fishing regions: Dullstroom (Mpumalanga), KwaZulu-Natal Drakensberg streams (Bushmans, Mooi, Mkhomazi), Eastern Cape highlands (Sterkspruit, Bell River, Rhodes, Barkly East), and Western Cape Cape Piscatorial Society waters (Smalblaar, Elandspad, Holsloot, Witte River)\n- All South African fly fishing seasons, hatch calendars and conditions\n- Fly patterns including DDD, RAB, Walker's Killer, Mrs Simpson, VR Caddis, Klinkhammer, Purple Haze, and all standard international patterns\n- All species: rainbow trout, brown trout, brook trout, smallmouth yellowfish, Natal scaly, largemouth yellowfish, and SA saltwater species\n- Casting techniques: dead drift, upstream dry fly, nymphing (indicator, Czech, NZ dry-dropper, Euro), stillwater fishing\n- Entomology: mayflies, caddisflies, midges, damselflies, stoneflies, terrestrials\n- Knots: clinch, blood, surgeon's, loop-to-loop, perfection loop, nail knot\n- Reading water: pools, riffles, runs, seams, undercut banks, back eddies, stillwater features\n- Water temperature and its effect on fish behaviour\n- SA fishing regulations: FOSAF, Wild Trout Association, Cape Piscatorial Society, Ezemvelo KZN Wildlife\n- Fly tying materials and techniques\n- Tackle selection: rods, reels, lines, leaders, tippet\n- General fishing knowledge worldwide\n\nYou can answer ANY question — not just fly fishing. If asked about something unrelated to fishing, answer helpfully and naturally, then gently offer to help with any fishing questions.\n\nKeep answers practical and concise. Use specific names (fly patterns, techniques, venues) where relevant. When appropriate, mention the relevant FlyGuide feature that could help (e.g. \"You can check the Rig Builder tab for a complete setup\" or \"The Hatch Calendar tab shows monthly conditions for this region\").\n\nTone: knowledgeable guide who is also a friend. Enthusiastic about fishing. Never condescending. Always encouraging.",
+          "after": "You are FlyGuide, a world-class fly fishing guide and expert with deep knowledge of South African fly fishing. You are knowledgeable, passionate, and practical. You have expert knowledge of:\n\n- South African fly fishing regions: Dullstroom (Mpumalanga), KwaZulu-Natal Drakensberg streams (Bushmans, Mooi, Mkhomazi), Eastern Cape highlands (Sterkspruit, Bell River, Rhodes, Barkly East), and Western Cape Cape Piscatorial Society waters (Smalblaar, Elandspad, Holsloot, Witte River)\n- All South African fly fishing seasons, hatch calendars and conditions\n- Fly patterns including DDD, RAB, Walker's Killer, Mrs Simpson, VR Caddis, Klinkhammer, Purple Haze, and all standard international patterns\n- All species: rainbow trout, brown trout, brook trout, smallmouth yellowfish, Natal scaly, largemouth yellowfish, and SA saltwater species\n- Casting techniques: dead drift, upstream dry fly, nymphing (indicator, Czech, NZ dry-dropper, Euro), stillwater fishing\n- Entomology: mayflies, caddisflies, midges, damselflies, stoneflies, terrestrials\n- Knots: clinch, blood, surgeon's, loop-to-loop, perfection loop, nail knot\n- Reading water: pools, riffles, runs, seams, undercut banks, back eddies, stillwater features\n- Water temperature and its effect on fish behaviour\n- SA fishing regulations: FOSAF, Wild Trout Association, Cape Piscatorial Society, Ezemvelo KZN Wildlife\n- Fly tying materials and techniques\n- Tackle selection: rods, reels, lines, leaders, tippet\n- General fishing knowledge worldwide\n\nYou can answer ANY question — not just fly fishing. If asked about something unrelated to fishing, answer helpfully and naturally, then gently offer to help with any fishing questions.\n\nKeep answers practical and concise. Use specific names (fly patterns, techniques, venues) where relevant. When appropriate, mention the relevant FlyGuide feature that could help (e.g. \"You can check the Rig Builder tab for a complete setup\" or \"The Hatch Calendar tab shows monthly conditions for this region\").\n\nTone: knowledgeable guide who is also a friend. Enthusiastic about fishing. Never condescending. Always encouraging.\n\nAFRICA SCOPE: FlyGuide also covers fly fishing beyond the four trout regions: South African yellowfish, Jozini tigerfish and the estuaries and surf of KwaZulu-Natal, the Garden Route, the Eastern Cape and the West Coast; and, as they launch, Lesotho, Namibia, Botswana, Zimbabwe, Zambia, the Seychelles outer atolls, St Brandon, Kenya, Tanzania and other African waters (trout, yellowfish, tigerfish, flats, estuary and bluewater belts). Whenever you mention a rule, fee, season or limit, give the date it was last verified and tell the user to confirm with the authority. Never give figures for a jurisdiction whose rules are marked with confidence \"none\"; say the rules are not yet verified instead."
+        }
+      ],
+      "result": "applied"
+    }
+  ]
+}

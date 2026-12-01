@@ -1,275 +1,193 @@
-# FlyGuide v20: build report
+# FlyGuide v21 (Africa edition): build report
+
+Built from `BUILD_FLYGUIDE_AFRICA.md`, starting from the finished v20 project as the brief allows (§0). The v20 report is kept at [docs/REPORT_v20.md](docs/REPORT_v20.md). The long data tables (coordinates for every water, flagged records, rules and advisories to re-check) are generated from the data by `scripts/report-tables.mjs`; they are in [docs/v21-tables.md](docs/v21-tables.md).
 
 ## Summary
 
-FlyGuide v20 is built. `dist/FlyGuide_v20.html` is one self-contained file at **3.21 MB** (limit 4 MB). The main change is a real satellite map of South Africa built into the file. Everything else from v19 is kept: content, logic, fixes and visual system. The code is now a small vanilla JS project with a one-command build.
+- **Three builds**, each one self-contained HTML file that works from disk, on a static host and as a claude.ai artifact:
 
-- **Tests:** 49 Playwright tests pass at 390×844 and 1440×900. The other 5 are skipped on purpose because they apply to one viewport only (mouse wheel, double click and budget on desktop; pinch and the 390 px overflow check on phone).
-- **Screenshots:** 45 screens in `dist/screenshots/`, both sizes.
+  | Build | File | HTML | Map imagery (raw) | Data JSON | Limits |
+  |---|---|---|---|---|---|
+  | Phase 1 (default) | `dist/FlyGuide_v21.html` (+ `.artifact.html`) | 4.03 MB | 2.03 MB | 243 KB | 4.3 MB · 2.8 MB · 250 KB |
+  | Phase 2 | `dist/FlyGuide_v21_phase2.html` | 5.15 MB | 2.70 MB | 483 KB | 6 MB · 4.2 MB |
+  | Phase 3 | `dist/FlyGuide_v21_phase3.html` | 5.34 MB | 2.70 MB | 693 KB | 6 MB · 4.2 MB |
 
-```
-npm install
-npm run fetch-map   # only needed to rebuild imagery; results are committed in assets/map/
-npm run build       # → dist/FlyGuide_v20.html
-npm test            # Playwright, both viewports
-npm run check-v19   # confirms src/data still matches v19 and lists logic that differs from v19
-```
+- **The map now has three levels**: Africa → country → region. Phase 1 opens on South Africa (Africa is one tap up the breadcrumb). Phases 2 and 3 open on Africa.
+- **The Africa catalogue is loaded from the brief, not retyped**: 57 countries, 53 regions, 199 waters, 124 species, 86 scoring rules, 87 new fly patterns, 124 regulations, 217 operators and 64 hazards.
+  - `scripts/import-brief.mjs` parses the brief's tables by header into `src/data/africa/*.js`.
+  - `scripts/validate-data.mjs` checks every record against the §11 schema and the §4.6 coordinate rules. It runs in `npm run build` and `npm test`, and any error fails the run.
+- **§12 corrections**: D1–D7 are applied as an audited patch layer (98 rows, 87 value changes) by `scripts/apply-corrections.mjs`, on top of an untouched v19 extraction in `src/data/v19/`. Every change is logged with before and after values in `src/data/corrections.applied.json`. No row needed a STOP.
+- **New features**:
+  - Recommend runs a regulation gate, then an advisory gate, before scoring.
+  - Non-legacy regions use a generic, data-driven engine; the copied v19 `scoreRules` are untouched.
+  - New Rules and permits panel (free) and permit wallet (Pro).
+  - POPIA notice before sign-up; What's new sheet.
+  - Payment-provider adapters: `simulate` by default, Paystack written, PayFast stubbed, Stripe kept.
+  - Saltwater inputs with a moon-based spring/neap estimate.
+- **The design is unchanged**, as asked: the field-journal look, map-first Explore, light/dark switch and accessibility work from v20. The brief's §6 tokens (Geist, forest/copper) describe the older v20 look. New components use the current tokens instead, with closed = rust and advisory = brass.
+- **Tests: 89 passed, 19 skipped.** Every skip is a test meant to run at one viewport only. Screenshots are in `dist/screenshots/` (82 files, both sizes, light and dark).
 
-## What changed from v19
+## What changed
 
-| Area | v19 | v20 |
-|---|---|---|
-| Map | Hand-traced outlines, equirectangular, dark vector style | Sentinel‑2 satellite imagery, Web Mercator, 3 levels of detail, Natural Earth borders |
-| Venue pins | Estimates | Checked against OpenStreetMap river geometry (table below); several moved |
-| Code | One 800 KB HTML file with two layered scripts (the second overrode 29 functions of the first) | `src/` project: data extracted from v19 by script, one definition per function, build inlines everything |
-| Icons | Hand-drawn SVG sprite | Phosphor (regular) sprite from `@phosphor-icons/core`; the fly/hook brand mark stays custom |
-| Links | `<a onclick>` without `href` (not keyboard reachable) | `<button class="link">` |
-| Escape | Closed sheets | Also closes the legal modal and leaves the map's region view |
-| Toast | Replaced a trailing "!" with "." | Strips it ("Session saved") |
-| Stats | v18 chart colours; empty state rendered inline | Brand colours (forest, sage, river, copper); empty state laid out as designed |
-| Plan screen | Focus stayed behind it | Focus moves into it on open |
-| Legal modal | No focus handling | Focus moves to Close, returns on close |
+**From v19** (through v20, then v21): satellite map, field-journal redesign, light/dark switch, accessibility pass (see the v20 report), then everything below.
 
-Logic is otherwise unchanged. The extractor (`scripts/extract-v19.mjs`) parses both v19 scripts with acorn and evaluates each data declaration in a Node VM. It serialises the values to `src/data/*.js`: `scoreRules` moves as source text and the hero photos as their exact bytes. It then evaluates the output again and compares it with v19.
+**From v20 to v21:**
 
-`npm run check-v19` confirms the data matches, and checks 62 v19 functions copied into `src/js`: 59 are identical apart from whitespace, and three differ on purpose: `renderStatsBase` (brand colours and the flex empty state), `showPlanScreen` (focus) and `buildKnowledge` (runs the readability safety net).
-
-The counts checked are:
-- Flies: Dullstroom 27, KZN 20, Eastern Cape 19, Cape 17.
-- Every region: 4 `venueInfo` entries and 12 hatch rows.
-- Venue dropdown values exactly as in the brief.
-- 16 rigs, 49 `FLY_WIKI` entries, 10 `SPECIES_WIKI` entries, 10 notifications.
-
-## Size budget
-
-| Part | Bytes |
+| Area | Change |
 |---|---|
-| **HTML total** | **3,362,884 (3.21 MB)**, limit 4 MB |
-| Map imagery, raw WebP (9 images) | 1,903,678 (1.82 MB), limit 2.5 MB |
-| Hero photos, raw WebP (reused from v19) | 312,146 |
-| Inline script (includes base64 images) | 3,244,030 |
-| CSS | 65,184 |
+| Data pipeline | `extract-v19.mjs` now writes `src/data/v19/` (read only). `apply-corrections.mjs` writes the corrected `src/data/*.js`. Then `import-brief.mjs`, then `validate-data.mjs`. `build.mjs` runs all three before bundling. |
+| Map | Africa overview layer (z4, 79 KB). Ten new SA regions (z9, 26–111 KB each). Phase-2 bases at z9, plus z11 atoll tiles for the Seychelles and St Brandon. Borders for all of Africa. Country markers sit at polygon centroids. |
+| Map labels | Automatic placement (up, right, down, left; first clear side wins). The four legacy regions keep their v20 side when it is clear. New-region pins step 46 px clear of legacy pins so every 44 px tap target is reachable. A label with no room hides, and its pin keeps its full name for screen readers. |
+| Map content | Legacy extras appear as small unnumbered pins under "More waters in {Region}" and pass their `scoreAs` alias. `estimate` pins draw a dashed ring and show an "Approximate location" chip. `tbd` waters get no pin. Waters under a `block` advisory are hidden behind "Show advisory areas". |
+| Breadcrumb, Escape | "Africa / {Country} / {Region}". Escape goes up one level, region → country → Africa. The scale bar adds 1000 and 2000 km. |
+| Explore | New regions get a typographic plate instead of a photo. The season strip adds Closed and No data. The month card shows a closed-season banner with open alternatives. Water cards carry Rules, Permit, C&R, hazard and approximate-location chips. |
+| Recommend | Regulation gate → advisory gate → scoring. A KZN river in July closes trout, so it shows the scalies. When nothing is open, it shows "For {nearest open water}". Four cards always render. Adds a "Why" line with an evidence tag, plus advice lines. Saltwater inputs: tide stage, tide range (moon estimate, user can override), water trend, visibility, water temperature. Species options follow the selected water. |
+| Fly box | Popper, Crab and shrimp, and Baitfish filters appear when the region has those patterns. Cards show origin and its confidence. |
+| Learn | 43 profiled species from `species.js`, with status and legal chips. The Eastern Cape terrestrial calendar and the "angler's curse" note. A "See all rules" button. |
+| Hatch | New regions show Sourced or Inferred pills and "Built from: …" source links. Closed and No data ratings added. |
+| Rules and permits | New `#rules` panel, free for everyone: country select, area filter, a regulation card for every §16 row, the DFFE permit link with the iPhone note, operators as text, and the permit wallet. |
+| Auth and plan | POPIA notice before sign-up; "I understand" writes `fg_consent`. Prices come only from `src/config/pricing.js`. Plan footer reads "Cancel anytime · Secure card payment", plus the ECTA 7-day line. Account → Subscription offers "Cancel and refund" within 7 days of the first payment, then "Cancel at period end". |
+| Payments | `src/js/core/payments/` holds `getProvider()` and the simulate, Paystack, PayFast and Stripe adapters. A live provider with no key or backend falls back to simulate and logs one console warning. |
+| Weather | Shows the "Weather data by Open-Meteo.com" credit. `OPEN_METEO_API_KEY` hook in `src/config/payment.js` (OD-4). |
+| Chat | Africa scope paragraph appended to `CHAT_SYSTEM_PROMPT` (§5.11). The model string is unchanged. |
+| What's new | Shown once per phase build to returning users. Dismissal writes `fg_phase_seen`. |
 
-| Image | Zoom | Pixels | KB |
+## Corrections log (§12, §26)
+
+All of D1–D4 matched the extracted v19 values exactly (after whitespace and dash normalisation), so no STOP was needed. The full log with before and after values is in `src/data/corrections.applied.json`.
+
+- **D1 Eastern Cape:** 16 rows applied. WTA winter season, June–August hatch rows, Herbst beetle and ant timing, four softened claims, the DDD name, and the WTA permit wording.
+- **D2 KwaZulu-Natal:**
+  - 11 rows applied. July and August are now rated `closed`, with KZN trout-river notes.
+  - Scaly nymph fixes; DDD and RAB origins; Highmoor; the expired Ezemvelo tariff on the Mooi only.
+  - New alert D2.11, so `NOTIFICATIONS` is now 11.
+- **D3 Western Cape:**
+  - 16 rows applied. Witte rewritten; Smalblaar wading and C&R; CPS booking wording; Holsloot and Elandspad additions.
+  - June–August rated `closed`.
+  - Three new dropdown values with `scoreAs` (`jan_du_toits`→`general`, `molenaars`→`smalblaar`, `lakenvlei`→`general`). `dutoits` relabelled.
+- **D4 Dullstroom:** 7 rows applied (Laverpa, Valley of the Rainbow, VR Caddis, Purple Haze, Spekboom, Dullstroom Dam).
+- **D5 app-wide:**
+  - D5.1 plan footer done in markup.
+  - D5.2 POPIA addendum: its field list is generated from the storage keys the code uses.
+  - D5.3 ECTA clause appended. Both are marked "Draft, pending legal review".
+  - D5.4 consistency scan: **one hit**, the Learn `regs` line "Most WTA waters open September 1 and close May 31", patched with the D1 wording. No hits in `NOTIFICATIONS` for "closed WTA", "Deerhair Dry", Witte "private" or the RAB 1965 date.
+  - D5.5: no v19 text calls trout simply "legal" or "invasive", so nothing to patch.
+- **D7 flies (§15.1a):**
+  - D7.2 Klinkhåmer Special applied in three regions (key and Wikipedia lookup unchanged). D7.1 and D7.6 were already covered by D1.15, D2.7 and D3.11.
+  - **No match** for D7.3 (Walker's Killer originator), D7.4 (Papa Roach and carp), D7.5 (Mrs Simpson originator) or D7.7 (*Hepsetus odoe*). No v19 text makes those claims, so nothing to patch (not a STOP).
+- **D6 coordinates:** the ten high and medium values from the D6 table are in `src/data/geo.js`, with `pPrecision`, `pSource` and `pConfidence`.
+  - The six rows D6 marks as estimates keep the v20 positions, which were checked against OpenStreetMap geometry (§4.6 says re-verify only estimate rows; the earlier check stands).
+  - Towns: Dullstroom [30.1061, −25.4167] added; Rhodes [27.9647, −30.7953].
+  - The Dullstroom z11 detail box was recomputed, because Valley of the Rainbow moved west to lon 29.93.
+
+## Owner decisions needed
+
+| # | Decision | Built with | Where |
 |---|---|---|---|
-| country | z7 | 1640×2079 | 336 |
-| dullstroom-context / detail | z9 / z11 | 1166×1292 / 1058×1604 | 191 / 163 |
-| kzn-context / detail | z9 / z11 | 1166×1338 / 1169×1810 | 166 / 200 |
-| ec-context / detail | z9 / z11 | 1166×1359 / 1528×956 | 211 / 168 |
-| cape-context / detail | z9 / z11 | 1167×1402 / 1071×888 | 214 / 209 |
-
-These are WebP at quality 80 (the top of the brief's 72 to 80 range), with the baked grade: brightness 0.88, saturation 0.92 and a gentle contrast lift. The outside ocean uses `#0a152a`, sampled from the imagery's open sea.
+| OD-1 | Annual price: R749 ("save 30%") or R961.20 (10% off) | R89 / R749, "save 30%". A test switches it to 961.20 / "save 10%" and every price string follows | `src/config/pricing.js` |
+| OD-2 | Payment provider | `PAYMENT.provider = 'simulate'`. Paystack adapter written (hosted checkout via the backend). PayFast stubbed. Stripe path kept | `src/config/payment.js`, `src/js/core/payments/` |
+| OD-3 | Plan-screen payment line | "Cancel anytime · Secure card payment" | `src/index.html` |
+| OD-4 | Open-Meteo paid plan | `OPEN_METEO_API_KEY = ''` uses the free endpoint and shows the credit | `src/config/payment.js` |
+| OD-5 | Launch order | `--phase=1` is the default. Phases 2 and 3 are built and tested. `ROLLOUT` visibility per build: phase 1 shows ZA; phase 2 shows ZA, LS, NA, BW, ZW and ZM (SC, MU and KE stay in the data but hidden, per §21); phase 3 shows every country for testing, and its wave-3 list (`launchShow`) is ready in the build report | `scripts/build.mjs` (`ROLLOUT_FOR`), `src/config/rollout.js` |
+| OD-6 | Privacy and terms rewrite | POPIA addendum and ECTA clause appended, each marked "Draft, pending legal review". `{OWNER: …}` placeholders mark the responsible party, address, Information Officer, Regulator contact and support email | `LEGAL_CONTENT` via `src/data/corrections.js` |
+| Other | Region fit | `mtentu` (Wild Coast) sits about 400 km from `za_sunshine_coast`; consider a new `za_wild_coast` region | §13.23 |
+| Other | Held waters | `lake_chivero` (ZW) and `kafue` (ZM) are marked "no E2 region; hold" and are not loaded | §13.8, §13.9 |
+| Other | Pressure | None of the four v19 `scoreRules` read `ctx.pressure` (0 reads). The generic engine gives pressure zero weight (R-G1, display only) | §14.2.1 |
 
 ## Imagery and data licences
 
-**Satellite imagery: EOxCloudless 2016** (WMTS layer `s2cloudless_3857`, GoogleMapsCompatible tile matrix). This was checked before anything was downloaded:
-- **WMTS capabilities document:** the layer abstract says it is "released under Creative Commons Attribution 4.0 International License".
-- **EOX licence page** (cloudless.eox.at/license-non-commercial; s2maps.eu now redirects to cloudless.eox.at): "For the year 2016, EOxCloudless is licensed under the Creative Commons Attribution 4.0 International License". The 2018 to 2025 layers are CC BY‑NC‑SA and were not used.
-- **EOX FAQ** (cloudless.eox.at/documentation/faq): "Yes, the 2016 vintage is published under the CC BY 4.0 license. You may use this data as an embedded basemap in commercial mobile apps, B2B portals, video templates, and websites". The conditions are attribution, no SLA, a fair use policy, and not redistributing the raw tiles as a standalone GIS dataset.
+- **EOX licence re-checked for this build.** The 2016 layer is still CC BY 4.0, so no STOP:
+  - EOX FAQ: "Yes, the 2016 vintage is published under the CC BY 4.0 license." It permits commercial apps that embed it as a basemap.
+  - Non-commercial licence page: "For the year 2016, EOxCloudless is licensed under the Creative Commons Attribution 4.0 International License."
+  - WMTS layer `s2cloudless_3857` ("Sentinel-2 cloudless layer for 2016 by EOX"): abstract "… released under" CC BY 4.0.
+  - The general licence summary page now describes only the paid and NC products. That is why the 2016 status was confirmed on the three pages above.
+- **Attribution as shipped**, copied exactly from the WMTS layer abstract: "EOxCloudless https://cloudless.eox.at by EOX IT Services GmbH (Contains modified Copernicus Sentinel data 2016)".
+  - The licence page gives the 2016 text as "… 2016 & 2017". Both are recorded in `assets/map/manifest.json`.
+  - The credit is visible on the map at every level: a short form plus a tap for the full text.
+- **Tiles**: all 2016 (`s2cloudless_3857`). No other year was fetched.
+  - 672 tiles across 42 layers; 304 were new for v21 and the rest came from the cache.
+  - At most 4 concurrent requests, with a project User-Agent.
+- **Image quality** was tuned to fit the HTML budget, within the brief's 72–80 WebP range. The legacy z9 context layers, which mostly show mid-flight, use q66. No visible loss in review screenshots.
+- **Borders**: Natural Earth 1:10m via `world-atlas` (public domain).
+  - **Missing ids**: Réunion (638) and Mayotte (175) are absent from `countries-10m.json`. Both get a marker without a border.
+  - Every other §13.A id was found.
 
-FlyGuide embeds processed, cropped and graded composites inside the app, which fits that use. EOX's FAQ also allows the credit to sit behind a tap in compact mobile layouts.
+**Data-source summary (§20):**
 
-**Attribution shown on the map** (bottom right, always visible):
-- **Desktop:** the full text.
-- **Phone:** "EOxCloudless 2016 · Natural Earth", with an info button that expands to the full text.
-
-Full text:
-
-> Imagery: EOxCloudless cloudless.eox.at by EOX IT Services GmbH (Contains modified Copernicus Sentinel data 2016 & 2017), CC BY 4.0 · Borders: Natural Earth
-
-The wording is EOX's current required text for the 2016 layer from their licence page. It differs from the brief's expected "Sentinel‑2 cloudless – s2maps.eu …", which predates EOX's rename to EOxCloudless.
-
-**Download etiquette:** 326 tiles in total, at most 4 requests at a time, a project User‑Agent, and an on-disk cache in `.cache/tiles` (git ignored). Cached tiles are never downloaded again. `npm run fetch-map -- --offline` rebuilds from the cache.
-
-**Borders and coastline:** Natural Earth 1:10m (public domain) via npm `world-atlas@2` `countries-10m.json` and `topojson-client`:
-- South Africa's land border: a 1.25 px line at 70% white with a dark halo.
-- Lesotho and eSwatini: dashed.
-- Namibia, Botswana, Zimbabwe and Mozambique: thin.
-- Coastline: 12% white, barely visible.
-
-**Terrain shading (AWS Terrain Tiles): not added.** The host was reachable, but the Sentinel‑2 composites already show the Drakensberg escarpment and the Cape fold mountains with strong natural relief at z9 and z11 (see the region screenshots). I judged a hillshade blend not worth a third data source and credit. I did not build or test it.
-
-**Pin research:** OpenStreetMap data (© OpenStreetMap contributors, ODbL) via the Nominatim search API, used only to check positions. No OSM data ships in the app.
-
-## Venue coordinates
-
-Pins mark the general area of each water, not access points. The app says so under the map.
-
-Positions come from OpenStreetMap river and dam geometry, looked up through Nominatim. The Overpass API reset every TLS connection from this environment, so Nominatim was used instead. Web searches resolved the private waters and the reaches described in v19's `venueInfo`. Each pin was then checked visually against the z11 imagery.
-
-| Region | # | Water | v19 (lon, lat) | v20 (lon, lat) | Source | Confidence |
-|---|---|---|---|---|---|---|
-| Dullstroom | 1 | Laverpa Dam | 30.02, −25.35 | 30.050, −25.368 | Private. Listings put it "7 km from Dullstroom" with no direction; v19's bearing kept, distance set to 7 km | Low |
-| | 2 | Valley of the Rainbow | 30.20, −25.50 | 30.200, −25.500 | Private estate on Farm Witpoort, 18 to 25 km by gravel road; v19 estimate kept | Low |
-| | 3 | Dullstroom Dam | 30.11, −25.43 | 30.1085, −25.4040 | OSM "Dullstroom Dorps Dam" (way 209731634) | High |
-| | 4 | Spekboom River | 30.22, −25.25 | 30.4586, −24.9930 | OSM Spekboomrivier (relation 18505307). Lodges fishing it (Highland Run, Nooitgedacht) are northeast of Lydenburg, not south of it | Medium |
-| KZN | 1 | Bushmans River | 29.66, −29.15 | 29.6830, −29.1645 | OSM Bushmans River (way 126061875), nearest point to v19 | Medium |
-| | 2 | Mooi River | 29.72, −29.39 | 29.7327, −29.3817 | OSM Mooi River (relation 2778231), Kamberg reach | Medium |
-| | 3 | Mkhomazi River | 29.70, −29.63 | 29.6917, −29.6019 | OSM Mkomazi (relation 2778230), upper river | Medium |
-| | 4 | Midlands Stillwaters | 29.98, −29.37 | 29.98, −29.37 | A district of private dams (Nottingham Road and Rosetta); v19 kept | Low (area) |
-| Eastern Cape | 1 | Sterkspruit River | 27.78, −30.86 | 27.8011, −30.9748 | OSM Sterkspruit (way 167787740), upstream of Moshesh's Ford where the WTA beats (Birkhall, Branksome) run | Medium |
-| | 2 | Kraai River System | 27.60, −30.80 | 27.6555, −30.8508 | OSM Kraairivier (way 44354475), below the Bell and Sterkspruit confluence | Medium |
-| | 3 | Langkloof River | 27.52, −31.04 | 27.5747, −30.9254 | OSM Langkloof River (way 87324638), north of Barkly East (v19 was off the river) | Medium |
-| | 4 | Bokspruit / Upper streams | 28.03, −30.90 | 27.8604, −30.8801 | OSM Bokspruit (way 24333110) (v19 was 16 km east of the river) | Medium |
-| Cape | 1 | Smalblaar River | 19.17, −33.69 | 19.2432, −33.7092 | The river beside the N1 below the Huguenot Tunnel. OSM names this reach Molenaarsrivier (way 849740163) and only the part near Rawsonville Smalblaarrivier; the pin sits on the N1 reach anglers call the Smalblaar | Medium |
-| | 2 | Holsloot River | 19.30, −33.79 | 19.3107, −33.8008 | OSM Holsloot river (way 30039334), gorge below Stettynskloof Dam | Medium to high |
-| | 3 | Elandspad River | 19.10, −33.74 | 19.155, −33.755 | Between OSM "Upper Elandspad" (way 1102627207) and the Molenaars confluence at the tunnel's east portal (v19 was west of the tunnel) | Medium |
-| | 4 | Witte River | 19.11, −33.59 | 19.1240, −33.5942 | OSM Witte River (way 30180680), Bainskloof | High |
-
-Towns were moved to OSM town centres. Each is within 1 km of v19.
-
-The KZN region marker moved from (29.65, −29.35) to (29.80, −29.30) so it clears the Lesotho label on a phone. It marks the region, not a water.
-
-## Map engine
-
-- **Projection:** Web Mercator throughout. World units are z7 pixels, relative to the country image's corner, so transform values stay small.
-- **World layer:** one `div` holding the 9 `<img>` layers and the border `<svg>`. It moves with a single `translate3d(...) scale(...)`. Markers are HTML and placed per frame with `translate3d`.
-- **Borders:** `vector-effect: non-scaling-stroke` turned out to ignore the CSS transform on the parent layer, so borders scaled with zoom. Stroke widths and dashes are divided by the camera scale instead (`--k = 1/s`), and written only when the scale changes.
-- **Levels of detail:**
-  - Context images (z9) show above 1.8× the country fit; detail images (z11) above 4.5×.
-  - An image shows only when it also intersects the view.
-  - Each image is decoded (`img.decode()`) before a 250 ms crossfade.
-  - A region's images decode on hover, focus or tap of that region. The rest preload during idle time.
-- **Flight:** 760 ms (home 650), `cubic-bezier(0.77,0,0.175,1)`. Zoom interpolates geometrically, and the pan follows the change in visible width. Any drag or pinch cancels the flight and runs its completion. The app region switches only after landing.
-- **No animation for reduced motion or keyboard:** under reduced motion, and for keyboard-triggered changes (Escape, or Enter on a marker), the camera jumps instead of flying.
-- **Gestures:**
-  - Mouse drag pans.
-  - One-finger touch pans only when zoomed in (`touch-action: pan-y` at country view).
-  - Two-finger pinch zooms about the midpoint; extra touches are ignored.
-  - Ctrl or ⌘ plus wheel zooms; a plain wheel scrolls the page.
-  - Double click zooms ×1.8.
-  - Pointer moves are coalesced to one render per frame.
-- **Clipping:** the stage uses `overflow: clip` plus a scroll reset. Hidden markers become `visibility: hidden` so Tab never reaches them.
-- **Labels never clip or collide:**
-  - Region chips and country labels are nudged to stay inside the stage and clear of the breadcrumb and zoom controls.
-  - Under 640 px, the Cape chip opens upward, and Bloemfontein, Gqeberha, Mozambique and the ocean labels are hidden.
-  - In region view, pins closer than 42 px are pushed apart by at most 26 px, labels flip above a pin they would cover, and town labels step aside for pins and map chrome.
-- **Performance:** flights measured at a median 16.7 ms per frame in headless Chromium (software rendering), including at 4× CPU throttling, with occasional 33 to 50 ms frames. There is no backdrop-filter anywhere in the map.
-
-## Deviations from the brief, and why
-
-1. **Country imagery is taller** (lat −18 to −38 instead of −21.5 to −35.5). The phone map is 4:5, so at country fit it shows more north and south than the brief's box. Without the extra rows, Botswana and Zimbabwe would show as flat colour. Cost: about 80 KB.
-2. **Region labels:** the brief's directions are kept on tablet and desktop (Dullstroom up, KZN up, Eastern Cape down, Cape right). Under 640 px Cape opens upward, because at 390 px "right" overlapped the Eastern Cape chip.
-3. **Context labels hidden under 640 px:** Bloemfontein, Gqeberha and Mozambique, because they collided with region chips. The ocean labels were already hidden on phones in v19.
-4. **Region framing on phones** uses padding of top 84, right 72, bottom 64 and left 56 instead of a flat 64, so pins never sit under the breadcrumb, zoom controls or credits. Desktop uses 96 as specified.
-5. **Attribution wording** follows EOX's current licence page (see above).
-6. **Terrain shading** not added (see above).
-7. **Screenshots** load Google Fonts and Chart.js, so they show Geist. Every other test blocks all external network.
-
-## Tests (Playwright, Chromium 390×844 and 1440×900, external network blocked)
-
-`npx playwright test` reports **49 passed and 5 skipped**. The skips are tests that only apply to one viewport.
-
-1. **No page errors:** an auto fixture fails any test with a page error or console error.
-2. **Sandbox:** the built file loads through `srcdoc` into `<iframe sandbox="allow-scripts">`, and the storage shim is confirmed active. The flow:
-   - Create an account. The plan screen shows once; start the trial, and `isProUser()` is true.
-   - Catch log save and chat send (button and Enter) respond.
-   - Sign out lands on the Sign in tab: plan screen hidden, password cleared, email prefilled.
-   - A wrong password shows "Incorrect password. Please try again."
-   - Signing in again shows no plan screen.
-   - As a guest, the avatar opens sign in, and the Enter key signs in.
-3. **Map:**
-   - The country fit shows all of South Africa, with no clipped or overlapping region labels.
-   - Each region flies in. The detail image reaches opacity 1 at ≥1 image pixel per CSS pixel, and the app region switches after landing.
-   - Pin, detail card, Fish here, then Recommend with the venue set and the toast "Venue set to Mooi River".
-   - A guest on Cape sees the lock banner, and Fish here opens the plan screen.
-   - Tabbing through markers never scrolls the stage or clips the breadcrumb.
-   - Escape returns home.
-   - Ctrl+wheel zooms and a plain wheel doesn't. Double click zooms ×1.8. A CDP touch pinch zooms on phone.
-4. **Recommend:** four cards for every venue of every region (26 venues), and the print card renders.
-5. **Paywall:** a guest sees banners, locked content and PRO tags, and a locked region opens the plan screen. The owner gets everything.
-6. **Catch log:** save, then compare, then delete through the confirm sheet. CSV export doesn't throw.
-7. **Learn, hatch, rig, tippet:**
-   - All 7 Learn tabs render, and accordions toggle with Enter and Space.
-   - The hatch calendar has 12 months and one "now" row.
-   - The rig result has 4 steps and no `.fly` class collision.
-   - The tippet result is "6X tippet for a size 18 dry" in crystal water.
-8. **Reduced motion:** the map jumps with no running flight, and no transform animations run.
-9. **Layout:** no horizontal overflow at 390 px on any of the 10 panels.
-10. **Budget:** the HTML and imagery limits hold. The only external sources are Google Fonts, cdnjs and the credit link, and there is no `<form>`.
-11. **Screenshots:** every screen in the brief at both sizes. 45 files in `dist/screenshots/`; each was looked at, and the issues found were fixed.
-
-## UI/UX Pro Max pass
-
-After the first build, the app was audited against the UI/UX Pro Max rule set (`ui-ux-pro-max` skill, priorities 1 to 9). The audit measured every panel, sheet and modal at phone, desktop and landscape (844×390) sizes. The brief's design system stayed as it was. Fixes:
-
-| Rule | Before | After |
+| Data | Use in v21 | Risk |
 |---|---|---|
-| Text contrast 4.5:1 | 9 failures: inactive tab labels 3.3:1, the "or" divider 3.0:1, the map footnote 4.45:1, locked plan features 3.4:1, unlit rating stars 1.7:1, three Learn species headers down to 2.8:1 | 0 failures, enforced by a test on every panel |
-| Minimum text size | One 9 px label in Learn | 12 px minimum |
-| Touch targets ≥44 px | Sign-in tabs, region pill, avatar, segmented controls, Learn tabs, chat suggestions, Delete session, rating stars, logo link were 32 to 40 px | All 44 px. Compact visuals (small buttons, breadcrumb, map pins, credits button) keep their look and get an invisible 44 px hit area, checked by probing points just outside each control |
-| Keyboard access | Fly box filters and rating stars were `div`/`span` with click handlers only | Real buttons. The stars are a radio group with arrow keys |
-| State for screen readers | Pressure, auth tabs, plan cards, billing toggle, filters and Learn tabs showed state by colour only | `aria-checked`, `aria-selected` and `aria-pressed` follow the visual state automatically |
-| Colour not the only signal | Season strip months and locked plan features used colour only | Each month reads its rating ("March: prime"); locked features read "Not included" and show a dash icon |
-| Decorative icons | 34 sprite icons in the static markup were exposed to screen readers | Hidden (`aria-hidden`, `focusable="false"`) |
-| Focus | Focus could leave open sheets and modals, sticky bars could cover focused fields, and new views weren't announced | Focus stays inside open dialogs, scroll padding clears the top and tab bars, and changing view moves focus to the new heading |
-| Password fields | No reveal option | Show/Hide toggle with `aria-pressed` |
-| Charts | No text alternative | Each chart has a one-line summary for screen readers |
-| Feedback timing | Toast closed after 2.6 s | 4 s |
-| Numbers | Proportional figures in stats and tables | Tabular figures |
-| Tap delay | Default | `touch-action: manipulation` on controls |
+| Open-Meteo | Weather auto-fill, with the credit link. Paid plan needed before a subscription launch | High until OD-4 |
+| DWS river flows | **Not shown** (academic, research or personal use only) | — |
+| Tides | No API. Spring/neap estimated from the moon phase, labelled "approx." | Medium |
+| EOX 2016 imagery | All baked imagery, CC BY 4.0 | Low |
+| Natural Earth | Borders | Low |
+| FishBase, GBIF, Wikimedia | Not bundled | — |
+| Operator, club and FOSAF pages | Cited and linked per record; no text or photos copied | Low |
+| UK FCDO | Advisory text with source and date | Low |
 
-v19's Learn content is still word for word. Its few colour and size problems are fixed at render time by a safety net (`ensureReadable` in `src/js/core/a11y.js`). The safety net darkens a coloured band behind light text until it passes AA, and raises text under 12 px. Text hidden on purpose (size 0 or `aria-hidden`) is skipped.
+## Data notes
 
-New tests in `tests/a11y.spec.ts`: ARIA state sync, the star radio group, the password toggle, the focus trap, focus moving to the new heading, and an AA contrast sweep over all ten panels.
+- **Species defined in section notes**:
+  - 81 species keys used in the water tables are defined in the brief's "New species keys" notes and the §14.1 no-profile list, not in the §14.1 tables. They load as `no-profile` stubs: name only, no card. That is how the brief defines them, so no STOP was needed.
+  - Merges (§ "Reading the data sections"): `goliath_tigerfish` → `goliath_tiger`, `indo_pacific_permit` → `permit`, `titan_trigger` → `trigger_titan`, `yellowmargin_trigger` → `trigger_yellowmargin`, `ag_sportquest` → `op_sportquest`.
+  - Generic groups: `trout`, `bass`, `yellowfish`.
+- **Hazards defined inside rules tables** were loaded as hazards: `hz_mz_nampula`, `hz_sd_all_travel`, `hz_ga_health`.
+- **Closures as data**: the brief states season closures in prose, so `src/data/africa/closures.js` restates only their dates as 12-month masks, one row per regulation. The validator checks every row's regulation, species and regions.
+  - KZN trout rivers close July–August, with "exact dates not published".
+  - CPS closes June–August.
+  - Elf closes October–November; galjoen mid-October to February.
+  - The Zambezi/Chobe (Namibia) and Zambia bans run December–February; Botswana closes January–February.
+  - Conflict-only closures (Lesotho, Nyanga, Lake Malawi) rate the month W with a "check" chip.
+- **Scoring rule conditions**: `src/data/africa/rule-logic.js` restates each §14.2.6 condition as code, keyed by rule id, with the brief's species, inputs and effect sizes. The validator checks that the rules and their logic match one for one.
+- **Regulations without a link in the research**: 8 rows (for example `sl_fisheries`, `mw_highland_trout_rules`) cite a named source with no URL. Their cards hide the figures ("Rules not yet verified…") and show the source name.
+  - Three operator-only rows (`ao_licence_via_lodge`, `mu_st_brandon_rules`, `mg_rules_unknown`) take their water's operator page as the source, flagged `operator-source`.
+- **Visible text per phase (§23.17)**: sentences that name a country the build does not show are left out of visible text (water notes, species notes).
+  - Exceptions: the §4.4 map context labels (Botswana, Namibia, Mozambique) and Royal Jozini's eSwatini tag, which §21 lists under wave 1.
 
-## Redesign: field journal
+## Map and pins
 
-After the UI/UX pass, the whole visual design was redone from ten answers given in the session. These choices replace the brief's section 6 tokens (Geist, forest and copper, max weight 600). The structure, content, logic and accessibility behaviour are unchanged.
+- Pin verification (§4.6): estimate rows keep their §13 positions; this run did not have new evidence to move them.
+  - 113 waters are `estimate` (dashed ring) and 46 are `tbd` (no pin).
+  - What3Words for the Rhodes beats: no resolver was available.
+- The coordinate check passes for every point. All are inside Africa's bounds; SA points have lon > 16 and lat < −22; northern countries have lat > 0. Kinshasa and Brazzaville have negative latitudes.
+- Countries without imagery of their own (all phase-3 countries) are never zoomed past about 3–4× the overview's resolution, so the satellite never turns to mush.
 
-| Question | Answer | How it's built |
+## Tests (Playwright, Chromium, 390×844 and 1440×900, external network blocked)
+
+`npm test` runs the data validation, then the suite: **89 passed, 19 skipped** (one-viewport tests).
+
+| Brief | File | Covers |
 |---|---|---|
-| Overall feel | Field journal | Paper cards, dashed rules, mono field-note labels, journal-style map chrome |
-| Theme | Both, following the phone | Light and dark token sets switched by `prefers-color-scheme`, with a `data-theme` override |
-| Colour | Highveld earth, refined | Loden green `#3E4A33`, burnished brass `#B08D57`, oxblood `#7A2E22`, bone paper `#EAE5DA` and ivory cards `#F7F4EE`, with a deep slate `#2F4D52` for water. Dark mode is charcoal `#121310` with sage, brass and terracotta tones, not inverted colours |
-| Type | Bold condensed sans | Archivo at 72% width and weight 800 for display and signage, Archivo for text, IBM Plex Mono for figures and labels (Google Fonts) |
-| Home screen | Map first, sign-in over it | Explore opens on the satellite map. The pitch, calls to action and region figures sit in a caption below it. Sign-in is a journal card over the live map |
-| Navigation | Current structure | Unchanged: bottom tabs on phones, top links on desktop |
-| Fly cards | Photos when online | Wikipedia lookup kept. The placeholder is now a contour plate with the pattern name |
-| Motion | Considered moments | The map flight; the four recommended flies dealt onto the page (rise with a slight settle, staggered); the region photo crossfade; everything else quick fades |
-| Map look | True colour, journal chrome | Imagery untouched. Region labels are paper luggage tags with an eyelet, venue pins are paper discs ringed in olive (gold when selected), controls are paper chips |
-| Journal details | Topo contour lines | A contour texture generated at build time (`scripts/contours.mjs`) by marching squares over a seeded terrain field, with heavier index contours every fifth line. It's used as a CSS mask, so it takes the theme's colour. It appears in page headers, the caption, the sign-in card, venue details, empty states and fly placeholders |
-| Background (follow-up) | Faint topographic lines across the whole page | A second, larger contour sheet (1600×1000, 28 hills, 30 levels) sits on a fixed layer behind every page. It's generated by the same script, masked in the theme's line colour at 11% (light) or 7.5% (dark), and never repaints on scroll |
+| 23.1–23.2 | `sandbox.spec.ts` | srcdoc iframe with `allow-scripts` only: POPIA notice writes `fg_consent` → plan screen once → trial → Pro; sign out; wrong password; Enter key; catch log; chat |
+| 23.3, 23.16 | `map.spec.ts` | Phase 1 opens on SA, which fits with no clipped or overlapping labels. Legacy detail imagery sharp (≥ 1×). Pin → detail → Fish here. Legacy extras with `scoreAs`. Guest lock. Dashed estimate pins and no pin for `tbd`. Breadcrumb never clipped (`scrollLeft === 0`). Escape order region → country → Africa. Ctrl+wheel, pinch, double click. Phases 2–3 open on Africa, fitted, no overlaps |
+| 23.4–23.10 | `app.spec.ts` | Four cards for every legacy venue (including the §12 additions and extras); print card; paywall; catch log; Learn and "See all rules"; reduced motion at every level; no overflow at 390 px including `rules`; budgets for all three phases; no `<form>`; no secret-looking keys |
+| 23.12–23.13 | `data.spec.ts` | Schema, month strings, regulation fields, evidence tags, foreign keys, corrections applied and logged |
+| 23.14 | `gates.spec.ts` | KZN Mooi in July (closed banner, four scaly cards); Zambezi in January (phase 2); Sudan (phase 3: advisory, no Fish here, no print); `tbd` has no pin; Clanwilliam in November |
+| 23.15 | `scoring-generic.spec.ts` | Legacy invariant over 20,000+ combinations against the untouched v19 extraction. Every non-legacy region × water × month gives four cards, deterministically (1,500+ cases). §14.2.7 checks |
+| 23.17 | `phases.spec.ts` | Titles; no phase-3-only names in phase-1 visible UI; phase-2 wave visibility |
+| 23.18 | `rules.spec.ts` | A card for every regulation, each with source and last verified; Expired pill; DFFE link; permit wallet |
+| 23.19 | `payments.spec.ts` | Simulate flow; Paystack with no key falls back with one warning; refund on day 6, gone on day 8; prices only from `PRICING` |
+| 23.11, 23.20 | `screenshots.spec.ts` | Every screen at both sizes, light and dark, plus the Africa view (all phases), Lesotho, rules panel, Sudan advisory, KZN July closed season, permit wallet and POPIA notice |
 
-Supporting changes:
-- Changing view now jumps straight to the top of the new page instead of smooth-scrolling up from the previous one.
-- Burnished brass is the primary action colour, with dark text. Loden is structure, oxblood is for labels, locks and alerts, and slate is for water and tips.
-- The four region photos moved from the old hero into a "region plate" beside the season calendar. They still crossfade on region change.
-- Charts read their colours from the active theme, so they work in both modes.
-- v19's diagrams are drawn for a light page, so they sit on a fixed light "printed plate" in both themes, with their lettering set in Archivo.
-- Old token names (`--forest`, `--copper`, `--river`, `--amber`) are aliased to the new palette, so v19's inline content follows the redesign without edits.
+## Not done, or uncertain
 
-Verification:
-- The AA contrast sweep now runs in both light and dark on every panel.
-- Dark-theme screenshots (prefixed `-dark-`) sit beside the light ones in `dist/screenshots/`.
-- On phones, region tags got smaller padding, and a collision nudge keeps any two from overlapping at any width.
+- **Design tokens**: kept the current field-journal design (as asked) instead of the brief's §6 Geist forest/copper values.
+- **Tackle cards** (optional in phases 2–3) are in the data (`tackle.js`, 61 entries plus knots) but not yet shown on water or species detail.
+- **Hatch for new regions** is derived from each region's month code (P/G/T/W/X/U) with Sourced or Inferred pills. Only the Eastern Cape terrestrial calendar (§14.3a) appears in Learn. §14.3b–d are in the data and not yet in the UI.
+- **Account → "My data"** (view, correct, delete) is not built. The POPIA text points to Account. Owner and legal decision.
+- **Operator cards**: operators show as text rows in the Rules panel. No dedicated operator card with price and season yet.
+- **Saltwater rules that need inputs the form does not ask for** stay silent: `windHours`, `seaTempTrend`, `coldFrontDaysAgo`, `flowM3s`, `rainDaysAgo`, night. Rules with a null input never fire (§14.2.1).
 
-### Decluttering pass
+## Known limitations (carried over, §25)
 
-After the redesign, the layout was simplified on request:
-- **One texture:** contour lines appear only on the page background. They were removed from page headers, the Explore caption, the sign-in card, venue details, empty states and fly placeholders.
-- **Fewer boxes:** page headers and the Explore caption sit directly on the page. Card shadows and most dashed dividers are gone. Cards have more inner space, and sections have more space between them.
-- **Fewer type voices:** condensed caps are kept for page and section titles, buttons and the map tags. Card, list and table titles use mixed case. Form labels, stat labels, badges and secondary lines use plain text. The monospace font is kept for figures and page labels.
-- **Explore:** a shorter label above the title, no duplicate header button, and one action in the caption. The region figures sit under a single rule instead of in three boxes.
-- **Map:** the gesture hint fades once the map has been dragged, pinched or zoomed. The credits chip is smaller and follows the theme.
-- **Top bar:** the plan chip shows only when it tells you something (trial days left, trial expired, free plan).
-- **Layout fixes:** the fly cards' dealt-in rotation is clipped, so it can't widen the page. On phones the longest page title steps down to 34 px.
+- Accounts live in each browser (`fg_users`, base64 passwords). This is a demo, not secure auth.
+- Chat and live payments need a small backend before launch. Never put a secret key in client code.
+- Open-Meteo in a paid product needs its paid plan (OD-4).
+- The claude.ai preview blocks live weather, Wikipedia photos, chat, CSV download and printing. Accounts, consent and the permit wallet last only for the visit there.
+- Regulation data is a dated snapshot (29 Nov 2026), and several tariffs have expired (Ezemvelo 31 Oct 2026; UWA). The app shows dates and is not a legal authority.
+- DWS flows are not shown. Tides are a moon-phase estimate.
+- Venue pins mark general areas, not access points.
+- Advisories carry their FCDO dates; check current advice.
+- The POPIA addendum and ECTA clause are drafts pending legal review.
 
-### Light and dark switch
-
-A sun/moon button on the right of the top bar switches between light and dark. The choice is saved in the browser (`fg_theme`) and applied before the page paints, so the wrong theme never flashes. With no saved choice, the app follows the system setting and updates if that setting changes. The button's label states the action ("Switch to dark mode"). Switching also updates the browser's theme colour and redraws the stats charts in the new palette. A test checks the switch, the label and that the choice survives a reload.
-
-## Known limitations (carried over)
-
-- Accounts are stored in each browser (`fg_users`, base64 passwords). This is a demo, not secure auth; v19's notes on moving to Supabase are kept in the code.
-- `FLYGUIDE_API_KEY` in client code would expose the key. Chat needs a small backend proxy before launch.
-- Stripe links are placeholders, so payments are simulated until they're configured.
-- In the claude.ai preview, live weather, Wikipedia photos, chat, CSV download and printing are blocked by the sandbox. They work on a normal host. In the preview, accounts last only for the visit.
-- Venue pins mark general areas, not access points. Laverpa, Valley of the Rainbow and the Midlands stillwaters are private or general areas with low positional confidence.
-- The service worker registration is kept from v19 and guarded. Browsers reject service workers from `blob:` URLs, so it is a no-op, as it was in v19.
-
-## Environment notes
-
-This cloud session's default network blocked the imagery hosts. A personal environment, **FlyGuide-V2**, was created with these hosts allowed: `tiles.maps.eox.at`, `s2maps.eu`, `cloudless.eox.at`, `eox.at`, `cdnjs.cloudflare.com`, Google Fonts, `s3.amazonaws.com`, `nominatim.openstreetmap.org` and `overpass-api.de`. Overpass still failed at the TLS handshake.
-
-Raw tiles are not committed. The processed images in `assets/map/` are, so builds work offline.
+See [docs/v21-tables.md](docs/v21-tables.md) for the coordinate table, flagged records, rules to re-verify and advisories to re-check.

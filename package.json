@@ -1,6 +1,6 @@
 {
   "name": "flyguide",
-  "version": "20.0.0",
+  "version": "21.0.0",
   "private": true,
   "description": "FlyGuide v20, a South African fly fishing guide built as one self-contained HTML file.",
   "type": "module",
@@ -9,7 +9,11 @@
     "check-v19": "node scripts/extract-v19.mjs --check",
     "fetch-map": "NODE_USE_ENV_PROXY=1 node scripts/fetch-map-data.mjs",
     "build": "node scripts/build.mjs",
-    "test": "playwright test --trace off"
+    "test": "node scripts/validate-data.mjs && playwright test --trace off",
+    "corrections": "node scripts/apply-corrections.mjs",
+    "import-brief": "node scripts/import-brief.mjs",
+    "validate": "node scripts/validate-data.mjs",
+    "build:all": "node scripts/build.mjs --all"
   },
   "devDependencies": {
     "@phosphor-icons/core": "^2.1.1",

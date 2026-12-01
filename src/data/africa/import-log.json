@@ -1,0 +1,208 @@
+{
+ "legacyVenues": {
+  "dullstroom": [
+   [
+    "laverpa",
+    "Laverpa Dam"
+   ],
+   [
+    "rainbow_valley",
+    "Valley of the Rainbow"
+   ],
+   [
+    "dullstroom_dam",
+    "Dullstroom Dam"
+   ],
+   [
+    "spekboom",
+    "Spekboom River"
+   ]
+  ],
+  "kzn": [
+   [
+    "bushmans",
+    "Bushmans River"
+   ],
+   [
+    "mooi",
+    "Mooi River"
+   ],
+   [
+    "mkhomazi",
+    "Mkhomazi River"
+   ],
+   [
+    "stillwater",
+    "Midlands Stillwaters"
+   ]
+  ],
+  "ec": [
+   [
+    "sterkspruit",
+    "Sterkspruit River"
+   ],
+   [
+    "bell_kraai",
+    "Kraai River System"
+   ],
+   [
+    "langkloof",
+    "Langkloof River"
+   ],
+   [
+    "bokspruit",
+    "Bokspruit / Upper streams"
+   ]
+  ],
+  "cape": [
+   [
+    "smalblaar",
+    "Smalblaar River"
+   ],
+   [
+    "holsloot",
+    "Holsloot River"
+   ],
+   [
+    "elandspad",
+    "Elandspad River"
+   ],
+   [
+    "witte",
+    "Witte River"
+   ]
+  ]
+ },
+ "merges": [
+  "Water royal_jozini: patch row (line 1186) merged into the existing record",
+  "Operator op_aardvark_mcleod: rows merged",
+  "Operator op_african_waters: rows merged",
+  "Operator op_mavungana: rows merged",
+  "Operator op_fly_fish_cape_town: rows merged",
+  "Operator op_adventure_on_fly: rows merged",
+  "Operator op_tokoloshi: rows merged",
+  "Operator op_flydotfish: rows merged",
+  "Operator op_ichingo: rows merged",
+  "Operator op_divava: rows merged",
+  "Operator op_mahangu: rows merged",
+  "Operator op_henties_shore: rows merged",
+  "Operator op_nxamaseri: rows merged",
+  "Operator op_drotskys: rows merged",
+  "Operator op_lawdons: rows merged",
+  "Operator op_dwnp: rows merged",
+  "Operator op_zimparks: rows merged",
+  "Operator op_shackletons: rows merged",
+  "Operator op_mutemwa: rows merged",
+  "Operator op_sekoma: rows merged",
+  "Operator op_royal_zambezi: rows merged",
+  "Operator op_sausage_tree: rows merged",
+  "Operator op_chiawa: rows merged",
+  "Operator op_old_mondoro: rows merged",
+  "Operator op_andbeyond_lz: rows merged",
+  "Operator op_royal_barotse: rows merged",
+  "Operator op_zambelozi: rows merged",
+  "Operator op_ndole_bay: rows merged",
+  "Operator op_chelinda_lodge: rows merged",
+  "Operator op_tongole: rows merged",
+  "Operator op_ugezi: rows merged",
+  "Operator op_panyame: rows merged",
+  "Operator op_niassaland: rows merged",
+  "Operator op_fishbazaruto: rows merged",
+  "Operator op_benguerra: rows merged",
+  "Operator op_hemingways: rows merged",
+  "Operator op_manda_bay: rows merged",
+  "Operator op_african_waters: rows merged",
+  "Operator op_blue_safari: rows merged",
+  "Operator op_flycastaway: rows merged",
+  "Operator op_sportquest: rows merged",
+  "Operator ag_sportquest merged into op_sportquest",
+  "Operator op_chobe_savanna: rows merged",
+  "Operator op_galamuka: rows merged",
+  "Operator op_angling_society_mw: rows merged",
+  "Hazard hz_mz_nampula: defined in a rules table (line 1917)",
+  "Hazard hz_sd_all_travel: defined in a rules table (line 2048)",
+  "Hazard hz_ga_health: defined in a rules table (line 2081)",
+  "Regulation gw_bijagos: rows merged",
+  "Species goliath_tigerfish (line 1446) merged into goliath_tiger",
+  "Species goliath_tigerfish (line 1595) merged into goliath_tiger",
+  "Species indo_pacific_permit (line 1824) merged into permit",
+  "Species yellowmargin_trigger (line 1824) merged into trigger_yellowmargin",
+  "Species titan_trigger (line 1824) merged into trigger_titan",
+  "Species yellowfish: generic group of yf_smallmouth, yf_largemouth, yf_natal, yf_clanwilliam, yf_largescale, yf_smallscale, yf_upper_zambezi"
+ ],
+ "notes": [
+  "Water lake_chivero held (no E2 region; owner decision): not loaded",
+  "Water kafue held (no E2 region; owner decision): not loaded",
+  "Table B row lake_chivero (line 1356) has no Table A water; skipped",
+  "Table B row kafue (line 1436) has no Table A water; skipped",
+  "Regulation eh_dakhla_licence: source taken from its water dakhla (operator source)",
+  "Regulation sz_rules_unverified: source taken from its water royal_jozini (operator source)",
+  "Regulation mz_inland_rules_unknown: source taken from its water cahora_bassa (operator source)",
+  "Regulation mu_st_brandon_rules: source taken from its water st_brandon (operator source)",
+  "Regulation mg_rules_unknown: source taken from its water nosy_be (operator source)",
+  "Regulation ao_licence_via_lodge: source taken from its water kwanza_mouth (operator source)"
+ ],
+ "unsourced": [
+  {
+   "id": "ls_unsourced",
+   "where": "ls_highlands",
+   "text": "Tsehlanyane NP, Mohale Dam, Sani Pass top / Mokhotlong, Senqu (Orange) headwaters, Tsoelike River"
+  },
+  {
+   "id": "sz_unsourced",
+   "where": "SZ",
+   "text": "Maguga Dam (estimate [31.25,-26.08]), Malolotja trout, Hawane Dam, Mnjoli Dam"
+  },
+  {
+   "id": "na_unsourced",
+   "where": "na_central",
+   "text": "Kwando (Namushasha), Lake Liambezi"
+  },
+  {
+   "id": "bw_unsourced",
+   "where": "bw_chobe",
+   "text": "Linyanti (estimate [23.9,-18.2])"
+  },
+  {
+   "id": "zw_unsourced",
+   "where": "ZW",
+   "text": "Chimanimani (estimate [32.87,-19.80]) and Vumba (estimate [32.75,-19.10]) trout waters; Lake Mutirikwi/Kyle bass (estimate [31.00,-20.22]); Mana Pools fishing rules"
+  },
+  {
+   "id": "zm_unsourced",
+   "where": "ZM",
+   "text": "Bangweulu (Shoebill Island), Kasanka, Luangwa, Kariba north shore (Siavonga)"
+  },
+  {
+   "id": "mw_unsourced",
+   "where": "mw_shire",
+   "text": "a named Bua concession operator; Mulunguzi (Zomba); Lake Malawi cichlids on fly"
+  },
+  {
+   "id": "mz_unsourced",
+   "where": "mz_north",
+   "text": "Lake Niassa (Mozambique side)"
+  },
+  {
+   "id": "ao_unsourced",
+   "where": "AO",
+   "text": "upper Cuando/Kwando and Cubango (southeast)"
+  }
+ ],
+ "regionFit": [
+  {
+   "id": "mtentu",
+   "note": "za_sunshine_coast (OWNER: about 400 km from the region centre; consider a new za_wild_coast)"
+  }
+ ],
+ "held": [
+  {
+   "id": "lake_chivero",
+   "name": "Lake Chivero (about 30 min from Harare)"
+  },
+  {
+   "id": "kafue",
+   "name": "Kafue River"
+  }
+ ]
+}

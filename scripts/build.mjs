@@ -1,20 +1,35 @@
-// Build dist/FlyGuide_v20.html: one self-contained file.
+// Build dist/FlyGuide_v21*.html: one self-contained file per phase.
 // Inlines CSS, the icon sprite, all data, the map imagery and hero photos (as
 // data: URIs) and the app script. The only external requests are Google Fonts,
 // Chart.js on cdnjs and the live runtime APIs (Open-Meteo, Wikipedia, Anthropic).
 //
-//   npm run build            minified
-//   npm run build -- --dev   readable output
+//   npm run build                  phase 1 (South Africa) → dist/FlyGuide_v21.html (+ .artifact.html)
+//   npm run build -- --phase=2     → dist/FlyGuide_v21_phase2.html
+//   npm run build -- --phase=3     → dist/FlyGuide_v21_phase3.html
+//   npm run build -- --all         all three phases
+//   npm run build -- --dev         readable output
+// Before bundling it applies the §12 corrections, re-imports the brief and validates the data.
 import fs from 'node:fs';
 import path from 'node:path';
 import * as esbuild from 'esbuild';
+import vm from 'node:vm';
+import { execFileSync } from 'node:child_process';
 import { contourDataUri } from './contours.mjs';
 
 const ROOT = path.resolve(path.dirname(new URL(import.meta.url).pathname), '..');
 const r = (p) => path.join(ROOT, p);
 const read = (p) => fs.readFileSync(r(p), 'utf8');
 const DEV = process.argv.includes('--dev');
-const OUT = r('dist/FlyGuide_v20.html');
+const phaseArg = (process.argv.find((a) => a.startsWith('--phase=')) || '--phase=1').split('=')[1];
+const PHASES = process.argv.includes('--all') ? [1, 2, 3] : [Number(phaseArg)];
+if (!PHASES.every((p) => [1, 2, 3].includes(p))) throw new Error('--phase must be 1, 2 or 3');
+const OUT_NAME = (p) => p === 1 ? 'dist/FlyGuide_v21.html' : `dist/FlyGuide_v21_phase${p}.html`;
+const BUILD_DATE = new Date().toISOString().slice(0, 10);
+
+// ── Data pipeline: corrections → brief import → validation (fails the build on any error) ──
+if (!process.argv.includes('--skip-data')) {
+  for (const s of ['apply-corrections.mjs', 'import-brief.mjs', 'validate-data.mjs']) execFileSync(process.execPath, [r('scripts/' + s)], { stdio: ['ignore', 'pipe', 'inherit'] });
+}
 
 // ── Icons: Phosphor (regular) sprite + the custom FlyGuide fly/hook mark ──
 const PHOSPHOR = {
@@ -22,7 +37,7 @@ const PHOSPHOR = {
   caret: 'caret-down', back: 'arrow-left', arrow: 'arrow-right', plus: 'plus', minus: 'minus', x: 'x', lock: 'lock',
   pin: 'map-pin', cloud: 'cloud-sun', moon: 'moon', water: 'waves', gauge: 'gauge', sun: 'sun', link: 'link',
   ruler: 'ruler', chart: 'chart-bar', chat: 'chat-circle', calendar: 'calendar-blank', info: 'info', bolt: 'lightning',
-  scroll: 'scroll', fish: 'fish', print: 'printer', crosshair: 'crosshair'
+  scroll: 'scroll', fish: 'fish', print: 'printer', crosshair: 'crosshair', warning: 'warning', globe: 'globe-hemisphere-east', camera: 'camera', trash: 'trash', check: 'check', sparkle: 'sparkle', shield: 'shield-check'
 };
 function sprite() {
   let s = '<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><defs>\n';
@@ -41,7 +56,77 @@ const dataUri = (file, mime) => `data:${mime};base64,` + fs.readFileSync(r(file)
 const HERO = ['dullstroom', 'kzn', 'ec', 'cape'];
 const heroJs = 'var REGION_HERO_IMAGES = ' + JSON.stringify(Object.fromEntries(HERO.map((k) => [k, dataUri(`assets/hero/${k}.webp`, 'image/webp')]))) + ';\n';
 
+// ── App script, in load order ──
+const ORDER = [
+  'src/data/config.js', '@features', 'src/config/pricing.js', 'src/config/payment.js', 'src/config/rollout.js',
+  'src/data/regions.js', 'src/data/rigs.js', 'src/data/weather.js', 'src/data/chat.js',
+  'src/data/wiki.js', 'src/data/legal.js', 'src/data/notifications.js', 'src/data/knowledge.js', 'src/data/geo.js',
+  '@africa', 'src/data/africa/closures.js', 'src/data/africa/rule-logic.js',
+  '@hero', '@map',
+  'src/js/core/state.js', 'src/js/core/a11y.js', 'src/js/core/images.js', 'src/js/core/tides.js', 'src/js/core/catalog.js', 'src/js/core/gates.js',
+  'src/js/core/scoring-generic.js', 'src/js/core/scoring.js', 'src/js/core/weather.js', 'src/js/core/tools.js',
+  'src/js/core/log.js', 'src/js/core/payments/index.js', 'src/js/core/payments/simulate.js', 'src/js/core/payments/paystack.js',
+  'src/js/core/payments/payfast.js', 'src/js/core/payments/stripe.js', 'src/js/core/auth.js', 'src/js/core/chat.js', 'src/js/core/knowledge.js',
+  'src/js/ui/sheets.js', 'src/js/ui/nav.js', 'src/js/ui/hero.js', 'src/js/ui/advisory-banner.js', 'src/js/ui/rules-card.js',
+  'src/js/ui/water-card.js', 'src/js/ui/country-list.js', 'src/js/ui/map.js', 'src/js/ui/rules.js', 'src/js/ui/permit-wallet.js',
+  'src/js/ui/consent.js', 'src/js/ui/whats-new.js', 'src/js/ui/theme.js', 'src/js/ui/init.js'
+];
+// Build-time inputs that are not part of the bundle
+const BUILD_ONLY = new Set(['src/data/corrections.js']);
+// Every src/js and src/config file must be listed, so nothing is silently left out
+const listed = new Set(ORDER.filter((f) => !f.startsWith('@')));
+for (const dir of ['src/js/core', 'src/js/core/payments', 'src/js/ui', 'src/data', 'src/config']) for (const f of fs.readdirSync(r(dir))) if (f.endsWith('.js') && !listed.has(`${dir}/${f}`) && !BUILD_ONLY.has(`${dir}/${f}`)) throw new Error('Not in build order: ' + dir + '/' + f);
+
+// Africa data, filtered to the phase (the rollout wave filter runs in the app)
+const AFRICA_FILES = ['countries', 'regions', 'waters', 'species', 'rules', 'flies', 'tackle', 'regulations', 'operators', 'hazards', 'sources', 'hatch', 'rollout'];
+function africaFor(P) {
+  const ctx = vm.createContext({});
+  for (const f of AFRICA_FILES) vm.runInContext(read(`src/data/africa/${f}.js`), ctx);
+  const C = ctx.AFRICA_COUNTRIES, cPhase = Object.fromEntries(C.map((c) => [c.iso2, c.phase]));
+  const inPhase = (iso) => (cPhase[iso] || 9) <= P;
+  const regions = ctx.AFRICA_REGIONS.filter((x) => x.phase <= P && inPhase(x.country));
+  const rk = new Set(regions.map((x) => x.key));
+  const waters = ctx.AFRICA_WATERS.filter((w) => (w.region ? rk.has(w.region) : inPhase(w.country)));
+  const wk = new Set(waters.map((w) => w.id));
+  for (const x of regions) x.waterIds = x.waterIds.filter((id) => wk.has(id));
+  const regulations = ctx.AFRICA_REGULATIONS.filter((g) => inPhase(g.jurisdiction.country));
+  const hazards = ctx.AFRICA_HAZARDS.filter((h) => (h.scope.countries.length ? h.scope.countries.some(inPhase) : h.scope.waterIds.some((id) => wk.has(id))));
+  const operators = ctx.AFRICA_OPERATORS.filter((o) => o.waterIds.some((id) => wk.has(id)) || o.regionIds.some((k) => rk.has(k)) || (o.countries.length && o.countries.some(inPhase)));
+  // phase-1 builds carry only the countries they can show; later phases carry all
+  const countries = C.filter((c) => inPhase(c.iso2));
+  // Ship only what this phase uses: species named by its waters, flies, rules or regulations
+  const used = new Set();
+  waters.forEach((w) => w.species.forEach((s) => used.add(s)));
+  ctx.AFRICA_FLIES.flies.forEach((f) => f.species.forEach((s) => used.add(s)));
+  const groupOf = {}; ctx.AFRICA_SPECIES.species.forEach((s) => (s.group || []).forEach((m) => { groupOf[m] = s.key; }));
+  [...used].forEach((s) => { if (groupOf[s]) used.add(groupOf[s]); });
+  const species = { ...ctx.AFRICA_SPECIES, species: ctx.AFRICA_SPECIES.species.filter((s) => used.has(s.key) || (s.group || []).some((m) => used.has(m))) };
+  const rulesMeta = ctx.AFRICA_RULES_META.map((r) => ({ id: r.id, group: r.group, evidence: r.evidence, legacy: r.legacy, source: r.source, note: r.note, speciesText: r.speciesText, condition: r.condition }));
+  const tackle = P === 1 ? { tackle: [], knots: [], techniques: [] } : ctx.AFRICA_TACKLE;
+  const hatch = { calendars: ctx.AFRICA_HATCH.calendars.filter((t) => /^14\.3a/.test(t.section)), tigerSystems: P === 1 ? [] : ctx.AFRICA_HATCH.tigerSystems };
+  const sources = { sources: ctx.AFRICA_SOURCES.sources, dataSources: [] };
+  const out = {
+    AFRICA_COUNTRIES: countries, AFRICA_REGIONS: regions, AFRICA_WATERS: waters, AFRICA_SPECIES: species, AFRICA_RULES_META: rulesMeta,
+    AFRICA_FLIES: ctx.AFRICA_FLIES, AFRICA_TACKLE: tackle, AFRICA_REGULATIONS: regulations, AFRICA_OPERATORS: operators, AFRICA_HAZARDS: hazards,
+    AFRICA_SOURCES: sources, AFRICA_HATCH: hatch, AFRICA_ROLLOUT: P === 1 ? [] : ctx.AFRICA_ROLLOUT
+  };
+  const js = Object.entries(out).map(([k, v]) => `var ${k} = ${JSON.stringify(v)};`).join('\n') + '\n';
+  return { js, bytes: Buffer.byteLength(js) };
+}
+const ALL_ISO = (() => { const ctx = vm.createContext({}); vm.runInContext(read('src/data/africa/countries.js'), ctx); return ctx.AFRICA_COUNTRIES; })();
+// Other spellings that appear in the catalogue text
+const ALIASES = { CD: ['DRC', 'Congo'], CG: ['Congo'], CF: ['Central African Republic'], SZ: ['Swaziland'], MU: ['St Brandon'], ST: ['São Tomé', 'Principe', 'Príncipe'], CI: ["Ivory Coast"], GM: ['Gambia'], EH: ['Dakhla'], MZ: ['Moçambique'] };
+const ROLLOUT_FOR = {
+  1: { wave: 1, show: ['ZA'] },
+  2: { wave: 2, show: ['ZA', 'LS', 'NA', 'BW', 'ZW', 'ZM'] },
+  // Phase 3 is built and tested with every researched country visible; ship it with the wave-3 list when launching (§21)
+  3: { wave: 3, show: ALL_ISO.map((c) => c.iso2), launchShow: ['ZA', 'LS', 'NA', 'BW', 'ZW', 'ZM', 'SC', 'MU', 'KE', 'TZ'] }
+};
 const manifest = JSON.parse(read('assets/map/manifest.json'));
+async function buildPhase(P) {
+const OUT = r(OUT_NAME(P));
+const images = manifest.images.filter((i) => i.phase <= P);
+
 const borders = JSON.parse(read('assets/map/borders.json'));
 const country = manifest.images.find((i) => i.id === 'country');
 const W7 = 256 * 128;
@@ -49,27 +134,17 @@ const MAP_DATA = {
   origin: { x: Math.round(country.bounds.x0 * W7), y: Math.round(country.bounds.y0 * W7) },
   sea: manifest.ocean,
   attribution: manifest.attribution,
-  images: manifest.images.map((i) => ({ id: i.id, region: i.region, z: i.z, bounds: i.bounds, px: i.px, src: dataUri('assets/map/' + i.file, 'image/webp') })),
-  borders: { saLand: borders.saLand, enclave: borders.enclave, others: borders.others, coast: borders.coast }
+  images: images.map((i) => ({ id: i.id, region: i.region, kind: i.kind, phase: i.phase, z: i.z, bounds: i.bounds, px: i.px, src: dataUri('assets/map/' + i.file, 'image/webp') })),
+  borders: { saLand: borders.saLand, enclave: borders.enclave, others: borders.others, coast: borders.coast, africa: borders.africa, africaCoast: borders.africaCoast, centroids: borders.centroids }
 };
 const mapJs = 'var MAP_DATA = ' + JSON.stringify(MAP_DATA) + ';\n';
 
-// ── App script, in load order ──
-const ORDER = [
-  'src/data/config.js', 'src/data/regions.js', 'src/data/rigs.js', 'src/data/weather.js', 'src/data/chat.js',
-  'src/data/wiki.js', 'src/data/legal.js', 'src/data/notifications.js', 'src/data/knowledge.js', 'src/data/geo.js',
-  '@hero', '@map',
-  'src/js/core/state.js', 'src/js/core/a11y.js', 'src/js/core/images.js', 'src/js/core/scoring.js', 'src/js/core/weather.js', 'src/js/core/tools.js',
-  'src/js/core/log.js', 'src/js/core/auth.js', 'src/js/core/chat.js', 'src/js/core/knowledge.js',
-  'src/js/ui/sheets.js', 'src/js/ui/nav.js', 'src/js/ui/hero.js', 'src/js/ui/map.js', 'src/js/ui/theme.js', 'src/js/ui/init.js'
-];
-// Every src/js file must be listed, so nothing is silently left out
-const listed = new Set(ORDER.filter((f) => !f.startsWith('@')));
-for (const dir of ['src/js/core', 'src/js/ui', 'src/data']) for (const f of fs.readdirSync(r(dir))) if (f.endsWith('.js') && !listed.has(`${dir}/${f}`)) throw new Error('Not in build order: ' + dir + '/' + f);
-
+const africa = africaFor(P);
+const NAMES = ALL_ISO.map((c) => ({ iso: c.iso2, phase: c.phase, names: [c.name.replace(/ \(.*\)$/, '').replace(/ & /, ' and '), ...(ALIASES[c.iso2] || [])] }));
+const featuresJs = `var COUNTRY_NAMES = ${JSON.stringify(NAMES)};\nvar PHASE = ${P};\nvar BUILD_DATE = '${BUILD_DATE}';\nvar FEATURE = ${JSON.stringify({ africaView: true, homeLevel: P === 1 ? 'country' : 'africa', saltwater: true, whatsNew: true, permitWallet: true })};\nvar ROLLOUT_DEFAULT = ${JSON.stringify(ROLLOUT_FOR[P])};\n`;
 let app = '';
 for (const f of ORDER) {
-  const code = f === '@hero' ? heroJs : f === '@map' ? mapJs : read(f);
+  const code = f === '@hero' ? heroJs : f === '@map' ? mapJs : f === '@africa' ? africa.js : f === '@features' ? featuresJs : read(f);
   app += `\n/* ${f} */\n` + code + '\n';
 }
 const appOut = (await esbuild.transform(app, { loader: 'js', target: 'es2019', minify: !DEV, legalComments: 'none', charset: 'utf8' })).code;
@@ -89,6 +164,15 @@ const headScripts =
   '<script defer src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.0/chart.umd.min.js"></script>';
 
 let html = read('src/index.html');
+// Title and meta follow the phase (§10)
+const TITLE = P === 1 ? 'FlyGuide · South African fly fishing guide' : 'FlyGuide · African fly fishing guide';
+const DESC = P === 1 ? 'Condition weighted fly recommendations, venue guides, hatch calendars, rules and a satellite map for South Africa\'s trout, yellowfish, tigerfish and estuary waters.' : 'Condition weighted fly recommendations, rules and a satellite map for fly fishing across Africa: trout, yellowfish, tigerfish and saltwater flats.';
+html = html.replace(/<title>[^<]*<\/title>/, `<title>${TITLE}</title>`)
+  .replace(/<meta name="description" content="[^"]*"\/>/, `<meta name="description" content="${DESC}"/>`)
+  .replace(/<meta property="og:title" content="[^"]*"\/>/, `<meta property="og:title" content="${TITLE}"/>`)
+  .replace(/<meta property="og:description" content="[^"]*"\/>/, `<meta property="og:description" content="${P === 1 ? 'Pick the right fly before you reach the water. South Africa\'s fly waters, one guide.' : 'Pick the right fly before you reach the water. Africa\'s fly waters, one guide.'}"/>`);
+// Markup that only later phases show
+if (P === 1) html = html.replace(/<li data-phase-min="2">[^<]*<\/li>/g, '');
 const put = (marker, content) => {
   if (!html.includes(marker)) throw new Error('Missing marker ' + marker);
   html = html.split(marker).join(content);
@@ -102,11 +186,13 @@ put('<!--BUILD:app-script-->', '<script>' + safeScript(appOut) + '</script>');
 
 fs.mkdirSync(path.dirname(OUT), { recursive: true });
 fs.writeFileSync(OUT, html);
+let ART = null;
+if (P === 1) {
 
 // claude.ai artifact variant: the platform wraps the page in its own document
 // skeleton (doctype, html, head, body and a viewport meta with viewport-fit=cover),
 // so this copy leaves those out and names the page by the product.
-const ART = r('dist/FlyGuide_v20.artifact.html');
+ART = r('dist/FlyGuide_v21.artifact.html');
 let art = html
   .replace(/^<!DOCTYPE html>\s*/i, '')
   .replace(/<html[^>]*>\s*/i, '').replace(/<\/html>\s*$/i, '')
@@ -117,17 +203,26 @@ let art = html
   .replace(/<title>[^<]*<\/title>/i, '<title>FlyGuide</title>\n<script>document.documentElement.lang="en-ZA"</script>');
 for (const t of ['<html', '<head>', '<body', 'name="viewport"']) if (art.toLowerCase().includes(t.toLowerCase())) throw new Error('Artifact variant still contains ' + t);
 fs.writeFileSync(ART, art);
+}
 
-// ── Budget ──
+// ── Budget (§3) ──
 const size = Buffer.byteLength(html);
-const imagery = manifest.images.reduce((a, i) => a + i.bytes, 0);
+const imagery = images.reduce((a, i) => a + i.bytes, 0);
+const limits = P === 1 ? { htmlBytes: 4.3 * 1024 * 1024, mapImageryRawBytes: 2.8 * 1024 * 1024, dataBytes: 250 * 1024 } : { htmlBytes: 6 * 1024 * 1024, mapImageryRawBytes: 4.2 * 1024 * 1024, dataBytes: Infinity };
 const report = {
-  file: 'dist/FlyGuide_v20.html', htmlBytes: size, mapImageryRawBytes: imagery,
+  phase: P, file: path.relative(ROOT, OUT), artifact: ART ? path.relative(ROOT, ART) : null, htmlBytes: size, mapImageryRawBytes: imagery, dataBytes: africa.bytes,
   heroPhotoRawBytes: HERO.reduce((a, k) => a + fs.statSync(r(`assets/hero/${k}.webp`)).size, 0),
-  scriptBytes: Buffer.byteLength(appOut), cssBytes: Buffer.byteLength(css),
-  limits: { htmlBytes: 4 * 1024 * 1024, mapImageryRawBytes: 2.5 * 1024 * 1024 }
+  scriptBytes: Buffer.byteLength(appOut), cssBytes: Buffer.byteLength(css), rollout: ROLLOUT_FOR[P], limits: { ...limits, dataBytes: P === 1 ? limits.dataBytes : null }
 };
-fs.writeFileSync(r('dist/build-report.json'), JSON.stringify(report, null, 2));
 const mb = (b) => (b / 1024 / 1024).toFixed(2) + ' MB';
-console.log(`Built ${report.file}: ${mb(size)} (limit 4 MB). Map imagery ${mb(imagery)} raw (limit 2.5 MB). Script ${mb(report.scriptBytes)}, CSS ${(report.cssBytes / 1024).toFixed(0)} KB.`);
-if (size > report.limits.htmlBytes || imagery > report.limits.mapImageryRawBytes) { console.error('Over budget'); process.exit(1); }
+console.log(`Phase ${P}: ${report.file} ${mb(size)} (limit ${mb(limits.htmlBytes)}). Imagery ${mb(imagery)} raw (limit ${mb(limits.mapImageryRawBytes)}). Data ${(africa.bytes / 1024).toFixed(0)} KB${P === 1 ? ' (limit 250 KB)' : ''}. Script ${mb(report.scriptBytes)}, CSS ${(report.cssBytes / 1024).toFixed(0)} KB.`);
+report.overBudget = size > limits.htmlBytes || imagery > limits.mapImageryRawBytes || africa.bytes > limits.dataBytes;
+return report;
+}
+
+const reports = [];
+for (const P of PHASES) reports.push(await buildPhase(P));
+const prev = fs.existsSync(r('dist/build-report.json')) ? JSON.parse(read('dist/build-report.json')) : {};
+const all = Array.isArray(prev.phases) ? prev.phases.filter((x) => !PHASES.includes(x.phase)) : [];
+fs.writeFileSync(r('dist/build-report.json'), JSON.stringify({ built: BUILD_DATE, phases: [...all, ...reports].sort((a, b) => a.phase - b.phase) }, null, 2));
+if (reports.some((x) => x.overBudget)) { console.error('Over budget (§3). STOP §24: propose options.'); process.exit(1); }

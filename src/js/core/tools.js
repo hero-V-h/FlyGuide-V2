@@ -1,24 +1,42 @@
 // Fly box, hatch calendar, rig builder and tippet calculator.
 
+// Fly types and filter groups (§5.4): Glo Bug (egg) shows under Nymph, milkfish algae flies under Crab and shrimp
+var FLY_GROUPS = [
+  { f: 'dry', types: ['dry'], label: 'Dry flies' }, { f: 'emerger', types: ['emerger'], label: 'Emergers' }, { f: 'nymph', types: ['nymph', 'egg'], label: 'Nymphs' },
+  { f: 'streamer', types: ['streamer'], label: 'Streamers' }, { f: 'wet', types: ['wet'], label: 'Wet flies' }, { f: 'popper', types: ['popper'], label: 'Poppers' },
+  { f: 'crab', types: ['crab', 'shrimp', 'algae'], label: 'Crab and shrimp' }, { f: 'baitfish', types: ['baitfish'], label: 'Baitfish' }
+];
 function buildFlybox(){
-  var R = REGIONS[currentRegion], flies = R.flies, labels = {dry:'Dry flies',emerger:'Emergers',nymph:'Nymphs',streamer:'Streamers',wet:'Wet flies'}, html = '';
-  ['dry','emerger','nymph','streamer','wet'].forEach(function(type){
-    if (flyboxFilter !== 'all' && flyboxFilter !== type) return;
-    var g = Object.keys(flies).filter(function(k){ return flies[k].type === type; }); if (!g.length) return;
-    html += '<div class="flybox-group"><div class="sec-head"><span class="sec-label">' + labels[type] + ' · ' + g.length + '</span></div><div class="flybox-grid">';
-    g.forEach(function(k, i){ html += flyCard(k, flies[k], i, null, false); });
+  var R = REGIONS[currentRegion], flies = R.flies, html = '';
+  // only the extra filters this region has flies for
+  document.querySelectorAll('#flybox-filter .press-btn[data-extra]').forEach(function(b){
+    var g = FLY_GROUPS.filter(function(x){ return x.f === b.getAttribute('data-extra'); })[0];
+    b.hidden = !Object.keys(flies).some(function(k){ return g.types.indexOf(flies[k].type) > -1; });
+  });
+  FLY_GROUPS.forEach(function(G){
+    if (flyboxFilter !== 'all' && flyboxFilter !== G.f) return;
+    var g = Object.keys(flies).filter(function(k){ return G.types.indexOf(flies[k].type) > -1; }); if (!g.length) return;
+    html += '<div class="flybox-group"><div class="sec-head"><span class="sec-label">' + G.label + ' · ' + g.length + '</span></div><div class="flybox-grid">';
+    g.forEach(function(k, i){ html += flyCard(k, R.generic ? flies[k] : withOrigin(k, flies[k]), i, null, false); });
     html += '</div></div>';
   });
   document.getElementById('flybox-list').innerHTML = html;
 }
+// v19 flies show their origin where §15.1b gives one (no change to the v19 text)
+function withOrigin(k, f){ var a = AF.flies[k]; if (!a || !a.origin) return f; var o = {}; for (var x in f) o[x] = f[x]; o.origin = a.origin; o.originConfidence = a.originConfidence; return o; }
 
 function filterFlybox(type, el){ flyboxFilter = type; document.querySelectorAll('#flybox-filter .press-btn').forEach(function(b){ b.classList.toggle('active', b === el); }); buildFlybox(); }
 
 function buildHatch(){
-  var R = REGIONS[currentRegion], now = new Date().getMonth(), pm = {prime:'pill-prime',good:'pill-good',tech:'pill-tech',wd:'pill-wd'}, pl = {prime:'Prime',good:'Good',tech:'Technical',wd:'Weather dep.'};
-  var h = '<div class="note">' + ic('calendar') + '<div><strong>' + R.name + ' trout calendar.</strong> ' + R.bestMonths + '</div></div><div class="table-wrap"><table class="hatch-table"><tr><th>Month</th><th>Rating</th><th>Primary flies</th><th>Notes</th></tr>';
-  R.hatch.forEach(function(x, i){ h += '<tr' + (i === now ? ' class="now"' : '') + '><td class="month">' + x.m + (i === now ? ' <span class="caption-3" style="color:var(--copper)">Now</span>' : '') + '</td><td><span class="pill ' + (pm[x.r]||'pill-wd') + '">' + (pl[x.r]||x.r) + '</span></td><td>' + x.flies + '</td><td>' + x.note + '</td></tr>'; });
-  document.getElementById('hatch-content').innerHTML = h + '</table></div><p class="source-note">Based on local guide knowledge, FOSAF reports and field experience.</p>';
+  var R = REGIONS[currentRegion], now = new Date().getMonth(), pm = {prime:'pill-prime',good:'pill-good',tech:'pill-tech',wd:'pill-wd',closed:'pill-closed',unknown:'pill-unknown'}, pl = {prime:'Prime',good:'Good',tech:'Technical',wd:'Weather dep.',closed:'Closed',unknown:'No data'};
+  var h = '<div class="note">' + ic('calendar') + '<div><strong>' + esc(R.name) + (R.generic ? ' calendar.' : ' trout calendar.') + '</strong> ' + esc(R.bestMonths) + '</div></div><div class="table-wrap"><table class="hatch-table"><tr><th>Month</th><th>Rating</th><th>Primary flies</th><th>Notes</th></tr>';
+  R.hatch.forEach(function(x, i){
+    var ev = R.generic ? ' <span class="ev-pill">' + (x.evidence === 'sourced' ? 'Sourced' : 'Inferred') + '</span>' : '';
+    h += '<tr' + (i === now ? ' class="now"' : '') + '><td class="month">' + x.m + (i === now ? ' <span class="caption-3" style="color:var(--copper)">Now</span>' : '') + '</td><td><span class="pill ' + (pm[x.r]||'pill-wd') + '">' + (pl[x.r]||x.r) + '</span>' + ev + '</td><td>' + esc(x.flies) + '</td><td>' + esc(x.note) + '</td></tr>';
+  });
+  var src = 'Based on local guide knowledge, FOSAF reports and field experience.';
+  if (R.generic) src = 'Built from: ' + (R.hatchSources || []).map(function(s){ return /^https?:/.test(s) ? '<a href="' + esc(s) + '" target="_blank" rel="noopener">' + esc(s.replace(/^https?:\/\/(www\.)?/, '').split('/')[0]) + '</a>' : esc(s); }).join(', ') + '. Ratings come from the season notes for each water; "Inferred" months were worked out from cited timing.';
+  document.getElementById('hatch-content').innerHTML = h + '</table></div><p class="source-note">' + src + '</p>';
 }
 
 function buildRig(){

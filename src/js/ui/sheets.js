@@ -4,12 +4,13 @@ function openSheet(id){
   closeSheets(true);
   lastFocus = document.activeElement;
   document.getElementById('scrim').classList.add('open');
+  document.getElementById('scrim').classList.toggle('top', id === 'consent-sheet');
   var s = document.getElementById(id); s.classList.add('open');
   setTimeout(function(){ var f = s.querySelector('button,[href],input'); if (f) f.focus({preventScroll:true}); }, 60);
 }
 
 function closeSheets(silent){
-  document.getElementById('scrim').classList.remove('open');
+  document.getElementById('scrim').classList.remove('open', 'top');
   document.querySelectorAll('.sheet.open').forEach(function(s){ s.classList.remove('open'); });
   if (!silent && lastFocus && lastFocus.focus) { try { lastFocus.focus({preventScroll:true}); } catch(e) {} lastFocus = null; }
 }
@@ -61,14 +62,15 @@ function showToast(msg){
   toastTimer = setTimeout(function(){ t.classList.remove('show'); }, 4000);
 }
 
-// Escape closes the top sheet or modal; with none open it leaves the map's region view
+// Escape closes the top sheet or modal; with none open it goes up one map level
 document.addEventListener('keydown', function(e){
   if (e.key !== 'Escape') return;
   if (document.querySelector('.sheet.open')) closeSheets();
   else if (document.getElementById('legal-overlay').style.display === 'block') closeLegal();
-  else if (typeof MAP !== 'undefined' && MAP.mode !== 'country' && currentPanel === 'explore'){
+  else if (typeof MAP !== 'undefined' && MAP.mode !== 'africa' && currentPanel === 'explore' && !(MAP.mode === 'country' && !visibleCountries().length)){
+    // one level up: region → country → Africa
     var inMap = document.getElementById('map-card').contains(document.activeElement);
-    mapHome();
+    mapUp();
     if (inMap || document.activeElement === document.body) document.getElementById('crumb-home').focus({ preventScroll: true });
   }
 });

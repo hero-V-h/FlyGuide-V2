@@ -4,7 +4,9 @@ import fs from 'node:fs';
 import { fileURLToPath } from 'node:url';
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 
-export const DIST = path.resolve(__dirname, '../dist/FlyGuide_v20.html');
+export const DIST = path.resolve(__dirname, '../dist/FlyGuide_v21.html');
+export const DIST_P2 = path.resolve(__dirname, '../dist/FlyGuide_v21_phase2.html');
+export const DIST_P3 = path.resolve(__dirname, '../dist/FlyGuide_v21_phase3.html');
 export const FILE_URL = 'file://' + DIST;
 export const OWNER = 'owner@flyguide.app';
 export const REGIONS = ['dullstroom', 'kzn', 'ec', 'cape'] as const;
@@ -35,9 +37,9 @@ export async function blockNetwork(page: Page, allow: RegExp | null = null) {
   });
 }
 
-export async function openApp(page: Page, opts: { allow?: RegExp } = {}) {
+export async function openApp(page: Page, opts: { allow?: RegExp; file?: string } = {}) {
   await blockNetwork(page, opts.allow || null);
-  await page.goto(FILE_URL);
+  await page.goto(opts.file ? 'file://' + opts.file : FILE_URL);
   await expect(page.locator('#auth-overlay')).toBeVisible();
 }
 
@@ -52,6 +54,9 @@ export async function signUp(page: Page, email: string, name = 'Thabo Nkosi', pw
   await page.locator('#signup-email').fill(email);
   await page.locator('#signup-password').fill(pw);
   await page.getByRole('button', { name: 'Create my account' }).click();
+  // POPIA notice comes first (§5.16); "I understand" records consent and continues the sign-up
+  const ok = page.locator('#consent-ok');
+  if (await ok.isVisible().catch(() => false) || await ok.waitFor({ state: 'visible', timeout: 1500 }).then(() => true, () => false)) await ok.click();
 }
 
 export async function asOwner(page: Page) {

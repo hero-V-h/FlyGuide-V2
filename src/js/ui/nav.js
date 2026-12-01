@@ -14,6 +14,7 @@ function go(id, opts){
   if (id === 'hatch') buildHatch();
   if (id === 'knowledge') buildKnowledge();
   if (id === 'chat') initChat();
+  if (id === 'rules') buildRules();
   applyPaywalls();
   closeSheets();
   if (!opts.keepScroll){

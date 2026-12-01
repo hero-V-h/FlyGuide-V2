@@ -8,8 +8,8 @@ try { REDUCE = window.matchMedia('(prefers-reduced-motion: reduce)').matches; } 
 var MONTHS = ['January','February','March','April','May','June','July','August','September','October','November','December'];
 var MON3 = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
 var PREMIUM_PANELS = ['rig','tippet','log','stats','chat'];
-var MORE_PANELS = ['log','hatch','rig','tippet','stats','chat'];
-var PANELS = ['explore','recommend','flybox','knowledge','hatch','rig','tippet','log','stats','chat'];
+var MORE_PANELS = ['log','hatch','rig','tippet','stats','chat','rules'];
+var PANELS = ['explore','recommend','flybox','knowledge','hatch','rig','tippet','log','stats','chat','rules'];
 
 var currentRegion = 'dullstroom';
 var currentPanel = 'explore';

@@ -95,6 +95,10 @@ test('Learn: all seven tabs render and accordions toggle with the keyboard', asy
   await expect(head).toHaveAttribute('aria-expanded', before === 'true' ? 'false' : 'true');
   await page.keyboard.press(' ');
   await expect(head).toHaveAttribute('aria-expanded', before!);
+  // v21: the Regulations tab links to the full Rules and permits panel
+  await tabs.nth(6).click();
+  await page.locator('#know-regs').getByRole('button', { name: 'See all rules' }).click();
+  await expect(page.locator('#panel-rules')).toBeVisible();
 });
 
 test('hatch, rig and tippet tools produce results', async ({ page }) => {
@@ -118,7 +122,7 @@ test('hatch, rig and tippet tools produce results', async ({ page }) => {
 test('no horizontal overflow at 390 px on any panel', async ({ page }, info) => {
   test.skip(info.project.name !== 'phone', 'phone width');
   await openApp(page); await asOwner(page);
-  for (const p of ['explore', 'recommend', 'flybox', 'knowledge', 'hatch', 'rig', 'tippet', 'log', 'stats', 'chat']) {
+  for (const p of ['explore', 'recommend', 'flybox', 'knowledge', 'hatch', 'rig', 'tippet', 'log', 'stats', 'chat', 'rules']) {
     await go(page, p);
     if (p === 'recommend') await page.getByRole('button', { name: 'Get recommendation' }).click();
     const w = await page.evaluate(() => Math.max(document.documentElement.scrollWidth, document.body.scrollWidth));
@@ -138,6 +142,11 @@ test.describe('reduced motion', () => {
     });
     expect(r.anim).toBeNull();
     expect(r.s).toBeCloseTo(r.ts, 5);
+    // every level jumps: Africa and back to the country
+    for (const call of ['mapAfrica()', "mapCountry('ZA')"]) {
+      const a = await page.evaluate((c) => { const w = window as any; eval(c); return w.MAP.anim; }, call);
+      expect(a).toBeNull();
+    }
     await go(page, 'recommend');
     await page.getByRole('button', { name: 'Get recommendation' }).click();
     await page.evaluate(() => (window as any).openSheet('more-sheet'));
@@ -149,15 +158,22 @@ test.describe('reduced motion', () => {
   });
 });
 
-test('size budget', async ({}, info) => {
+test('size budget for every phase (§3)', async ({}, info) => {
   test.skip(info.project.name !== 'desktop', 'once');
   const rep = JSON.parse(fs.readFileSync(path.resolve(__dirname, '../dist/build-report.json'), 'utf8'));
-  console.log(`HTML ${(rep.htmlBytes / 1048576).toFixed(2)} MB, map imagery ${(rep.mapImageryRawBytes / 1048576).toFixed(2)} MB raw`);
-  expect(rep.htmlBytes).toBeLessThanOrEqual(4 * 1024 * 1024);
-  expect(rep.mapImageryRawBytes).toBeLessThanOrEqual(2.5 * 1024 * 1024);
-  const html = fs.readFileSync(path.resolve(__dirname, '../dist/FlyGuide_v20.html'), 'utf8');
-  // only the allowed external hosts appear as script/style/link sources
-  const ext = [...html.matchAll(/(?:src|href)="(https?:\/\/[^"]+)"/g)].map((m) => new URL(m[1]).host);
-  for (const h of ext) expect(['fonts.googleapis.com', 'fonts.gstatic.com', 'cdnjs.cloudflare.com', 'cloudless.eox.at']).toContain(h);
-  expect(html).not.toMatch(/<form/i);
+  expect(rep.phases.map((p: any) => p.phase)).toEqual([1, 2, 3]);
+  for (const p of rep.phases) {
+    console.log(`Phase ${p.phase}: HTML ${(p.htmlBytes / 1048576).toFixed(2)} MB, map imagery ${(p.mapImageryRawBytes / 1048576).toFixed(2)} MB raw, data ${(p.dataBytes / 1024).toFixed(0)} KB`);
+    expect(p.htmlBytes).toBeLessThanOrEqual(p.phase === 1 ? 4.3 * 1048576 : 6 * 1048576);
+    expect(p.mapImageryRawBytes).toBeLessThanOrEqual(p.phase === 1 ? 2.8 * 1048576 : 4.2 * 1048576);
+    if (p.phase === 1) expect(p.dataBytes).toBeLessThanOrEqual(250 * 1024);
+    const html = fs.readFileSync(path.resolve(__dirname, '../' + p.file), 'utf8');
+    // only the allowed external hosts appear as script/style/link sources
+    const ext = [...html.matchAll(/(?:src|href)="(https?:\/\/[^"]+)"/g)].map((m) => new URL(m[1]).host);
+    for (const h of ext) expect(['fonts.googleapis.com', 'fonts.gstatic.com', 'cdnjs.cloudflare.com', 'cloudless.eox.at', 'open-meteo.com', 'fishing.dffe.gov.za', 'www.theatlanticdrift.co.za']).toContain(h);
+    expect(html).not.toMatch(/<form/i);
+    // no secret-looking keys in client code (§19.6)
+    expect(html).not.toMatch(/sk_(live|test)_[A-Za-z0-9]/);
+    expect(html).not.toMatch(/['"]secret['"]\s*:/i);
+  }
 });

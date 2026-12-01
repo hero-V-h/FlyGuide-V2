@@ -51,11 +51,12 @@
           <button type="button" class="btn btn-primary auth-btn" onclick="handleLogin()">Sign in</button>
           <div class="auth-skip"><button type="button" class="link" onclick="forgotPassword()">Forgot your password?</button></div>
         </div>
-        <div id="auth-form-signup" role="tabpanel" aria-labelledby="auth-tab-signup" style="display:none" data-enter="handleSignup">
+        <div id="auth-form-signup" role="tabpanel" aria-labelledby="auth-tab-signup" style="display:none" data-enter="signupWithConsent">
           <div class="auth-field"><label for="signup-name">Full name</label><input type="text" id="signup-name" placeholder="Thabo Nkosi" autocomplete="name" required/></div>
           <div class="auth-field"><label for="signup-email">Email address</label><input type="email" id="signup-email" placeholder="you@example.co.za" autocomplete="email" required/></div>
           <div class="auth-field"><label for="signup-password">Password</label><div class="pw-wrap"><input type="password" id="signup-password" placeholder="At least 6 characters" autocomplete="new-password" required minlength="6"/><button type="button" class="pw-toggle" onclick="togglePassword('signup-password',this)" aria-pressed="false" aria-label="Show password">Show</button></div></div>
-          <button type="button" class="btn btn-primary auth-btn" onclick="handleSignup()">Create my account</button>
+          <p class="consent-note" id="signup-consent">Before you create an account, read how FlyGuide handles your information. <button type="button" class="link" onclick="showConsent()">Privacy notice (POPIA)</button></p>
+          <button type="button" class="btn btn-primary auth-btn" onclick="signupWithConsent()">Create my account</button>
         </div>
         <div class="auth-divider">or</div>
         <div class="auth-skip"><button type="button" class="link" onclick="continueAsGuest()">Continue without an account (Dullstroom only)</button></div>
@@ -68,7 +69,8 @@
 <div class="plan-screen" id="plan-screen" role="dialog" aria-modal="true" aria-labelledby="plan-heading">
   <div class="plan-box">
     <h2 class="heading-5 plan-title" id="plan-heading">Choose your plan</h2>
-    <p class="body-6 plan-subtitle">Start free for 7 days. No card needed to try it.</p>
+    <p class="body-6 plan-subtitle">Start free for <span data-trial-days>7</span> days. No card needed to try it.</p>
+    <div class="status-banner advisory" id="plan-live-note" role="status" hidden><svg><use href="#i-info"/></svg><div>Payments are not live yet. Your trial runs on this device.</div></div>
     <div class="plan-toggle" role="group" aria-label="Billing period">
       <button class="plan-toggle-btn active" onclick="setBilling('monthly',this)" id="billing-monthly">Monthly</button>
       <button class="plan-toggle-btn" onclick="setBilling('annual',this)" id="billing-annual">Annual</button>
@@ -77,18 +79,19 @@
     <div class="plan-card" id="plan-free" onclick="selectPlan('free')" role="button" tabindex="0">
       <div class="plan-name">Free</div>
       <div class="plan-price">R0 <span>forever</span></div>
-      <div class="plan-desc">7 day full trial, then limited access</div>
+      <div class="plan-desc"><span data-trial-days>7</span> day full trial, then limited access</div>
       <ul class="plan-features"><li>Dullstroom region</li><li>Basic fly recommendations</li><li class="locked"><span class="sr-only">Not included: </span>All 4 South African regions</li><li class="locked"><span class="sr-only">Not included: </span>Catch log and session history</li><li class="locked"><span class="sr-only">Not included: </span>Stats and charts</li><li class="locked"><span class="sr-only">Not included: </span>Rig builder and tippet guide</li><li class="locked"><span class="sr-only">Not included: </span>Live weather integration</li></ul>
     </div>
     <div class="plan-card selected" id="plan-pro" onclick="selectPlan('pro')" role="button" tabindex="0" style="margin-top:var(--s-300)">
-      <div class="plan-badge">Most popular · 7 day free trial</div>
+      <div class="plan-badge">Most popular · <span data-trial-days>7</span> day free trial</div>
       <div class="plan-name">FlyGuide Pro</div>
       <div class="plan-price" id="pro-price">R89 <span>/ month</span></div>
       <div class="plan-desc">Everything you need on the water</div>
-      <ul class="plan-features"><li>All 4 South African regions and the interactive map</li><li>Full weighted fly recommendations</li><li>Catch log, session history and export</li><li>Stats and performance charts</li><li>Rig builder and tippet calculator</li><li>Live weather auto fill</li><li>Hatch calendars and venue guides</li><li>Ask FlyGuide assistant</li><li>New regions as they launch</li></ul>
+      <ul class="plan-features"><li>All 4 South African regions and the interactive map</li><li>Full weighted fly recommendations</li><li>Catch log, session history and export</li><li>Stats and performance charts</li><li>Rig builder and tippet calculator</li><li>Live weather auto fill</li><li>Hatch calendars and venue guides</li><li>Ask FlyGuide assistant</li><li>New regions as they launch</li><li data-phase-min="2">Africa waters and rules</li></ul>
     </div>
     <button class="btn btn-primary btn-block plan-confirm" onclick="confirmPlan()" id="plan-confirm-btn">Start 7 day free trial</button>
-    <div class="auth-skip"><span class="caption-5 muted">Cancel anytime · Secure payment via Stripe</span></div>
+    <p class="caption-5 muted plan-ecta">New subscriptions can be cancelled within 7 days for a full refund.</p>
+    <div class="auth-skip"><span class="caption-5 muted">Cancel anytime · Secure card payment</span></div>
     <div class="auth-skip"><button type="button" class="link" onclick="closePlanScreen()">Not now</button></div>
   </div>
 </div>
@@ -129,12 +132,12 @@
 
   <div id="map-section">
     <div class="map-card" id="map-card" style="scroll-margin-top:calc(var(--nav-h) + var(--s-300))">
-      <div class="map-stage" id="map-stage" role="region" aria-label="Satellite map of South Africa's trout regions">
+      <div class="map-stage" id="map-stage" role="region" aria-label="Satellite map of fly fishing regions">
         <div class="map-world" id="map-world" aria-hidden="true"></div>
         <div class="map-overlay" id="map-overlay"></div>
         <div class="map-ui">
           <div class="crumb" id="crumb">
-            <button onclick="mapHome()" id="crumb-home" aria-label="Back to all of South Africa"><svg><use href="#i-back"/></svg><span>South Africa</span></button>
+            <button onclick="mapUp()" id="crumb-home" aria-label="Back to Africa"><svg><use href="#i-back"/></svg><span>Africa</span></button>
             <span class="sep" aria-hidden="true">/</span><span class="here" id="crumb-here"></span>
           </div>
           <div class="zoom-ctl">
@@ -150,7 +153,7 @@
             <div class="map-attr" id="map-attr">
               <button type="button" class="map-attr-btn" id="map-attr-btn" onclick="toggleAttribution()" aria-expanded="false" aria-controls="map-attr-full" aria-label="Show full map credits"><svg><use href="#i-info"/></svg></button>
               <span class="map-attr-short">EOxCloudless 2016 · Natural Earth</span>
-              <span class="map-attr-full" id="map-attr-full">Imagery: EOxCloudless <a href="https://cloudless.eox.at" target="_blank" rel="noopener">cloudless.eox.at</a> by EOX IT Services GmbH (Contains modified Copernicus Sentinel data 2016 &amp; 2017), CC BY 4.0 · Borders: Natural Earth</span>
+              <span class="map-attr-full" id="map-attr-full">Imagery: EOxCloudless <a href="https://cloudless.eox.at" target="_blank" rel="noopener">cloudless.eox.at</a> by EOX IT Services GmbH (Contains modified Copernicus Sentinel data 2016), CC BY 4.0 · Borders: Natural Earth</span>
             </div>
           </div>
         </div>
@@ -177,6 +180,7 @@
   <div class="section overview">
     <figure class="plate">
       <div class="hero-media" id="hero-media"></div>
+      <div class="plate-typo" id="plate-typo" aria-hidden="true"></div>
       <figcaption><b id="plate-name">Dullstroom</b><span id="plate-sub">Mpumalanga Highlands</span></figcaption>
     </figure>
     <div class="card">
@@ -184,13 +188,14 @@
       <h3 class="card-title" id="ov-title">Dullstroom trout calendar</h3>
       <p class="body-6 muted" id="ov-best" style="margin-top:var(--s-50)"></p>
       <div class="season-bar" id="season-bar" role="list" aria-label="Season rating by month"></div>
-      <div class="legend"><span><i class="lg-prime"></i>Prime</span><span><i class="lg-good"></i>Good</span><span><i class="lg-tech"></i>Technical</span><span><i class="lg-wd"></i>Weather dependent or closed</span></div>
+      <div class="legend"><span><i class="lg-prime"></i>Prime</span><span><i class="lg-good"></i>Good</span><span><i class="lg-tech"></i>Technical</span><span><i class="lg-wd"></i>Weather dependent</span><span><i class="lg-closed"></i>Closed</span><span><i class="lg-unknown"></i>No data</span></div>
     </div>
     <div class="card month-card">
       <div class="eyebrow">This month</div>
       <h3 class="card-title" id="tm-title">July</h3>
       <p class="body-6" id="tm-flies" style="color:var(--ink-2)"></p>
       <p class="caption-5 muted" id="tm-note"></p>
+      <div id="tm-rules"></div>
       <div class="month-actions">
         <button class="btn btn-forest btn-sm" onclick="go('hatch')"><svg><use href="#i-calendar"/></svg>Full calendar</button>
         <button class="btn btn-secondary btn-sm" onclick="go('flybox')"><svg><use href="#i-fly"/></svg>Fly box</button>
@@ -223,12 +228,13 @@
           </div>
           <button class="weather-btn" onclick="fetchWeather()">Refresh</button>
         </div>
+        <div class="weather-credit"><a href="https://open-meteo.com/" target="_blank" rel="noopener">Weather data by Open-Meteo.com</a></div>
         <div id="weather-autofill" class="weather-autofill" style="display:none"><strong>Ready to fill:</strong><span id="w-autofill-summary"></span><button class="apply-btn" onclick="applyWeather()">Apply to conditions</button></div>
       </div>
 
       <div class="input-group">
         <div class="group-title"><svg><use href="#i-water"/></svg>Water and location</div>
-        <div class="field"><label for="venue">Venue</label><select id="venue"></select></div>
+        <div class="field"><label for="venue">Venue</label><select id="venue" onchange="onVenueChange()"></select></div>
         <div class="grid2" style="margin-top:var(--s-200)">
           <div class="field"><label for="clarity">Water clarity</label><select id="clarity"><option value="crystal">Crystal clear</option><option value="clear">Clear</option><option value="offcolour">Off colour</option><option value="murky">Murky</option></select></div>
           <div class="field"><label for="level">Water level</label><select id="level"><option value="normal" selected>Normal</option><option value="low">Low or dropping</option><option value="high">High or rising</option></select></div>
@@ -260,6 +266,28 @@
           <div class="field"><label for="species">Target species</label><select id="species"><option value="rainbow">Rainbow trout</option><option value="brown">Brown trout</option><option value="both" selected>Both species</option></select></div>
         </div>
       </div>
+      <div class="input-group" id="new-inputs" hidden>
+        <div class="group-title"><svg><use href="#i-water"/></svg>Water on the day</div>
+        <div class="grid2">
+          <div class="field"><label for="water-temp">Water temp (°C)</label><input type="number" id="water-temp" min="0" max="35" step="0.5" inputmode="decimal" placeholder="Don't know"/></div>
+          <div class="field"><label for="vis-cm">Visibility</label><select id="vis-cm"><option value="">Don't know</option><option value="10">About 10 cm</option><option value="20">About 20 cm</option><option value="40">About 40 cm</option><option value="80">About 80 cm</option><option value="150">About 150 cm</option></select></div>
+        </div>
+        <div class="seg-field"><span class="seg-label" id="trend-lbl">Water trend</span>
+          <div class="press-row" id="trend-row" role="radiogroup" aria-labelledby="trend-lbl">
+            <div class="press-btn active" role="radio" tabindex="0" data-v="unknown" onclick="setSeg('trend-row',this)">Don't know</div><div class="press-btn" role="radio" tabindex="0" data-v="rising" onclick="setSeg('trend-row',this)">Rising</div><div class="press-btn" role="radio" tabindex="0" data-v="stable" onclick="setSeg('trend-row',this)">Stable</div><div class="press-btn" role="radio" tabindex="0" data-v="falling" onclick="setSeg('trend-row',this)">Falling</div>
+          </div></div>
+        <div id="tide-inputs" hidden>
+          <div class="seg-field"><span class="seg-label" id="tide-lbl">Tide stage</span>
+            <div class="press-row" id="tide-row" role="radiogroup" aria-labelledby="tide-lbl">
+              <div class="press-btn active" role="radio" tabindex="0" data-v="unknown" onclick="setSeg('tide-row',this)">Don't know</div><div class="press-btn" role="radio" tabindex="0" data-v="rising" onclick="setSeg('tide-row',this)">Rising</div><div class="press-btn" role="radio" tabindex="0" data-v="high" onclick="setSeg('tide-row',this)">High</div><div class="press-btn" role="radio" tabindex="0" data-v="falling" onclick="setSeg('tide-row',this)">Falling</div><div class="press-btn" role="radio" tabindex="0" data-v="low" onclick="setSeg('tide-row',this)">Low</div>
+            </div></div>
+          <div class="seg-field"><span class="seg-label" id="tr-lbl">Tide range</span>
+            <div class="press-row" id="tiderange-row" role="radiogroup" aria-labelledby="tr-lbl">
+              <div class="press-btn active" role="radio" tabindex="0" data-v="auto" onclick="setSeg('tiderange-row',this)">From the moon</div><div class="press-btn" role="radio" tabindex="0" data-v="spring" onclick="setSeg('tiderange-row',this)">Spring</div><div class="press-btn" role="radio" tabindex="0" data-v="mid" onclick="setSeg('tiderange-row',this)">Mid</div><div class="press-btn" role="radio" tabindex="0" data-v="neap" onclick="setSeg('tiderange-row',this)">Neap</div>
+            </div>
+            <p class="caption-5 muted" id="tide-auto"></p></div>
+        </div>
+      </div>
       <div class="btn-row">
         <button class="btn btn-primary" onclick="recommend()"><svg><use href="#i-target"/></svg>Get recommendation</button>
         <button class="btn btn-secondary" onclick="printCard()"><svg><use href="#i-print"/></svg>Print card</button>
@@ -283,6 +311,9 @@
     <button type="button" class="press-btn" onclick="filterFlybox('nymph',this)" aria-pressed="false">Nymph</button>
     <button type="button" class="press-btn" onclick="filterFlybox('streamer',this)" aria-pressed="false">Streamer</button>
     <button type="button" class="press-btn" onclick="filterFlybox('wet',this)" aria-pressed="false">Wet</button>
+    <button type="button" class="press-btn" data-extra="popper" onclick="filterFlybox('popper',this)" aria-pressed="false" hidden>Popper</button>
+    <button type="button" class="press-btn" data-extra="crab" onclick="filterFlybox('crab',this)" aria-pressed="false" hidden>Crab and shrimp</button>
+    <button type="button" class="press-btn" data-extra="baitfish" onclick="filterFlybox('baitfish',this)" aria-pressed="false" hidden>Baitfish</button>
   </div>
   <div id="flybox-list"></div>
 </section>
@@ -412,6 +443,13 @@
   </div>
 </section>
 
+<!-- ═══ RULES AND PERMITS ═══ -->
+<section id="panel-rules" class="panel" aria-labelledby="ru-h">
+  <div class="page-head"><span class="eyebrow">Free for everyone</span><h1 class="heading-3" id="ru-h">Rules and permits</h1><p class="body-3">Licences, seasons and limits with their source and the date each was last checked. Rules change, so confirm with the authority before you fish.</p></div>
+  <div id="rules-content"></div>
+  <div id="permit-wallet"></div>
+</section>
+
 <footer class="footer">
   <div>FlyGuide · Built on local guide knowledge · Always watch what's on the water</div>
   <nav aria-label="Legal"><button type="button" class="link" onclick="showLegal('privacy')">Privacy policy</button><button type="button" class="link" onclick="showLegal('terms')">Terms and conditions</button></nav>
@@ -440,11 +478,14 @@
     <button class="more-item" onclick="moreGo('tippet')"><svg><use href="#i-ruler"/></svg><span class="more-lbl">Tippet guide</span><span class="more-pro" id="more-pro-tippet">PRO</span></button>
     <button class="more-item" onclick="moreGo('stats')"><svg><use href="#i-chart"/></svg><span class="more-lbl">Stats</span><span class="more-pro" id="more-pro-stats">PRO</span></button>
     <button class="more-item" onclick="moreGo('chat')"><svg><use href="#i-chat"/></svg><span class="more-lbl">Ask FlyGuide</span><span class="more-pro" id="more-pro-chat">PRO</span></button>
+    <button class="more-item" onclick="moreGo('rules')"><svg><use href="#i-scroll"/></svg><span class="more-lbl">Rules and permits</span></button>
   </div>
 </div>
 <div class="sheet" id="acct-sheet-overlay" role="dialog" aria-modal="true"><div class="sheet-handle"></div><div id="acct-sheet-body"></div></div>
 <div class="sheet" id="notif-overlay" role="dialog" aria-modal="true" aria-labelledby="notif-title"><div class="sheet-handle"></div><h2 class="heading-6 sheet-title" id="notif-title">Alerts and tips</h2><div id="notif-list"></div></div>
 <div class="sheet" id="confirm-sheet" role="dialog" aria-modal="true"><div class="sheet-handle"></div><div id="confirm-body"></div></div>
+<div class="sheet" id="consent-sheet" role="dialog" aria-modal="true" aria-labelledby="consent-title"><div class="sheet-handle"></div><h2 class="heading-6 sheet-title" id="consent-title">How FlyGuide handles your information</h2><div id="consent-body"></div><button type="button" class="btn btn-primary btn-block" id="consent-ok" onclick="acceptConsent()">I understand</button></div>
+<div class="sheet" id="whatsnew-sheet" role="dialog" aria-modal="true" aria-labelledby="whatsnew-title"><div class="sheet-handle"></div><h2 class="heading-6 sheet-title" id="whatsnew-title">What's new in FlyGuide</h2><div id="whatsnew-body"></div><button type="button" class="btn btn-primary btn-block" onclick="dismissWhatsNew()">Got it</button></div>
 
 <div class="modal" id="legal-overlay" role="dialog" aria-modal="true" aria-labelledby="legal-title">
   <div class="modal-scrim" onclick="closeLegal()"></div>

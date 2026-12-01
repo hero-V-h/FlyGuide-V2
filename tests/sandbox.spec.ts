@@ -25,6 +25,11 @@ test('auth, plan, log and chat work inside a sandboxed srcdoc iframe', async ({ 
   await frameEl.locator('#signup-email').fill('lerato@example.co.za');
   await frameEl.locator('#signup-password').fill('trout123');
   await frameEl.getByRole('button', { name: 'Create my account' }).click();
+  // POPIA notice before any data is collected; "I understand" writes fg_consent
+  await expect(frameEl.locator('#consent-sheet')).toHaveClass(/open/);
+  await frameEl.locator('#consent-ok').click();
+  const consent = await frame.evaluate(() => JSON.parse(localStorage.getItem('fg_consent') || 'null'));
+  expect(consent && consent.version && consent.acceptedAt).toBeTruthy();
   await expect(frameEl.locator('#auth-overlay')).toBeHidden();
   await expect(frameEl.locator('#plan-screen')).toBeVisible();
 
