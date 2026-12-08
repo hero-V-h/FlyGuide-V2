@@ -952,8 +952,26 @@ textarea{min-height:96px;resize:vertical}
 .seg{flex-wrap:wrap;margin-bottom:var(--s-100)}
 .country-list{display:flex;flex-direction:column}
 /* Map: country markers, compact region tags, extra and approximate pins */
-.mk-country.muted .mk-pin{background:#6F6A5E}
-.mk-country.hollow .mk-pin{background:transparent;box-shadow:0 0 0 2px #F7F4EE,0 0 0 3px rgb(0 0 0 / .4)}
+/* Africa view: country names written across the country (atlas lettering), and the
+   country outline as the tap target. Both open the country. */
+.mk-country .mk-inner{width:max-content;transition:opacity 150ms ease}
+.cn-btn{display:flex;align-items:center;gap:4px;padding:4px 6px;border-radius:var(--r-sm);color:#F7F2E2;text-shadow:0 0 3px rgb(0 0 0 / .95),0 1px 2px rgb(0 0 0 / .9),0 0 10px rgb(0 0 0 / .65);transition:color 150ms ease,background-color 150ms ease}
+.cn-text{display:block;font-size:12px;line-height:1.2;font-weight:800;font-stretch:var(--condensed);letter-spacing:.12em;text-transform:uppercase;white-space:nowrap;text-align:center}
+.mk-country.wrap .cn-text{white-space:pre}
+.mk-country.info .cn-btn{color:rgb(247 242 226 / .66)}
+.mk-country.info .cn-text{font-weight:600;letter-spacing:.1em}
+.mk-country.advisory .cn-btn{color:#F2C2A8}
+.cn-warn{display:grid;place-items:center;width:1em;height:1em;font-size:inherit;flex-shrink:0}
+.cn-warn svg{width:100%;height:100%;filter:drop-shadow(0 0 2px rgb(0 0 0 / .9))}
+.mk-country.hot .cn-btn{color:#FFFFFF}
+.mk-country.clash .mk-inner{opacity:0}
+.mk-country.clash .cn-btn{pointer-events:none}
+.mk-country.clash .cn-btn:focus-visible{pointer-events:auto}
+.mk-country.clash:focus-within .mk-inner{opacity:1}
+.cshape{fill:transparent;stroke:none;pointer-events:none;cursor:pointer;transition:fill 150ms ease}
+.lvl-africa .cshape{pointer-events:fill}
+.lvl-africa .cshape.hot{fill:rgb(255 248 230 / .16)}
+.map-stage.dragging.lvl-africa .cshape{cursor:grabbing}
 .mk-region.compact .mk-text{padding-top:var(--s-25);padding-bottom:var(--s-25)}
 .mk-region.compact .mk-text b{font-size:13px;line-height:16px}
 .mk-region.nolabel .mk-text{display:none}
@@ -1037,8 +1055,6 @@ textarea{min-height:96px;resize:vertical}
 #consent-sheet{z-index:9701}
 .scrim.top{z-index:9700}
 .mk-label.clash .mk-inner{opacity:0}
-/* Phones: country chips carry the name only, so more of them fit on the Africa view */
-@media (max-width:639px){ .mk-country .mk-text > span{display:none} .mk-country .mk-text b{font-size:13px;line-height:16px} }
 #permit-wallet{margin-top:var(--s-500)}
 /* Tackle and operator blocks (collapsible), My data */
 .tackle-block{border:1px solid var(--border);border-radius:var(--r-lg);background:var(--surface);margin-top:var(--s-100)}

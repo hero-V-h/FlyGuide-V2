@@ -8,6 +8,7 @@
     "extract": "node scripts/extract-v19.mjs",
     "check-v19": "node scripts/extract-v19.mjs --check",
     "fetch-map": "NODE_USE_ENV_PROXY=1 node scripts/fetch-map-data.mjs",
+    "country-shapes": "node scripts/country-shapes.mjs",
     "build": "node scripts/build.mjs",
     "test": "node scripts/validate-data.mjs && playwright test --trace off",
     "corrections": "node scripts/apply-corrections.mjs",

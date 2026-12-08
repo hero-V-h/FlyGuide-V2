@@ -7,7 +7,7 @@ const overlaps = (A: any, B: any) => A.left < B.right - 0.5 && B.left < A.right 
 async function labelCheck(page: any) {
   const res = await page.evaluate(() => {
     const st = document.getElementById('map-stage')!.getBoundingClientRect();
-    const labels = [...document.querySelectorAll('.mk-region:not(.hide):not(.nolabel) .mk-text')].filter((e) => !e.closest('.mk-group.hide')).map((e) => ({ r: e.getBoundingClientRect().toJSON(), t: (e as HTMLElement).innerText.split('\n')[0] }));
+    const labels = [...document.querySelectorAll('.mk-region:not(.hide):not(.nolabel) .mk-text, .mk-country:not(.clash) .cn-text')].filter((e) => !e.closest('.mk-group.hide')).map((e) => ({ r: e.getBoundingClientRect().toJSON(), t: (e as HTMLElement).innerText.split('\n').join(' ') }));
     return { st: st.toJSON(), labels };
   });
   for (const l of res.labels) expect(inside(l.r, res.st), `${l.t} inside the stage`).toBe(true);
@@ -190,6 +190,21 @@ for (const [name, file] of [['phase 2', DIST_P2], ['phase 3', DIST_P3]] as const
     });
     for (const p of fit.pts) { expect(p[0]).toBeGreaterThanOrEqual(0); expect(p[0]).toBeLessThanOrEqual(fit.W); expect(p[1]).toBeGreaterThanOrEqual(0); expect(p[1]).toBeLessThanOrEqual(fit.H); }
     expect(await labelCheck(page)).toBeGreaterThanOrEqual(2);
+    // Africa view: names only, no pins; South Africa's name is always shown
+    await expect(page.locator('.g-africa .mk-pin')).toHaveCount(0);
+    await expect(page.locator('.mk-country[data-c="ZA"]')).not.toHaveClass(/clash/);
+    // a tap anywhere inside a country's outline opens it, with its regions
+    const pt = await page.evaluate(() => { const M = (window as any).MAP, w = (window as any).proj([18, -24]); return [(w[0] - M.cam.x) * M.cam.s + M.W / 2, (w[1] - M.cam.y) * M.cam.s + M.H / 2]; });
+    const sb = (await page.locator('#map-stage').boundingBox())!;
+    expect(await page.evaluate(([x, y]) => document.elementFromPoint(x, y)!.getAttribute('data-c'), [sb.x + pt[0], sb.y + pt[1]])).toBe('NA');
+    await page.mouse.click(sb.x + pt[0], sb.y + pt[1]); await waitFlight(page);
+    expect(await page.evaluate(() => [(window as any).MAP.mode, (window as any).MAP.country])).toEqual(['country', 'NA']);
+    await expect(page.locator('.g-country:not(.hide) .mk-region[data-r]')).toHaveCount(4);
+    await page.evaluate(() => (window as any).mapAfrica()); await waitFlight(page);
+    // and so does its name
+    await page.locator('.mk-country[data-c="ZM"] .cn-btn').click(); await waitFlight(page);
+    expect(await page.evaluate(() => (window as any).MAP.country)).toBe('ZM');
+    await page.evaluate(() => (window as any).mapAfrica()); await waitFlight(page);
     // into a country and back out with Escape
     await page.evaluate(() => (window as any).mapCountry('ZA')); await waitFlight(page);
     await labelCheck(page);

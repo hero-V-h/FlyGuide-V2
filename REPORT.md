@@ -154,6 +154,11 @@ All of D1–D4 matched the extracted v19 values exactly (after whitespace and da
   - What3Words for the Rhodes beats: no resolver was available.
 - The coordinate check passes for every point. All are inside Africa's bounds; SA points have lon > 16 and lat < −22; northern countries have lat > 0. Kinshasa and Brazzaville have negative latitudes.
 - Countries without imagery of their own (all phase-3 countries) are never zoomed past about 3–4× the overview's resolution, so the satellite never turns to mush.
+- **The Africa view shows country names, not pins.** Each name is written across its country in atlas lettering, sized to the room inside the outline (10–17 px). Tap a name, or anywhere inside a country's outline, to fly into that country and its regions. The name and outline light up together on hover or focus.
+  - Names with fishing regions are placed first, then by country size. A name that would touch another, the map controls or the edge shifts a few pixels within its country; if that doesn't clear it, it fades out. Its outline still opens the country, and the name stays in the tab order and shows when focused.
+  - Shown on a phone (390 px): 22 names, including South Africa. On a desktop (1440 px): 38. Zooming or panning re-places them.
+  - Names of countries with a travel advisory are rust-coloured with a warning mark. Info-only countries are dimmer.
+  - `scripts/country-shapes.mjs` (`npm run country-shapes`) makes `assets/map/country-shapes.json` from Natural Earth: one simplified outline per country (the tap target) and its label point (pole of inaccessibility), inscribed radius and width through that point. 56 KB, all phases. Each build carries only the countries it shows.
 
 ## Performance
 
@@ -199,7 +204,7 @@ The HTML file grew about 60 KB, because JSON inside a JavaScript string needs es
 | Brief | File | Covers |
 |---|---|---|
 | 23.1–23.2 | `sandbox.spec.ts` | srcdoc iframe with `allow-scripts` only: POPIA notice writes `fg_consent` → plan screen once → trial → Pro; sign out; wrong password; Enter key; catch log; chat |
-| 23.3, 23.16 | `map.spec.ts` | Phase 1 opens on SA, which fits with no clipped or overlapping labels. Legacy detail imagery sharp (≥ 1×). Pin → detail → Fish here. Legacy extras with `scoreAs`. Guest lock. Dashed estimate pins and no pin for `tbd`. Breadcrumb never clipped (`scrollLeft === 0`). Escape order region → country → Africa. Ctrl+wheel, pinch, double click. Phases 2–3 open on Africa, fitted, no overlaps |
+| 23.3, 23.16 | `map.spec.ts` | Phase 1 opens on SA, which fits with no clipped or overlapping labels. Legacy detail imagery sharp (≥ 1×). Pin → detail → Fish here. Legacy extras with `scoreAs`. Guest lock. Dashed estimate pins and no pin for `tbd`. Breadcrumb never clipped (`scrollLeft === 0`). Escape order region → country → Africa. Ctrl+wheel, pinch, double click. Phases 2–3 open on Africa, fitted, no overlaps; country names with no pins; a click inside an outline or on a name opens the country |
 | 23.4–23.10 | `app.spec.ts` | Four cards for every legacy venue (including the §12 additions and extras); print card; paywall; catch log; Learn and "See all rules"; reduced motion at every level; no overflow at 390 px including `rules`; budgets for all three phases; no `<form>`; no secret-looking keys |
 | 23.12–23.13 | `data.spec.ts` | Schema, month strings, regulation fields, evidence tags, foreign keys, corrections applied and logged |
 | 23.14 | `gates.spec.ts` | KZN Mooi in July (closed banner, four scaly cards); Zambezi in January (phase 2); Sudan (phase 3: advisory, no Fish here, no print); `tbd` has no pin; Clanwilliam in November |

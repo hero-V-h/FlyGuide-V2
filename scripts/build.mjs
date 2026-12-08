@@ -140,6 +140,8 @@ const OUT = r(OUT_NAME(P));
 const images = manifest.images.filter((i) => i.phase <= P);
 
 const borders = JSON.parse(read('assets/map/borders.json'));
+const shapesAll = JSON.parse(read('assets/map/country-shapes.json'));
+const shapes = Object.fromEntries(Object.entries(shapesAll).filter(([iso]) => ROLLOUT_FOR[P].show.includes(iso)));
 const country = manifest.images.find((i) => i.id === 'country');
 const W7 = 256 * 128;
 const MAP_DATA = {
@@ -147,7 +149,7 @@ const MAP_DATA = {
   sea: manifest.ocean,
   attribution: manifest.attribution,
   images: images.map((i) => ({ id: i.id, region: i.region, kind: i.kind, phase: i.phase, z: i.z, bounds: i.bounds, px: i.px, ref: 'map-' + i.id })),
-  borders: { saLand: borders.saLand, enclave: borders.enclave, others: borders.others, coast: borders.coast, africa: borders.africa, africaCoast: borders.africaCoast, centroids: borders.centroids }
+  borders: { saLand: borders.saLand, enclave: borders.enclave, others: borders.others, coast: borders.coast, africa: borders.africa, africaCoast: borders.africaCoast, centroids: borders.centroids, shapes }
 };
 // Large data reads faster through JSON.parse than as an object literal
 const jsonVar = (name, v) => `var ${name} = JSON.parse(${JSON.stringify(JSON.stringify(v))});`;
