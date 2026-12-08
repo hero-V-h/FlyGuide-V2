@@ -55,11 +55,14 @@ function sprite() {
 // ── Generated data: hero photos and map ──
 const dataUri = (file, mime) => `data:${mime};base64,` + fs.readFileSync(r(file)).toString('base64');
 const HERO = ['dullstroom', 'kzn', 'ec', 'cape'];
-const heroJs = 'var REGION_HERO_IMAGES = ' + JSON.stringify(Object.fromEntries(HERO.map((k) => [k, dataUri(`assets/hero/${k}.webp`, 'image/webp')]))) + ';\n';
+// Images travel as inert base64 blocks after the app script (see imgBlocks), never inside the JavaScript:
+// the engine only tokenises them, and the app turns each into a Blob URL the first time it is shown.
+const heroJs = 'var REGION_HERO_IMAGES = imgStore(' + JSON.stringify(Object.fromEntries(HERO.map((k) => [k, 'hero-' + k]))) + ');\n';
+const b64 = (file) => fs.readFileSync(r(file)).toString('base64');
 
 // ── App script, in load order ──
 const ORDER = [
-  'src/data/config.js', '@features', 'src/config/pricing.js', 'src/config/payment.js', 'src/config/rollout.js',
+  'src/js/core/img-store.js', 'src/data/config.js', '@features', 'src/config/pricing.js', 'src/config/payment.js', 'src/config/rollout.js',
   'src/data/regions.js', 'src/data/rigs.js', 'src/data/weather.js', 'src/data/chat.js',
   'src/data/wiki.js', 'src/data/legal.js', 'src/data/notifications.js', 'src/data/knowledge.js', 'src/data/geo.js',
   '@africa', 'src/data/africa/closures.js', 'src/data/africa/rule-logic.js',
@@ -119,8 +122,8 @@ function africaFor(P) {
     AFRICA_FLIES: ctx.AFRICA_FLIES, AFRICA_TACKLE: tackle, AFRICA_REGULATIONS: regulations, AFRICA_OPERATORS: operators, AFRICA_HAZARDS: hazards,
     AFRICA_SOURCES: sources, AFRICA_HATCH: hatch, AFRICA_ROLLOUT: P === 1 ? [] : ctx.AFRICA_ROLLOUT
   };
-  const js = Object.entries(out).map(([k, v]) => `var ${k} = ${JSON.stringify(v)};`).join('\n') + '\n';
-  return { js, bytes: Buffer.byteLength(js) };
+  const js = Object.entries(out).map(([k, v]) => `var ${k} = JSON.parse(${JSON.stringify(JSON.stringify(v))});`).join('\n') + '\n';
+  return { js, bytes: Object.values(out).reduce((a, v) => a + Buffer.byteLength(JSON.stringify(v)), 0) };
 }
 const ALL_ISO = (() => { const ctx = vm.createContext({}); vm.runInContext(read('src/data/africa/countries.js'), ctx); return ctx.AFRICA_COUNTRIES; })();
 // Other spellings that appear in the catalogue text
@@ -143,10 +146,16 @@ const MAP_DATA = {
   origin: { x: Math.round(country.bounds.x0 * W7), y: Math.round(country.bounds.y0 * W7) },
   sea: manifest.ocean,
   attribution: manifest.attribution,
-  images: images.map((i) => ({ id: i.id, region: i.region, kind: i.kind, phase: i.phase, z: i.z, bounds: i.bounds, px: i.px, src: dataUri('assets/map/' + i.file, 'image/webp') })),
+  images: images.map((i) => ({ id: i.id, region: i.region, kind: i.kind, phase: i.phase, z: i.z, bounds: i.bounds, px: i.px, ref: 'map-' + i.id })),
   borders: { saLand: borders.saLand, enclave: borders.enclave, others: borders.others, coast: borders.coast, africa: borders.africa, africaCoast: borders.africaCoast, centroids: borders.centroids }
 };
-const mapJs = 'var MAP_DATA = ' + JSON.stringify(MAP_DATA) + ';\n';
+// Large data reads faster through JSON.parse than as an object literal
+const jsonVar = (name, v) => `var ${name} = JSON.parse(${JSON.stringify(JSON.stringify(v))});`;
+const mapJs = jsonVar('MAP_DATA', MAP_DATA) + '\n';
+const imgBlocks = [
+  ...HERO.map((k) => ['hero-' + k, `assets/hero/${k}.webp`]),
+  ...images.map((i) => ['map-' + i.id, 'assets/map/' + i.file])
+].map(([id, file]) => `<script type="text/plain" data-img="${id}" data-mime="image/${file.split('.').pop()}">${b64(file)}</script>`).join('\n');
 
 const africa = africaFor(P);
 const NAMES = ALL_ISO.map((c) => ({ iso: c.iso2, phase: c.phase, names: [c.name.replace(/ \(.*\)$/, '').replace(/ & /, ' and '), ...(ALIASES[c.iso2] || [])] }));
@@ -169,8 +178,7 @@ const css = (await esbuild.transform(contourCss + read('src/styles.css'), { load
 
 const safeScript = (s) => s.replace(/<\/script/gi, '<\\/script').replace(/<!--/g, '<\\!--');
 const headScripts =
-  '<script>' + safeScript(shim.trim()) + '</script>\n' +
-  '<script defer src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.0/chart.umd.min.js"></script>';
+  '<script>' + safeScript(shim.trim()) + '</script>';   // Chart.js loads on demand when Stats opens (log.js)
 
 let html = read('src/index.html');
 // Title and meta follow the phase (§10)
@@ -191,7 +199,7 @@ put('<!--BUILD:styles-->', css.trim());
 put('<!--BUILD:icons-->', sprite());
 // Decorative icons beside visible text are hidden from screen readers
 html = html.replace(/<svg>(<use href="#i-[a-z]+"\/>)<\/svg>/g, '<svg aria-hidden="true" focusable="false">$1</svg>');
-put('<!--BUILD:app-script-->', '<script>' + safeScript(appOut) + '</script>');
+put('<!--BUILD:app-script-->', '<script>' + safeScript(appOut) + '</script>\n' + imgBlocks);
 
 fs.mkdirSync(path.dirname(OUT), { recursive: true });
 fs.writeFileSync(OUT, html);

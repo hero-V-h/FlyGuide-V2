@@ -17,7 +17,11 @@ import * as topojson from 'topojson-client';
 
 const require = createRequire(import.meta.url);
 const ROOT = path.resolve(path.dirname(new URL(import.meta.url).pathname), '..');
-const OUT = path.join(ROOT, 'assets/map');
+// --format=avif writes AVIF (smaller, slower to decode); --out=dir writes elsewhere (for comparisons); --only=id,id limits layers
+const argv = (k) => { const a = process.argv.find((x) => x.startsWith('--' + k + '=')); return a ? a.split('=')[1] : null; };
+const FORMAT = argv('format') || 'webp';
+const OUT = argv('out') ? path.resolve(argv('out')) : path.join(ROOT, 'assets/map');
+const ONLY = argv('only') ? argv('only').split(',') : null;
 const CACHE = path.join(ROOT, '.cache/tiles');
 const OFFLINE = process.argv.includes('--offline');
 const qArg = process.argv.indexOf('--quality');
@@ -248,7 +252,8 @@ const manifest = {
 };
 let total = 0;
 for (const L of layers) {
-  const file = L.id + '.webp';
+  if (ONLY && !ONLY.includes(L.id)) continue;
+  const file = L.id + '.' + FORMAT;
   const img = grade(await assemble(L));
   // Tune quality down in steps until the layer meets its own budget (Africa ≤ 300 KB, new SA regions ≤ 120 KB)
   const cap = L.kind === 'africa' ? 300 * 1024 : (L.kind === 'context' && !REGION_ORDER.includes(L.region)) ? 120 * 1024 : Infinity;
@@ -259,7 +264,9 @@ for (const L of layers) {
   const QK = { africa: 80, country: 74, detail: 74, context: legacy ? 66 : 72, base: 78, atoll: 78 };
   let q = qArg > -1 ? QUALITY : (QK[L.kind] || QUALITY), buf;
   for (;;) {
-    buf = await sharp(raw.data, { raw: raw.info }).webp({ quality: q, effort: 6, smartSubsample: true }).toBuffer();
+    buf = FORMAT === 'avif'
+      ? await sharp(raw.data, { raw: raw.info }).avif({ quality: Number(argv('aq') || q - 18), effort: 7, chromaSubsampling: '4:2:0' }).toBuffer()
+      : await sharp(raw.data, { raw: raw.info }).webp({ quality: q, effort: 6, smartSubsample: true }).toBuffer();
     if (buf.length <= cap || q <= 55) break;
     q -= 5;
   }

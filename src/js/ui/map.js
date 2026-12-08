@@ -13,6 +13,26 @@
 // ─────────────────────────────────────────────────────────────
 var W7 = 256 * 128;
 var MAP = { W: 0, H: 0, cam: { x: 0, y: 0, s: 0.4 }, fitS: 0.4, afS: 0.08, mode: 'country', country: 'ZA', sel: null, markers: [], anim: null, pointers: {}, layers: [], base: null, africa: null, showBlocked: false };
+// Lazy marker groups: key → { items: [{html, meta}], built }
+var MK_GROUPS = {};
+function addMk(key, html, meta){ (MK_GROUPS[key] || (MK_GROUPS[key] = { items: [], built: false })).items.push({ html: html, meta: meta }); }
+function ensureGroup(key){
+  var g = MK_GROUPS[key]; if (!g || g.built) return;
+  g.built = true;
+  // one container per group: it fades as a single layer instead of one layer per marker
+  var box = document.createElement('div');
+  box.className = 'mk-group hide gone g-' + key.split('-')[0];
+  box.setAttribute('data-g', key);
+  box.innerHTML = g.items.map(function(i){ return i.html; }).join('');
+  [].slice.call(box.children).forEach(function(el, i){
+    var d = g.items[i].meta, w = proj(d.p);
+    var m = { el: el, x: w[0], y: w[1], kind: d.kind, region: d.region || null, country: d.c || d.country || null, wid: d.wid || null, blocked: !!d.blocked, ox: 0, oy: 0, shown: false, group: key };
+    el._m = m; MAP.markers.push(m);
+  });
+  g.el = box;
+  document.getElementById('map-overlay').appendChild(box);
+  if (key.indexOf('country-') === 0) syncRegionMarkers();
+}
 // Fixed anchors for the four legacy regions, placed first (§4.4)
 var FIXED_DIR = { dullstroom: 'up', kzn: 'up', ec: 'down', cape: 'right' };
 
@@ -46,7 +66,7 @@ function buildMap(){
   MAP.layers = [];
   MAP_DATA.images.forEach(function(im){
     var b = boxToWorld(im.bounds);
-    var L = { id: im.id, region: im.region, kind: im.kind, z: im.z, box: b, src: im.src, state: 'none', on: false, el: null };
+    var L = { id: im.id, region: im.region, kind: im.kind, z: im.z, box: b, ref: im.ref, state: 'none', on: false, el: null };
     html += '<img class="map-img' + (im.kind === 'africa' ? ' base africa' : im.kind === 'country' ? ' za' : '') + '" data-id="' + im.id + '" alt="" draggable="false" decoding="async" style="left:' + b.x0.toFixed(3) + 'px;top:' + b.y0.toFixed(3) + 'px;width:' + (b.x1 - b.x0).toFixed(3) + 'px;height:' + (b.y1 - b.y0).toFixed(3) + 'px"/>';
     if (im.kind === 'africa') MAP.africa = L; else if (im.kind === 'country') { MAP.base = L; MAP.layers.push(L); } else MAP.layers.push(L);
   });
@@ -60,32 +80,30 @@ function buildMap(){
   world.innerHTML = html;
   world.querySelectorAll('.map-img').forEach(function(img){
     var id = img.getAttribute('data-id');
-    if (MAP.africa.id === id){ MAP.africa.el = img; img.src = MAP.africa.src; MAP.africa.state = 'ready'; }
+    if (MAP.africa.id === id){ MAP.africa.el = img; img.src = imgURL(MAP.africa.ref); MAP.africa.state = 'ready'; }
     MAP.layers.forEach(function(L){ if (L.id === id) L.el = img; });
   });
   if (MAP.base){ decodeLayer(MAP.base); }
 
-  var ov = document.getElementById('map-overlay'), mk = [];
-  html = '';
+  // Marker groups are registered here and only enter the page the first time they are shown
+  MK_GROUPS = {}; MAP.markers = []; document.getElementById('map-overlay').innerHTML = '';
   // Africa level: one marker per visible country
   visibleCountries().forEach(function(c){
     var block = countryBlock(c.iso2), info = c.status === 'info' || c.status === 'not-researched';
     var label = block ? 'Travel advisory' : countryLine(c);
-    html += '<div class="mk mk-region mk-country' + (block ? ' muted' : '') + (info ? ' hollow' : '') + '" data-k="africa" data-c="' + c.iso2 + '"><div class="mk-inner"><button type="button" class="mk-btn" onclick="mapCountry(\'' + c.iso2 + '\')" aria-label="' + esc(c.name) + ', ' + esc(label) + '. Show the country"><span class="mk-pin">' + ic(block ? 'warning' : 'pin') + '</span><span class="mk-text"><b>' + esc(c.name) + '</b><span>' + esc(label) + '</span></span></button></div></div>';
-    mk.push({ kind: 'A', p: countryPos(c.iso2), c: c.iso2 });
+    addMk('africa', '<div class="mk mk-region mk-country' + (block ? ' muted' : '') + (info ? ' hollow' : '') + '" data-k="africa" data-c="' + c.iso2 + '"><div class="mk-inner"><button type="button" class="mk-btn" onclick="mapCountry(\'' + c.iso2 + '\')" aria-label="' + esc(c.name) + ', ' + esc(label) + '. Show the country"><span class="mk-pin">' + ic(block ? 'warning' : 'pin') + '</span><span class="mk-text"><b>' + esc(c.name) + '</b><span>' + esc(label) + '</span></span></button></div></div>', { kind: 'A', p: countryPos(c.iso2), c: c.iso2 });
   });
   // South Africa context labels and cities
-  MAP_LABELS.forEach(function(l, i){ html += '<div class="mk mk-label' + (l.w ? ' water' : '') + (l.a ? ' always' : '') + (l.m ? ' hide-sm' : '') + '" data-k="za"><div class="mk-inner">' + l.n + '</div></div>'; mk.push({ kind: 'L', p: l.p }); });
-  CITIES.forEach(function(t, i){ html += '<div class="mk mk-town' + (t.m ? ' hide-sm' : '') + '" data-k="za"><div class="mk-inner">' + t.n + '</div></div>'; mk.push({ kind: 'C', p: t.p }); });
+  MAP_LABELS.forEach(function(l){ addMk('za', '<div class="mk mk-label' + (l.w ? ' water' : '') + (l.a ? ' always' : '') + (l.m ? ' hide-sm' : '') + '" data-k="za"><div class="mk-inner">' + l.n + '</div></div>', { kind: 'L', p: l.p }); });
+  CITIES.forEach(function(t){ addMk('za', '<div class="mk mk-town' + (t.m ? ' hide-sm' : '') + '" data-k="za"><div class="mk-inner">' + t.n + '</div></div>', { kind: 'C', p: t.p }); });
   // Region towns and water pins
   ALL_REGION_KEYS.forEach(function(k){
     if (LEGACY_KEYS.indexOf(k) < 0 && !regionVisible(k)) return;
     var m = REGION_META[k];
-    (m.towns || []).forEach(function(t){ html += '<div class="mk mk-town hide" data-k="town-' + k + '"><div class="mk-inner">' + esc(t.n) + '</div></div>'; mk.push({ kind: 'T', p: t.p, region: k }); });
+    (m.towns || []).forEach(function(t){ addMk('town-' + k, '<div class="mk mk-town" data-k="town-' + k + '"><div class="mk-inner">' + esc(t.n) + '</div></div>', { kind: 'T', p: t.p, region: k }); });
     regionPins(k).forEach(function(pin){
       var label = (pin.num ? pin.num + ', ' : '') + pin.name + ', ' + REGIONS[k].name + (pin.approx ? ', approximate location' : '') + (pin.blocked ? ', travel advisory' : '');
-      html += '<div class="mk mk-venue hide' + (pin.extra ? ' extra' : '') + (pin.approx ? ' approx' : '') + (pin.blocked ? ' blocked' : '') + '" data-k="venue-' + k + '" data-w="' + esc(pin.id) + '"><div class="mk-inner"><button type="button" class="v-btn" onclick="selectWater(\'' + k + '\',\'' + pin.id + '\')" aria-label="' + esc(label) + '">' + (pin.num || '') + '</button><span class="v-label" aria-hidden="true">' + esc(pin.name) + '</span></div></div>';
-      mk.push({ kind: 'V', p: pin.p, region: k, wid: pin.id, blocked: pin.blocked, extra: pin.extra });
+      addMk('venue-' + k, '<div class="mk mk-venue' + (pin.extra ? ' extra' : '') + (pin.approx ? ' approx' : '') + (pin.blocked ? ' blocked' : '') + '" data-k="venue-' + k + '" data-w="' + esc(pin.id) + '"><div class="mk-inner"><button type="button" class="v-btn" onclick="selectWater(\'' + k + '\',\'' + pin.id + '\')" aria-label="' + esc(label) + '">' + (pin.num || '') + '</button><span class="v-label" aria-hidden="true">' + esc(pin.name) + '</span></div></div>', { kind: 'V', p: pin.p, region: k, wid: pin.id, blocked: pin.blocked, extra: pin.extra });
     });
   });
   // Region markers, grouped by country
@@ -93,15 +111,7 @@ function buildMap(){
     if (LEGACY_KEYS.indexOf(k) < 0 && !regionVisible(k)) return;
     var m = REGION_META[k], iso = regionCountry(k);
     var fixed = FIXED_DIR[k];
-    html += '<div class="mk mk-region ' + (fixed || 'up') + (fixed ? '' : ' compact') + '" data-k="country-' + iso + '" data-r="' + k + '"><div class="mk-inner"><button type="button" class="mk-btn" onclick="mapRegion(\'' + k + '\')" onpointerenter="preloadRegion(\'' + k + '\')" onfocus="preloadRegion(\'' + k + '\')" aria-label="' + esc(m.short) + ', ' + esc(m.sub) + '. Show its waters"><span class="mk-pin">' + ic('pin') + '</span><span class="mk-text"><b>' + esc(m.short) + '<span class="lockslot"></span></b>' + (fixed ? '<span>' + esc(m.sub) + '</span>' : '') + '</span></button></div></div>';
-    mk.push({ kind: 'R', p: m.c, region: k, country: iso });
-  });
-  ov.innerHTML = html;
-
-  MAP.markers = [];
-  ov.querySelectorAll('.mk').forEach(function(el, i){
-    var d = mk[i], w = proj(d.p);
-    MAP.markers.push({ el: el, x: w[0], y: w[1], kind: d.kind, region: d.region || null, country: d.c || d.country || null, wid: d.wid || null, blocked: !!d.blocked, ox: 0, oy: 0 });
+    addMk('country-' + iso, '<div class="mk mk-region ' + (fixed || 'up') + (fixed ? '' : ' compact') + '" data-k="country-' + iso + '" data-r="' + k + '"><div class="mk-inner"><button type="button" class="mk-btn" onclick="mapRegion(\'' + k + '\')" onpointerenter="preloadRegion(\'' + k + '\')" onfocus="preloadRegion(\'' + k + '\')" aria-label="' + esc(m.short) + ', ' + esc(m.sub) + '. Show its waters"><span class="mk-pin">' + ic('pin') + '</span><span class="mk-text"><b>' + esc(m.short) + '<span class="lockslot"></span></b>' + (fixed ? '<span>' + esc(m.sub) + '</span>' : '') + '</span></button></div></div>', { kind: 'R', p: m.c, region: k, country: iso });
   });
 
   bindMapGestures();
@@ -136,7 +146,7 @@ function decodeLayer(L){
   if (L.state === 'ready') return Promise.resolve(L);
   if (L.promise) return L.promise;
   L.state = 'loading';
-  if (!L.el.getAttribute('src')) L.el.src = L.src;
+  if (!L.el.getAttribute('src')) L.el.src = imgURL(L.ref);
   var p = (L.el.decode ? L.el.decode() : Promise.resolve()).catch(function(){
     // decode() can reject for off-DOM or throttled frames; fall back to the load event
     return new Promise(function(res){ if (L.el.complete) res(); else { L.el.onload = res; L.el.onerror = res; } });
@@ -230,12 +240,15 @@ function renderMap(){
   var tx = W / 2 - c.x * c.s, ty = H / 2 - c.y * c.s;
   var world = document.getElementById('map-world');
   world.style.transform = 'translate3d(' + tx.toFixed(2) + 'px,' + ty.toFixed(2) + 'px,0) scale(' + c.s.toFixed(5) + ')';
-  var k = (1 / c.s).toFixed(5);
-  if (k !== MAP.lastK){ MAP.lastK = k; world.style.setProperty('--k', k); }
-  for (var i = 0; i < MAP.markers.length; i++){ var m = MAP.markers[i]; m.sx = m.x * c.s + tx; m.sy = m.y * c.s + ty; }
+  // Border strokes are scaled by --k. Changing it repaints every border path, so mid-flight it only
+  // moves when the zoom has changed by about 40%; it lands exactly when the camera stops.
+  var k = 1 / c.s;
+  if (!MAP.lastK || (!MAP.anim && Math.abs(k - MAP.lastK) > 1e-9) || Math.abs(Math.log(k / MAP.lastK)) > 0.35){ MAP.lastK = k; world.style.setProperty('--k', k.toFixed(5)); }
+  for (var i = 0; i < MAP.markers.length; i++){ var m = MAP.markers[i]; if (!m.shown) continue; m.sx = m.x * c.s + tx; m.sy = m.y * c.s + ty; }
   if (MAP.mode !== 'country' && MAP.mode !== 'africa') declutterRegion(MAP.mode);
   for (i = 0; i < MAP.markers.length; i++){
     m = MAP.markers[i];
+    if (!m.shown) continue;
     var lvl = MAP.mode === 'country' || MAP.mode === 'africa';
     m.el.style.transform = 'translate3d(' + (m.sx + m.ox + (lvl ? m.pox || 0 : 0)).toFixed(1) + 'px,' + (m.sy + m.oy + (lvl ? m.poy || 0 : 0)).toFixed(1) + 'px,0)';
   }
@@ -255,7 +268,7 @@ function renderMap(){
 // when they would cover another pin, and town labels step aside for pins.
 function declutterRegion(k){
   var pins = [], towns = [];
-  MAP.markers.forEach(function(m){ m.ox = 0; m.oy = 0; if (m.region === k && !m.el.classList.contains('hide')){ if (m.kind === 'V') pins.push(m); else if (m.kind === 'T') towns.push(m); } });
+  MAP.markers.forEach(function(m){ m.ox = 0; m.oy = 0; if (m.region === k && m.shown){ if (m.kind === 'V') pins.push(m); else if (m.kind === 'T') towns.push(m); } });
   var minD = 42, maxO = 26;
   for (var it = 0; it < 4; it++){
     for (var a = 0; a < pins.length; a++) for (var b = a + 1; b < pins.length; b++){
@@ -323,7 +336,7 @@ function placeLabels(){
   });
   var hit = function(r, q){ return r.x0 < q.x1 && q.x0 < r.x1 && r.y0 < q.y1 && q.y0 < r.y1; };
   var inside = function(r){ return r.x0 >= g && r.y0 >= g && r.x1 <= W - g && r.y1 <= H - g; };
-  var chips = MAP.markers.filter(function(m){ return (m.kind === 'R' || m.kind === 'A') && !m.el.classList.contains('hide'); });
+  var chips = MAP.markers.filter(function(m){ return (m.kind === 'R' || m.kind === 'A') && m.shown; });
   var rank = function(m){
     if (m.kind === 'R'){ var fixed = FIXED_DIR[m.region] ? 0 : 1; return fixed * 1000 - regionWaters(m.region).length; }
     var c = AF.countries[m.country], order = { live: 0, phase2: 1, phase3: 2, info: 3, 'not-researched': 4 };
@@ -392,7 +405,7 @@ function placeLabels(){
   requestRender();
   // Context labels and cities: shown only where they touch nothing placed above
   MAP.markers.forEach(function(m){
-    if ((m.kind !== 'L' && m.kind !== 'C') || m.el.classList.contains('hide')) return;
+    if ((m.kind !== 'L' && m.kind !== 'C') || !m.shown) return;
     var inner = m.el.firstChild, w = inner.offsetWidth, h = inner.offsetHeight || 16;
     var r = m.kind === 'L' ? { x0: m.sx - w / 2, y0: m.sy - h / 2, x1: m.sx + w / 2, y1: m.sy + h / 2 } : { x0: m.sx - 6, y0: m.sy - 9, x1: m.sx + w, y1: m.sy + 9 };
     var off = !w || !inside(r) || obstacles.some(function(o){ return hit(r, o); }) || placed.some(function(q){ return hit(r, q); });
@@ -414,8 +427,7 @@ function flyTo(target, dur, done){
     // pan in proportion to the change in visible width, so the target stays steady on screen
     var k = zoomChange ? (inv0 - 1 / s) / (inv0 - inv1) : e;
     MAP.cam = { x: from.x + (target.x - from.x) * k, y: from.y + (target.y - from.y) * k, s: s };
-    renderMap();
-    if (t < 1) a.raf = requestAnimationFrame(step); else { MAP.anim = null; if (done) done(); }
+    if (t < 1){ renderMap(); a.raf = requestAnimationFrame(step); } else { MAP.anim = null; renderMap(); if (done) done(); }
   }
   a.raf = requestAnimationFrame(step); MAP.anim = a;
 }
@@ -500,32 +512,55 @@ function fromKeyboard(){
   var e = window.event;
   return !!e && (e.type === 'keydown' || e.type === 'keyup' || (e.type === 'click' && e.detail === 0));
 }
-function setMarkerGroup(key, show, enter){
-  var list = document.querySelectorAll('#map-overlay .mk[data-k="' + key + '"]');
-  for (var i = 0; i < list.length; i++){
-    var el = list[i];
-    if (show){
-      if (el.classList.contains('blocked') && !MAP.showBlocked){ el.classList.add('hide'); continue; }
-      el.classList.remove('hide');
-      if (enter && !REDUCE){
-        // lead pin first, gaps shrink as the group goes on (50, 40, 30 ms)
-        var delays = [0, 50, 90, 120, 140];
-        el.style.setProperty('--d', (delays[i] || 140) + 'ms');
-        el.classList.remove('enter'); void el.offsetWidth; el.classList.add('enter');
-      }
-    } else { el.classList.add('hide'); el.classList.remove('enter'); }
+// Show or hide a marker group. instant: no fade (first paint, keyboard, reduced motion).
+function setMarkerGroup(key, show, enter, instant){
+  if (show) ensureGroup(key);
+  var g = MK_GROUPS[key]; if (!g || !g.el) return;
+  var box = g.el, list = box.children;
+  clearTimeout(box._gone);
+  if (!show){
+    for (var i = 0; i < list.length; i++) if (list[i]._m) list[i]._m.shown = false;
+    if (box.classList.contains('gone')) return;
+    box.classList.add('hide');
+    box._gone = setTimeout(function(){ if (box.classList.contains('hide')) box.classList.add('gone'); }, 220);
+    return;
   }
+  var pins = 0;
+  for (i = 0; i < list.length; i++){
+    var el = list[i], m = el._m;
+    var off = el.classList.contains('blocked') && !MAP.showBlocked;
+    el.classList.toggle('gone', off);
+    if (m){ m.shown = !off; if (!off) placeMarker(m); }
+    if (!off && enter && !REDUCE){
+      // lead pin first, gaps shrink as the group goes on (50, 40, 30 ms)
+      el.style.setProperty('--d', ([0, 50, 90, 120, 140][pins++] || 140) + 'ms');
+      el.classList.remove('enter'); void el.offsetWidth; el.classList.add('enter');
+    }
+  }
+  var wasGone = box.classList.contains('gone');
+  if (instant || REDUCE) box.classList.add('snap');
+  box.classList.remove('gone');
+  if (wasGone && !(instant || REDUCE)) void box.offsetWidth;   // let the fade-in start from 0
+  box.classList.remove('hide');
+  if (instant || REDUCE) requestAnimationFrame(function(){ requestAnimationFrame(function(){ box.classList.remove('snap'); }); });
 }
-function hideAllGroups(){ document.querySelectorAll('#map-overlay .mk').forEach(function(el){ el.classList.add('hide'); el.classList.remove('enter'); }); }
+function hideAllGroups(){ Object.keys(MK_GROUPS).forEach(function(k){ if (MK_GROUPS[k].built) setMarkerGroup(k, false); }); }
+// Position one marker with the last camera (newly shown markers do not wait for the next frame)
+function placeMarker(m){
+  var c = MAP.cam, tx = MAP.W / 2 - c.x * c.s, ty = MAP.H / 2 - c.y * c.s;
+  m.sx = m.x * c.s + tx; m.sy = m.y * c.s + ty;
+  var lvl = MAP.mode === 'country' || MAP.mode === 'africa';
+  m.el.style.transform = 'translate3d(' + (m.sx + m.ox + (lvl ? m.pox || 0 : 0)).toFixed(1) + 'px,' + (m.sy + m.oy + (lvl ? m.poy || 0 : 0)).toFixed(1) + 'px,0)';
+}
 function showLevelGroups(instant){
   hideAllGroups();
   var st = document.getElementById('map-stage');
   st.classList.toggle('lvl-africa', MAP.mode === 'africa');
   st.classList.toggle('lvl-country', MAP.mode === 'country');
   st.classList.toggle('lvl-region', MAP.mode !== 'africa' && MAP.mode !== 'country');
-  if (MAP.mode === 'africa') setMarkerGroup('africa', true);
-  else if (MAP.mode === 'country'){ setMarkerGroup('country-' + MAP.country, true); if (MAP.country === 'ZA') setMarkerGroup('za', true); }
-  else { setMarkerGroup('town-' + MAP.mode, true); setMarkerGroup('venue-' + MAP.mode, true, !instant); }
+  if (MAP.mode === 'africa') setMarkerGroup('africa', true, false, instant);
+  else if (MAP.mode === 'country'){ setMarkerGroup('country-' + MAP.country, true, false, instant); if (MAP.country === 'ZA') setMarkerGroup('za', true, false, instant); }
+  else { setMarkerGroup('town-' + MAP.mode, true, false, instant); setMarkerGroup('venue-' + MAP.mode, true, !instant, instant); }
   renderMap();
 }
 function setCrumb(){
@@ -550,7 +585,7 @@ function mapAfrica(){
   var instant = REDUCE || fromKeyboard(), prev = MAP.mode;
   MAP.mode = 'africa'; MAP.sel = null;
   hideAllGroups();
-  setTimeout(function(){ if (MAP.mode === 'africa'){ showLevelGroups(true); placeLabels(); } }, instant ? 0 : 380);
+  setTimeout(function(){ if (MAP.mode === 'africa'){ showLevelGroups(instant); placeLabels(); } }, instant ? 0 : 380);
   flyTo(afCam(), instant ? 0 : (prev === 'country' ? 760 : 900), function(){ if (MAP.mode === 'africa') placeLabels(); });
   setCrumb(); renderMapSide();
 }
@@ -561,7 +596,7 @@ function mapCountry(iso){
   try { localStorage.setItem('fg_country', iso); } catch(e) {}
   hideAllGroups();
   var dur = prev === 'africa' ? 900 : 650;
-  setTimeout(function(){ if (MAP.mode === 'country' && MAP.country === iso){ showLevelGroups(true); placeLabels(); } }, instant ? 0 : Math.round(dur * 0.6));
+  setTimeout(function(){ if (MAP.mode === 'country' && MAP.country === iso){ showLevelGroups(instant); placeLabels(); } }, instant ? 0 : Math.round(dur * 0.6));
   flyTo(countryCamFor(iso), instant ? 0 : dur, function(){ if (MAP.mode === 'country') placeLabels(); });
   setCrumb(); renderMapSide();
 }
@@ -570,12 +605,13 @@ function mapRegion(k){
   var prev = MAP.mode, instant = REDUCE || fromKeyboard();
   preloadRegion(k);
   MAP.mode = k; MAP.country = regionCountry(k); MAP.sel = null;
+  ensureGroup('venue-' + k); ensureGroup('town-' + k);
   // decoration leaves together, immediately
   hideAllGroups();
   document.querySelectorAll('.mk-venue').forEach(function(el){ el.classList.remove('sel'); });
   var dur = prev === 'africa' ? 900 : 760;
   // support layers arrive in the last part of the flight, so they land with the camera
-  setTimeout(function(){ if (MAP.mode === k){ setMarkerGroup('town-' + k, true); setMarkerGroup('venue-' + k, true, !instant); var st = document.getElementById('map-stage'); st.classList.remove('lvl-africa', 'lvl-country'); st.classList.add('lvl-region'); } }, instant ? 0 : Math.round(dur * 0.6));
+  setTimeout(function(){ if (MAP.mode === k){ setMarkerGroup('town-' + k, true, false, instant); setMarkerGroup('venue-' + k, true, !instant, instant); var st = document.getElementById('map-stage'); st.classList.remove('lvl-africa', 'lvl-country'); st.classList.add('lvl-region'); } }, instant ? 0 : Math.round(dur * 0.6));
   // switching the app region rebuilds several sections: only once the camera has landed
   flyTo(regionCam(k), instant ? 0 : dur, function(){ if (MAP.mode === k && canUseRegion(k) && k !== currentRegion) setRegion(k); });
   setCrumb(); renderMapSide();
@@ -664,7 +700,10 @@ function renderMapSide(initial){
     h += '</div>' + MAP_NOTE;
   }
   side.innerHTML = h;
-  // keep the region markers' lock state and current region current
+  syncRegionMarkers();
+}
+// keep the region markers' lock state and current region current
+function syncRegionMarkers(){
   document.querySelectorAll('#map-overlay .mk[data-r]').forEach(function(mk){
     var k = mk.getAttribute('data-r'), slot = mk.querySelector('.lockslot');
     if (slot) slot.innerHTML = canUseRegion(k) ? '' : '<svg class="mk-lock" aria-hidden="true"><use href="#i-lock"/></svg>';

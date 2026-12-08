@@ -318,6 +318,7 @@ function updateAppForUser(){
   if (!canUseRegion(currentRegion)) setRegion('dullstroom', {silent:true});
 }
 
+var lastPaywallPro = null;
 function applyPaywalls(){
   var isPro = isProUser();
   document.querySelectorAll('.pw').forEach(function(b){ b.style.display = isPro ? 'none' : 'flex'; });
@@ -327,5 +328,10 @@ function applyPaywalls(){
   document.getElementById('stats-charts').classList.toggle('locked-content', !isPro);
   document.getElementById('chat-container').style.display = isPro ? 'block' : 'none';
   ['more-pro-log','more-pro-rig','more-pro-tippet','more-pro-stats','more-pro-chat'].forEach(function(id){ var b = document.getElementById(id); if (b) b.style.display = isPro ? 'none' : 'block'; });
-  if (MAP.markers.length) renderMapSide(true);
+  // the map side panel shows Pro locks: redraw it only when the Pro state actually changes
+  if (lastPaywallPro !== isPro){
+    if (MAP.markers.length) renderMapSide(true);
+    if (typeof rulesKey !== 'undefined') rulesKey = null;   // the permit wallet follows the Pro state too
+  }
+  lastPaywallPro = isPro;
 }

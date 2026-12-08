@@ -8,11 +8,18 @@ function primeRanges(hatch){
 
 function buildHeroMedia(){
   var media = document.getElementById('hero-media'), alts = {dullstroom:'Angler casting across a still dam near Dullstroom', kzn:'Rocky Drakensberg stream below the Amphitheatre in KwaZulu-Natal', ec:'Angler nymphing a grassy Eastern Cape highland stream', cape:'Angler wading a clear mountain river below Western Cape peaks'};
-  media.innerHTML = REGION_ORDER.map(function(k){ return '<img data-k="' + k + '" src="' + REGION_HERO_IMAGES[k] + '" alt="' + alts[k] + '" fetchpriority="high" decoding="async"/>'; }).join('');
+  // photos get their source when first shown (setHero), so start-up decodes one, not four
+  media.innerHTML = REGION_ORDER.map(function(k){ return '<img data-k="' + k + '" alt="' + alts[k] + '" decoding="async"/>'; }).join('');
+  media.classList.add('snap');
+  setTimeout(function(){ media.classList.remove('snap'); }, 600);
 }
 
 function setHero(k){
-  document.querySelectorAll('#hero-media img').forEach(function(img){ img.classList.toggle('on', img.getAttribute('data-k') === k); });
+  document.querySelectorAll('#hero-media img').forEach(function(img){
+    var on = img.getAttribute('data-k') === k;
+    if (on && !img.getAttribute('src')) img.src = REGION_HERO_IMAGES[k];
+    img.classList.toggle('on', on);
+  });
   // New regions have no photo (hero:null): a typographic plate with the same text layout
   var typo = LEGACY_KEYS.indexOf(k) < 0, plate = document.querySelector('.plate');
   if (plate) plate.classList.toggle('typo', typo);
@@ -44,7 +51,8 @@ function setRegion(regionKey, opts){
   onVenueChange();
   document.getElementById('log-region').value = R.name;
   resetResults();
-  buildOverview(); buildVenues(); buildHatch();
+  buildOverview(); buildVenues();
+  if (currentPanel === 'hatch') buildHatch();   // otherwise go('hatch') builds it when opened
   flyboxFilter = 'all';
   document.querySelectorAll('#flybox-filter .press-btn').forEach(function(b, i){ b.classList.toggle('active', i === 0); });
   if (currentPanel === 'flybox') buildFlybox();

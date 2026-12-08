@@ -86,7 +86,22 @@ function mixRgb(a, b, t){ return { r: a.r + (b.r - a.r) * t, g: a.g + (b.g - a.g
 function ratio(a, b){ var x = relLum(a), y = relLum(b); return (Math.max(x, y) + 0.05) / (Math.min(x, y) + 0.05); }
 function ensureReadable(root){
   var INK = { r: 22, g: 26, b: 21, a: 1 };
+  var bgCache = new Map();   // element → its nearest solid background (each ancestor is computed once)
+  var solidBg = function(start){
+    var chain = [], h = start, found = null;
+    while (h && h !== root.parentElement){
+      if (bgCache.has(h)){ found = bgCache.get(h); break; }
+      chain.push(h);
+      var c = parseRgb(getComputedStyle(h).backgroundColor);
+      if (c && c.a >= 1){ found = { bg: c, holder: h }; break; }
+      h = h.parentElement;
+    }
+    chain.forEach(function(x){ bgCache.set(x, found); });
+    return found;
+  };
   root.querySelectorAll('*').forEach(function(el){
+    // v21 cards use the theme tokens, which already pass AA; the net is for v19's authored colours
+    if (el.closest('[data-tokens]')) return;
     var own = false;
     for (var i = 0; i < el.childNodes.length; i++){ var n = el.childNodes[i]; if (n.nodeType === 3 && n.textContent.trim()){ own = true; break; } }
     if (!own) return;
@@ -95,8 +110,7 @@ function ensureReadable(root){
     if (el.closest('svg')) return;   // SVG text is coloured by fill and drawn on its own plate
     if (fs < 12) el.style.fontSize = '12px';
     // nearest solid background (stop at the first opaque one)
-    var holder = el, bg = null;
-    while (holder && holder !== root.parentElement){ var c = parseRgb(getComputedStyle(holder).backgroundColor); if (c && c.a >= 1){ bg = c; break; } holder = holder.parentElement; }
+    var sb = solidBg(el), bg = sb && sb.bg, holder = sb && sb.holder;
     if (!bg || holder === document.body) return;
     var fg = parseRgb(cs.color); if (!fg) return;
     var light = relLum({ r: fg.r, g: fg.g, b: fg.b }) > 0.5;

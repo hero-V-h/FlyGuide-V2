@@ -8,9 +8,9 @@ Built from `BUILD_FLYGUIDE_AFRICA.md`, starting from the finished v20 project as
 
   | Build | Command | File | HTML | Map imagery (raw) | Data JSON | Limits |
   |---|---|---|---|---|---|---|
-  | **The app: all of Africa** | `npm run build` | `dist/FlyGuide_v21.html` (+ `.artifact.html`) | 5.35 MB | 2.70 MB | 690 KB | 6 MB · 4.2 MB |
-  | South Africa launch (phase 1) | `npm run build -- --phase=1` | `dist/FlyGuide_v21_phase1.html` | 4.05 MB | 2.03 MB | 249 KB | 4.3 MB · 2.8 MB · 250 KB |
-  | Southern Africa launch (phase 2) | `npm run build -- --phase=2` | `dist/FlyGuide_v21_phase2.html` | 5.15 MB | 2.70 MB | 472 KB | 6 MB · 4.2 MB |
+  | **The app: all of Africa** | `npm run build` | `dist/FlyGuide_v21.html` (+ `.artifact.html`) | 5.41 MB | 2.70 MB | 689 KB | 6 MB · 4.2 MB |
+  | South Africa launch (phase 1) | `npm run build -- --phase=1` | `dist/FlyGuide_v21_phase1.html` | 4.07 MB | 2.03 MB | 249 KB | 4.3 MB · 2.8 MB · 250 KB |
+  | Southern Africa launch (phase 2) | `npm run build -- --phase=2` | `dist/FlyGuide_v21_phase2.html` | 5.19 MB | 2.70 MB | 472 KB | 6 MB · 4.2 MB |
 
   `npm run build:all` makes all three. The core §23.1 tests run on the South Africa launch build, as the brief describes them; the Africa tests run on the app.
 - **Published (private claude.ai link):** the app is on https://claude.ai/artifact/BnTckrXYoaiz8fjmQCX5ry. Earlier separate links for phase 2 (https://claude.ai/artifact/2g8MwNubg8QZXqrf77wk1d) and phase 3 (https://claude.ai/artifact/QvxFcKGh7Ngq4QMhbkouTE) still exist and can be deleted.
@@ -26,6 +26,7 @@ Built from `BUILD_FLYGUIDE_AFRICA.md`, starting from the finished v20 project as
   - POPIA notice before sign-up; What's new sheet.
   - Payment-provider adapters: `simulate` by default, Paystack written, PayFast stubbed, Stripe kept.
   - Saltwater inputs with a moon-based spring/neap estimate.
+- **Faster on phones**: on a phone-sized screen with the CPU slowed 4×, the page is ready in 1.2 s (was 1.9 s), the longest freeze is 0.35 s (was 1.05 s) and the map flight drops 6 frames (was 28). Nothing visible changed. See [Performance](#performance).
 - **The design is unchanged**, as asked: the field-journal look, map-first Explore, light/dark switch and accessibility work from v20. The brief's §6 tokens (Geist, forest/copper) describe the older v20 look. New components use the current tokens instead, with closed = rust and advisory = brass.
 - **Tests: 99 passed, 19 skipped.** Every skip is a test meant to run at one viewport only. Screenshots are in `dist/screenshots/` (88 files, both sizes, light and dark).
 
@@ -153,6 +154,43 @@ All of D1–D4 matched the extracted v19 values exactly (after whitespace and da
   - What3Words for the Rhodes beats: no resolver was available.
 - The coordinate check passes for every point. All are inside Africa's bounds; SA points have lon > 16 and lat < −22; northern countries have lat > 0. Kinshasa and Brazzaville have negative latitudes.
 - Countries without imagery of their own (all phase-3 countries) are never zoomed past about 3–4× the overview's resolution, so the satellite never turns to mush.
+
+## Performance
+
+Measured on the app build with Playwright and Chromium, external network blocked, median of runs. "Phone" is 390×844 with the CPU slowed 4×; "desktop" is 1440×900 at full speed. The map test flies Africa → South Africa → Garden Route and back.
+
+| | Before | After |
+|---|---|---|
+| Phone: page ready (DOMContentLoaded) | 1,940 ms | 1,190–1,340 ms |
+| Phone: first paint | — | 220–280 ms |
+| Phone: longest main-thread task | 1,049 ms | 340–370 ms |
+| Phone: total main-thread work at startup | 2,316 ms | 1,430–1,600 ms |
+| Phone: frames over 33 ms in the map flight | 28 | 6–7 |
+| Desktop: page ready | 452 ms | 280–300 ms |
+| Desktop: longest task | — | 80 ms |
+| JS heap after startup | 7.8 MB | 6.1 MB |
+| DOM nodes after startup (CDP count) | 8,447 | 5,010 |
+| Map overlay elements | 1,789 | 514 |
+| App script the browser parses | 5.07 MB | 1.13 MB |
+| Learn, first open (phone) | 440–610 ms | 145–170 ms |
+| Rules, opened again (phone) | ~110 ms | ~58 ms |
+
+What changed:
+
+- **Images are not JavaScript any more.** Map tiles and hero photos sat in the script as base64 strings, so the browser parsed about 4 MB of them before anything ran. They now sit in inert `<script type="text/plain" data-img>` blocks after the app. `src/js/core/img-store.js` turns each one into a Blob URL the first time it is shown, then removes the block. The map's Africa base and the first hero decode at startup; every other region, country and photo decodes when you go there.
+- **Data is parsed as JSON**, not as JavaScript object literals (`JSON.parse` is several times faster for large data). Only cited sources and tackle for species that live in a water reach the build. Species no water holds become name-only stubs.
+- **Chart.js loads on demand** from cdnjs the first time the catch log has entries to chart, not on every start.
+- **The map builds markers lazily.** Each level (Africa, a country, a region's venues and towns) is one container built the first time you open it. The container fades as a whole, then leaves the layout (`display:none`). Before, every marker in Africa was built at start and faded on its own, which made the browser re-layer 57 animations at every level change. Frames skip hidden markers. The zoom-dependent stroke width updates in steps during a flight, not every frame.
+- **Start-up runs after first paint.** Boot runs on DOMContentLoaded. The catch log, permit reminder and What's new sheet run a tick later.
+- **Off-screen content is not laid out.** `content-visibility:auto` is on the long Explore overview, the venues list, side-panel rows, Rules cards and Learn species cards. They stay in find-in-page and the accessibility tree.
+- **Less repeated work:** region extras (flies, venue info, hatch tables) build on first use. The Rules panel reuses its last render unless the country, area or Pro state changes. The contrast check in Learn runs once per tab and caches background colours.
+
+Tried and rejected:
+
+- **AVIF instead of WebP**: 7–10% smaller at the same look, but slower to decode on phones and blurry when re-encoded from the WebP files. WebP stays.
+- **2D translate for markers instead of `translate3d`**: no measurable gain. Reverted.
+
+The HTML file grew about 60 KB, because JSON inside a JavaScript string needs escaping. Moving the data to `<script type="application/json">` blocks would remove that. It is a small, safe follow-up.
 
 ## Tests (Playwright, Chromium, 390×844 and 1440×900, external network blocked)
 

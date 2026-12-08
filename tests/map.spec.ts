@@ -7,7 +7,7 @@ const overlaps = (A: any, B: any) => A.left < B.right - 0.5 && B.left < A.right 
 async function labelCheck(page: any) {
   const res = await page.evaluate(() => {
     const st = document.getElementById('map-stage')!.getBoundingClientRect();
-    const labels = [...document.querySelectorAll('.mk-region:not(.hide):not(.nolabel) .mk-text')].map((e) => ({ r: e.getBoundingClientRect().toJSON(), t: (e as HTMLElement).innerText.split('\n')[0] }));
+    const labels = [...document.querySelectorAll('.mk-region:not(.hide):not(.nolabel) .mk-text')].filter((e) => !e.closest('.mk-group.hide')).map((e) => ({ r: e.getBoundingClientRect().toJSON(), t: (e as HTMLElement).innerText.split('\n')[0] }));
     return { st: st.toJSON(), labels };
   });
   for (const l of res.labels) expect(inside(l.r, res.st), `${l.t} inside the stage`).toBe(true);

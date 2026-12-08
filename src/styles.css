@@ -1055,3 +1055,22 @@ textarea{min-height:96px;resize:vertical}
 @media (prefers-reduced-motion: reduce){ .tackle-block summary::after{transition:none} }
 /* The side panel scrolls; its cards keep their full height (open tackle and operator blocks included) */
 .map-side > *,.venue-detail > *{flex-shrink:0}
+/* Marker groups fade as one layer; a hidden group leaves layout (display:none) after its fade.
+   Stacking follows the kind of group, not the order groups were first shown. */
+.mk-group{position:absolute;inset:0;pointer-events:none;transition:opacity 200ms ease,visibility 0s}
+.mk-group.hide{opacity:0;visibility:hidden;transition:opacity 200ms ease,visibility 0s 200ms}
+.mk-group.hide *{pointer-events:none!important}
+.mk-group.snap{transition:none}
+.mk-group.gone,.mk.gone{display:none}
+.g-za,.g-town{z-index:1}
+.g-venue{z-index:2}
+.g-country,.g-africa{z-index:3}
+.mk-venue.sel{z-index:3}
+/* Below-the-fold sections and long lists skip layout and paint until they near the viewport */
+#panel-explore .overview{content-visibility:auto;contain-intrinsic-size:auto 640px}
+#venues-section{content-visibility:auto;contain-intrinsic-size:auto 1200px}
+.side-body .list-btn{content-visibility:auto;contain-intrinsic-size:auto 72px}
+/* First paint: the hero photo appears without its zoom-in (it still plays on region changes) */
+.hero-media.snap img{transition:none!important}
+/* Long card lists: offscreen cards skip layout and paint */
+.rules-grid > .rules-card,#know-species .know-card{content-visibility:auto;contain-intrinsic-size:auto 320px}

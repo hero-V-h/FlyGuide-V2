@@ -11,7 +11,12 @@ function areaOf(g){
   if (!t || /^national/i.test(t) || /^(inland|marine|coast)/i.test(t)) return 'National';
   return t.length > 28 ? t.slice(0, 26) + '…' : t;
 }
+// The panel is rebuilt only when what it shows changes (country, area, Pro state)
+var rulesKey = null;
 function buildRules(){
+  var key = (rulesCountry || '') + '|' + rulesArea + '|' + isProUser();
+  if (key === rulesKey && document.getElementById('rules-content').firstChild) return;
+  rulesKey = key;
   var list = visibleCountries().filter(function(c){ return AFRICA_REGULATIONS.some(function(g){ return g.jurisdiction.country === c.iso2; }); });
   if (!rulesCountry || !list.some(function(c){ return c.iso2 === rulesCountry; })) rulesCountry = list.some(function(c){ return c.iso2 === 'ZA'; }) ? 'ZA' : (list[0] || {}).iso2;
   var iso = rulesCountry;
@@ -30,5 +35,6 @@ function buildRules(){
     h += '</div>';
   }
   document.getElementById('rules-content').innerHTML = h;
+  rulesKey = rulesCountry + '|' + rulesArea + '|' + isProUser();
   buildPermitWallet();
 }

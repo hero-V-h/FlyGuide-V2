@@ -112,22 +112,27 @@ function regionVisible(k){ var r = AF.regions[k]; return !!r && countryVisible(r
     var iso = r.country;
     REGION_META[r.key] = { short: short.length > 26 ? short.split(/ and |, /)[0] : short, sub: kindLabel + (iso === 'ZA' ? '' : ' · ' + countryName(iso)), c: r.c, dir: null, country: iso,
       venues: pinned.map(function(w){ return { name: w.name, val: w.id, p: w.p, pPrecision: w.pPrecision, water: w.id }; }), towns: r.towns || [], generic: true };
-    var flies = regionFlies(r, waters);
     var hatchCodes = monthsToHatch(r.months);
     var srcNames = {};
     waters.forEach(function(w){ (w.sources || []).forEach(function(s){ if (Object.keys(srcNames).length < 4) srcNames[s] = 1; }); });
     REGIONS[r.key] = {
       name: r.name, tag: kindLabel + ' · ' + countryName(iso), sub: r.notes || '', bestMonths: bestMonthsText(r), generic: true, country: iso,
       venues: waters.map(function(w){ return w.name; }), venueVals: waters.map(function(w){ return w.id; }),
-      flies: flies, venueInfo: waters.map(waterInfo),
-      hatch: hatchCodes.map(function(rt, i){ return { m: MONTHS[i], r: rt, flies: hatchFlies(flies, rt), note: i === 0 && r.notes ? r.notes : '', evidence: r.monthsEvidence === 'sourced' ? 'sourced' : 'inferred' }; }),
       hatchSources: Object.keys(srcNames),
       scoreRules: function(flyKey, ctx){ var w = AF.waters[ctx.venue]; var res = w ? scoreAny(this.flies[flyKey], ctx, w) : null; return res && res.score != null ? res.score : 0; }
     };
     REGIONS[r.key].scoreRules = REGIONS[r.key].scoreRules.bind(REGIONS[r.key]);
+    // The fly box, water notes and hatch rows are built the first time something reads them
+    lazyProp(REGIONS[r.key], 'flies', function(){ return regionFlies(r, waters); });
+    lazyProp(REGIONS[r.key], 'venueInfo', function(){ return waters.map(waterInfo); });
+    lazyProp(REGIONS[r.key], 'hatch', function(){ var R = REGIONS[r.key]; return hatchCodes.map(function(rt, i){ return { m: MONTHS[i], r: rt, flies: hatchFlies(R.flies, rt), note: i === 0 && r.notes ? r.notes : '', evidence: r.monthsEvidence === 'sourced' ? 'sourced' : 'inferred' }; }); });
   });
 })();
 
+// A property computed on first read, then kept
+function lazyProp(o, name, make){
+  Object.defineProperty(o, name, { configurable: true, enumerable: true, get: function(){ var v = make(); Object.defineProperty(o, name, { value: v, writable: true, enumerable: true, configurable: true }); return v; } });
+}
 function bestMonthsText(r){
   var h = monthsToHatch(r.months), prime = [], good = [];
   h.forEach(function(x, i){ if (x === 'prime') prime.push(i); if (x === 'good') good.push(i); });

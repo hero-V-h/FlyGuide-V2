@@ -13,8 +13,8 @@ test('rules panel: a card for every regulation, with source, last verified and p
       const els = [...document.querySelectorAll('#rules-content .rules-card[data-reg]')] as HTMLElement[];
       return {
         want, got: els.map((e) => e.getAttribute('data-reg')).sort(),
-        bad: els.filter((e) => !/Last verified/.test(e.innerText) || !(e.querySelector('.rc-foot a') || /Source:/.test(e.innerText))).map((e) => e.getAttribute('data-reg')),
-        expiredOk: els.filter((e) => w.AF.regs[e.getAttribute('data-reg')!].flags.includes('expired')).every((e) => /Expired/.test(e.innerText))
+        bad: els.filter((e) => !/Last verified/.test(e.textContent || "") || !(e.querySelector(".rc-foot a") || /Source:/.test(e.textContent || ""))).map((e) => e.getAttribute('data-reg')),
+        expiredOk: els.filter((e) => w.AF.regs[e.getAttribute('data-reg')!].flags.includes('expired')).every((e) => /Expired/.test(e.textContent || ""))
       };
     }, iso);
     expect(res.got, iso).toEqual(res.want);

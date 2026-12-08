@@ -187,8 +187,21 @@ function renderStatsBase() {
  if (c3) { chartRegions = new Chart(c3.getContext('2d'),{type:'doughnut',data:{labels:Object.keys(rCounts),datasets:[{data:Object.values(rCounts),backgroundColor:palette.slice(0,4),borderWidth:0}]},options:{plugins:{legend:{position:'bottom',labels:{color:cssVar('--ink-2'),font:{family:'Archivo',size:13},padding:14}}}}}); }
 }
 
+// Chart.js (cdnjs) loads the first time Stats has something to chart, not on every visit
+var chartLoading = false;
+function loadChartJs(done){
+  if (typeof Chart !== 'undefined') return done();
+  if (chartLoading) return;
+  chartLoading = true;
+  var s = document.createElement('script');
+  s.src = 'https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.0/chart.umd.min.js';
+  s.onload = function(){ chartLoading = false; done(); };
+  s.onerror = function(){ chartLoading = false; };   // offline or blocked: the tiles still show, the charts stay empty
+  document.head.appendChild(s);
+}
 function renderStats(){
   var empty = !catchEntries.length;
+  if (!empty && typeof Chart === 'undefined') loadChartJs(function(){ if (currentPanel === 'stats') renderStats(); });
   document.getElementById('stats-charts').style.display = empty ? 'none' : 'block';
   if (typeof Chart !== 'undefined'){ Chart.defaults.font.family = 'Archivo, system-ui, sans-serif'; }
   try { renderStatsBase(); } catch(e) {}
