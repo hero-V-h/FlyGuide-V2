@@ -28,7 +28,7 @@ Built from `BUILD_FLYGUIDE_AFRICA.md`, starting from the finished v20 project as
   - Saltwater inputs with a moon-based spring/neap estimate.
 - **Faster on phones**: on a phone-sized screen with the CPU slowed 4×, the page is ready in 1.2 s (was 1.9 s), the longest freeze is 0.35 s (was 1.05 s) and the map flight drops 6 frames (was 28). Nothing visible changed. See [Performance](#performance).
 - **The design is unchanged**, as asked: the field-journal look, map-first Explore, light/dark switch and accessibility work from v20. The brief's §6 tokens (Geist, forest/copper) describe the older v20 look. New components use the current tokens instead, with closed = rust and advisory = brass.
-- **Tests: 99 passed, 19 skipped.** Every skip is a test meant to run at one viewport only. Screenshots are in `dist/screenshots/` (88 files, both sizes, light and dark).
+- **Tests: 108 passed, 20 skipped.** Every skip is a test meant to run at one viewport only. Screenshots are in `dist/screenshots/` (88 files, both sizes, light and dark).
 
 ## What changed
 
@@ -160,6 +160,16 @@ All of D1–D4 matched the extracted v19 values exactly (after whitespace and da
   - Names of countries with a travel advisory are rust-coloured with a warning mark. Info-only countries are dimmer.
   - `scripts/country-shapes.mjs` (`npm run country-shapes`) makes `assets/map/country-shapes.json` from Natural Earth: one simplified outline per country (the tap target) and its label point (pole of inaccessibility), inscribed radius and width through that point. 56 KB, all phases. Each build carries only the countries it shows.
 
+## Search and the region pill
+
+- **The header names the region and its sub-region**: the region in bold ("Dullstroom") with its area under it ("Mpumalanga Highlands"). Regions outside the four legacy ones show their country ("Okavango Panhandle / Botswana"). The pill's accessible name reads both. On phones the pill drops its dot and caret so both lines fit.
+- **Find** (`src/js/ui/find.js`): a search box at the top of Explore, plus a search button in the header (hidden below 480 px, where the Explore box is the way in) and the `/` key from anywhere.
+  - It finds fish, countries, regions, waters and towns in what the build shows (447 entries in the app; phase 1 finds only South Africa). Filler words are ignored ("where can I catch bonefish"), and one-letter typos in longer words still match ("tigerfsh", "lesoto").
+  - **A place** goes straight to its level: a country opens the country, a region or town opens the region, a water opens its region with the water's card.
+  - **A fish** finds every region with a water that holds it, then: one region opens it; one country opens the country; several countries open the Africa view. Matching country names, outlines, region pins and water pins turn gold and the rest dim. The side panel lists the regions by country, with water counts and Pro tags, and a button to clear. A group such as "yellowfish" counts waters that list any of its members; a water that lists only the group does not count for each member.
+  - The list is an ARIA combobox: arrow keys move, Enter picks, Escape clears.
+  - The index builds when the box is first focused (87 ms at 4× CPU slowdown), and each search after that takes about 6 ms.
+
 ## Performance
 
 Measured on the app build with Playwright and Chromium, external network blocked, median of runs. "Phone" is 390×844 with the CPU slowed 4×; "desktop" is 1440×900 at full speed. The map test flies Africa → South Africa → Garden Route and back.
@@ -199,7 +209,7 @@ The HTML file grew about 60 KB, because JSON inside a JavaScript string needs es
 
 ## Tests (Playwright, Chromium, 390×844 and 1440×900, external network blocked)
 
-`npm test` runs the data validation, then the suite: **99 passed, 19 skipped** (one-viewport tests).
+`npm test` runs the data validation, then the suite: **108 passed, 20 skipped** (one-viewport tests).
 
 | Brief | File | Covers |
 |---|---|---|
@@ -211,6 +221,7 @@ The HTML file grew about 60 KB, because JSON inside a JavaScript string needs es
 | 23.15 | `scoring-generic.spec.ts` | Legacy invariant over 20,000+ combinations against the untouched v19 extraction. Every non-legacy region × water × month gives four cards, deterministically (1,500+ cases). §14.2.7 checks |
 | 23.17 | `phases.spec.ts` | Titles; no phase-3-only names in phase-1 visible UI; phase-2 wave visibility |
 | 23.18 | `rules.spec.ts` | A card for every regulation, each with source and last verified; Expired pill; DFFE link; permit wallet |
+| Search | `find.spec.ts` | Region pill shows the region and sub-region; fish search opens every region that holds the fish, marked, and clears; water, country (with a typo) and town go straight there; keyboard and Escape; `/` from another panel; phase 1 finds nothing it does not show |
 | The app | `app-africa.spec.ts` | Opens on Africa with all 57 countries; tackle and operator cards on a water (date and confirm line; no mailto or tel links); contacts hidden inside a block advisory; Learn calendars, wire knots and species tackle; Account → My data view, correct, delete |
 | 23.19 | `payments.spec.ts` | Simulate flow; Paystack with no key falls back with one warning; refund on day 6, gone on day 8; prices only from `PRICING` |
 | 23.11, 23.20 | `screenshots.spec.ts` | Every screen at both sizes, light and dark, plus the Africa view (all phases), Lesotho, rules panel, Sudan advisory, KZN July closed season, permit wallet and POPIA notice |

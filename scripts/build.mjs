@@ -38,7 +38,7 @@ const PHOSPHOR = {
   caret: 'caret-down', back: 'arrow-left', arrow: 'arrow-right', plus: 'plus', minus: 'minus', x: 'x', lock: 'lock',
   pin: 'map-pin', cloud: 'cloud-sun', moon: 'moon', water: 'waves', gauge: 'gauge', sun: 'sun', link: 'link',
   ruler: 'ruler', chart: 'chart-bar', chat: 'chat-circle', calendar: 'calendar-blank', info: 'info', bolt: 'lightning',
-  scroll: 'scroll', fish: 'fish', print: 'printer', crosshair: 'crosshair', warning: 'warning', globe: 'globe-hemisphere-east', camera: 'camera', trash: 'trash', check: 'check', sparkle: 'sparkle', shield: 'shield-check'
+  scroll: 'scroll', fish: 'fish', print: 'printer', crosshair: 'crosshair', warning: 'warning', globe: 'globe-hemisphere-east', camera: 'camera', trash: 'trash', check: 'check', sparkle: 'sparkle', shield: 'shield-check', search: 'magnifying-glass'
 };
 function sprite() {
   let s = '<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><defs>\n';
@@ -72,7 +72,7 @@ const ORDER = [
   'src/js/core/log.js', 'src/js/core/payments/index.js', 'src/js/core/payments/simulate.js', 'src/js/core/payments/paystack.js',
   'src/js/core/payments/payfast.js', 'src/js/core/payments/stripe.js', 'src/js/core/auth.js', 'src/js/core/chat.js', 'src/js/core/knowledge.js',
   'src/js/ui/sheets.js', 'src/js/ui/nav.js', 'src/js/ui/hero.js', 'src/js/ui/advisory-banner.js', 'src/js/ui/rules-card.js',
-  'src/js/ui/water-card.js', 'src/js/ui/tackle-card.js', 'src/js/ui/operator-card.js', 'src/js/ui/country-list.js', 'src/js/ui/map.js', 'src/js/ui/rules.js', 'src/js/ui/permit-wallet.js',
+  'src/js/ui/water-card.js', 'src/js/ui/tackle-card.js', 'src/js/ui/operator-card.js', 'src/js/ui/country-list.js', 'src/js/ui/map.js', 'src/js/ui/find.js', 'src/js/ui/rules.js', 'src/js/ui/permit-wallet.js',
   'src/js/ui/consent.js', 'src/js/ui/my-data.js', 'src/js/ui/whats-new.js', 'src/js/ui/theme.js', 'src/js/ui/init.js'
 ];
 // Build-time inputs that are not part of the bundle

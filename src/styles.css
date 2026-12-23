@@ -173,7 +173,10 @@ a{color:inherit}
 .region-pill{display:flex;align-items:center;gap:var(--s-75);padding:var(--s-50) var(--s-100);min-height:44px;border-radius:var(--r-md);background:var(--surface-2);border:1px solid var(--border);color:var(--ink);font-size:15px;line-height:20px;font-weight:700;font-stretch:85%;transition:transform 160ms var(--ease-out),background-color 200ms ease;max-width:230px}
 .region-pill:active{transform:scale(0.97)}
 .region-pill .dot{width:8px;height:8px;border-radius:var(--r-full);background:var(--gold);box-shadow:0 0 0 2px var(--gold-tint);flex-shrink:0}
-.region-pill span.lbl{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.region-pill span.lbl{display:flex;flex-direction:column;min-width:0;text-align:left}
+.region-pill span.lbl b,.region-pill span.lbl small{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.region-pill span.lbl b{font-weight:700;font-size:15px;line-height:18px}
+.region-pill span.lbl small{font-size:12px;line-height:15px;font-weight:600;font-stretch:100%;color:var(--ink-3)}
 .region-pill svg{width:16px;height:16px;flex-shrink:0;color:var(--ink-3)}
 @media (hover:hover) and (pointer:fine){.region-pill:hover{background:var(--surface-3)}}
 .desk-nav{display:none;gap:var(--s-25);margin-left:auto}
@@ -854,7 +857,9 @@ textarea{min-height:96px;resize:vertical}
   .map-attr.open .map-attr-full{display:block}
   .map-attr.open{align-items:flex-start}
   .map-hint{display:none}
-  .region-pill{max-width:150px}
+  .region-pill{max-width:none;flex:0 1 auto;min-width:0}
+  .region-pill > svg,.region-pill .dot{display:none}
+  .region-pill{padding:var(--s-50) var(--s-75)}
   .brand .brand-word{display:none}
   .compare-grid{grid-template-columns:1fr}
   .stats-grid .stat-num{font-size:20px;line-height:28px}
@@ -1090,3 +1095,48 @@ textarea{min-height:96px;resize:vertical}
 .hero-media.snap img{transition:none!important}
 /* Long card lists: offscreen cards skip layout and paint */
 .rules-grid > .rules-card,#know-species .know-card{content-visibility:auto;contain-intrinsic-size:auto 320px}
+
+/* Find: a fish or a place, then the map goes there */
+.find{position:relative;flex:1 1 320px;max-width:440px;z-index:20}
+.find-box{display:flex;align-items:center;gap:var(--s-75);min-height:48px;padding:0 var(--s-75) 0 var(--s-150);border-radius:var(--r-md);background:var(--surface);border:1px solid var(--border-strong);box-shadow:var(--sh-1, 0 1px 2px rgb(0 0 0 / .06));transition:border-color 150ms ease,box-shadow 150ms ease}
+.find-box:focus-within{border-color:var(--ink-2);box-shadow:0 0 0 3px var(--gold-tint)}
+.find-box > svg{width:20px;height:20px;color:var(--ink-3);flex-shrink:0}
+.find-box input{flex:1;min-width:0;height:46px;padding:0;border:0;border-radius:0;background:transparent;box-shadow:none;color:var(--ink);font:inherit;font-size:16px;line-height:22px;outline:none;-webkit-appearance:none;appearance:none}
+.find-box input::placeholder{color:var(--ink-3)}
+.find-box input::-webkit-search-cancel-button{display:none}
+.find-clear{display:grid;place-items:center;width:40px;height:40px;border-radius:var(--r-full);color:var(--ink-3)}
+.find-clear[hidden]{display:none}
+.find-clear svg{width:18px;height:18px}
+@media (hover:hover) and (pointer:fine){.find-clear:hover{background:var(--surface-2);color:var(--ink)}}
+.find-list{position:absolute;left:0;right:0;top:calc(100% + 6px);margin:0;padding:var(--s-50);list-style:none;background:var(--surface);border:1px solid var(--border-strong);border-radius:var(--r-md);box-shadow:var(--sh-3);max-height:min(420px,60vh);overflow:auto}
+.find-list[hidden]{display:none}
+.find-opt{display:flex;align-items:center;gap:var(--s-100);min-height:48px;padding:var(--s-50) var(--s-100);border-radius:var(--r-sm);cursor:pointer}
+.find-opt > svg{width:20px;height:20px;color:var(--ink-3);flex-shrink:0}
+.find-opt .t{display:flex;flex-direction:column;min-width:0;flex:1}
+.find-opt .t b{font-size:15px;line-height:20px;color:var(--ink);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.find-opt .t span{font-size:13px;line-height:18px;color:var(--ink-3);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.find-kind{font-size:11px;line-height:16px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--ink-3);flex-shrink:0}
+.find-opt.active{background:var(--surface-2)}
+.find-opt.active > svg{color:var(--ink)}
+@media (hover:hover) and (pointer:fine){.find-opt:hover{background:var(--surface-2)}}
+.find-none{padding:var(--s-100);font-size:14px;line-height:20px;color:var(--ink-2)}
+.find-side{border:1px solid var(--border-strong);border-radius:var(--r-lg);padding:var(--s-150);margin-bottom:var(--s-200);background:var(--surface-2)}
+.find-side-head{display:flex;align-items:flex-start;justify-content:space-between;gap:var(--s-100)}
+.find-side .body-6{margin:var(--s-50) 0 var(--s-100)}
+.find-side .list-btn{background:var(--surface)}
+/* Map marks for a fish search: matches in gold, the rest step back */
+.mk-country.match .cn-btn{color:#FFD98A}
+.mk-country.dim:not(.clash) .mk-inner{opacity:.42}
+.lvl-africa .cshape.match{fill:rgb(255 210 120 / .16)}
+.lvl-africa .cshape.match.hot{fill:rgb(255 210 120 / .26)}
+.mk[data-r].dim{opacity:.45}
+.mk[data-r].match .mk-pin{box-shadow:0 0 0 3px #FFD98A,0 4px 12px rgb(0 0 0 / .45)}
+.mk[data-r].match .mk-text{border-color:#C9962E}
+.mk-venue.dim{opacity:.45}
+.mk-venue.match .v-btn{box-shadow:0 0 0 3px #FFD98A,0 3px 8px rgb(0 0 0 / .45)}
+/* the search lives on Explore; on narrow phones the header keeps its room for the region */
+@media (max-width:479px){ .top-actions .find-open{display:none} }
+@media (max-width:639px){
+  .find{flex-basis:100%;max-width:none}
+  .region-pill span.lbl small{font-size:11px;line-height:14px}
+}

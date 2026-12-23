@@ -28,6 +28,7 @@ function ensureGroup(key){
     var d = g.items[i].meta, w = d.w ? [d.w[0] - MAP_DATA.origin.x, d.w[1] - MAP_DATA.origin.y] : proj(d.p);
     var m = { el: el, x: w[0], y: w[1], kind: d.kind, region: d.region || null, country: d.c || d.country || null, wid: d.wid || null, blocked: !!d.blocked, ox: 0, oy: 0, shown: false, group: key, r: d.r || 0, span: d.span || null };
     el._m = m; MAP.markers.push(m);
+    if (MAP.find && typeof applyFindMarks === 'function') setTimeout(applyFindMarks, 0);
   });
   g.el = box;
   document.getElementById('map-overlay').appendChild(box);
@@ -427,7 +428,7 @@ function placeCountryNames(obstacles, inside, hit){
   var s = MAP.cam.s, names = MAP.markers.filter(function(m){ return m.kind === 'A' && m.shown; });
   names.forEach(function(m){
     var info = m.el.classList.contains('info');
-    m.rank = (info ? 1e6 : 0) - m.r - (m.country === 'ZA' ? 1e5 : 0);
+    m.rank = (info ? 1e6 : 0) - m.r - (m.country === 'ZA' ? 1e5 : 0) - (MAP.find && MAP.find.countries.indexOf(m.country) > -1 ? 2e5 : 0);
     var t = m.el.querySelector('.cn-text');
     if (!m.tw1){ m.el.classList.remove('wrap'); t.style.fontSize = '12px'; m.tw1 = t.offsetWidth; m.el.classList.add('wrap'); m.tw2 = t.offsetWidth; m.el.classList.remove('wrap'); }
   });
@@ -760,8 +761,9 @@ function renderMapSide(initial){
     if (AF.regions[k] && AF.regions[k].notCovered.length) h += '<p class="caption-5 muted"><b>Not yet covered:</b> ' + esc(AF.regions[k].notCovered.join('; ')) + '</p>';
     h += '</div>' + MAP_NOTE;
   }
-  side.innerHTML = h;
+  side.innerHTML = (typeof findSideHtml === 'function' ? findSideHtml() : '') + h;
   syncRegionMarkers();
+  if (typeof applyFindMarks === 'function') applyFindMarks();
 }
 // keep the region markers' lock state and current region current
 function syncRegionMarkers(){

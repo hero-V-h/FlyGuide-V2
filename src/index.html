@@ -100,7 +100,7 @@
 <header class="topbar" id="topbar">
   <a class="brand" href="#explore" onclick="event.preventDefault();go('explore')"><span class="brand-mark"><svg><use href="#i-fly"/></svg></span><span class="brand-word">FlyGuide</span></a>
   <button class="region-pill" onclick="go('explore');setTimeout(function(){document.getElementById('map-card').scrollIntoView({behavior:'smooth',block:'start'})},60)" aria-label="Change region">
-    <span class="dot"></span><span class="lbl" id="region-pill-label">Dullstroom</span><svg><use href="#i-caret"/></svg>
+    <span class="dot"></span><span class="lbl"><b id="region-pill-label">Dullstroom</b><small id="region-pill-sub">Mpumalanga Highlands</small></span><svg><use href="#i-caret"/></svg>
   </button>
   <nav class="desk-nav" aria-label="Primary">
     <button class="desk-link" data-go="explore">Explore</button>
@@ -112,6 +112,7 @@
   </nav>
   <div class="top-actions">
     <span class="plan-chip" id="trial-chip"></span>
+    <button type="button" class="icon-btn find-open" onclick="openFind()" aria-label="Search for a fish or a place" title="Search (/)"><svg><use href="#i-search"/></svg></button>
     <button type="button" class="icon-btn" id="theme-btn" onclick="toggleTheme()" aria-label="Switch to dark mode" title="Switch to dark mode"><svg><use href="#i-moon"/></svg></button>
     <button class="icon-btn" onclick="showNotifications()" aria-label="Alerts and tips"><svg><use href="#i-bell"/></svg><span class="dot-badge" id="notif-dot"></span></button>
     <button class="avatar-btn" id="account-avatar" onclick="accountButton()" aria-label="Account">?</button>
@@ -127,6 +128,15 @@
     <div>
       <div class="eyebrow"><span id="hero-tag">Dullstroom · Mpumalanga Highlands</span></div>
       <h1 class="heading-2" id="explore-title">The waters of South Africa</h1>
+    </div>
+    <div class="find" id="find">
+      <label class="sr-only" for="find-input">Search for a fish or a place</label>
+      <div class="find-box">
+        <svg aria-hidden="true"><use href="#i-search"/></svg>
+        <input id="find-input" type="search" role="combobox" aria-expanded="false" aria-controls="find-list" aria-autocomplete="list" autocomplete="off" spellcheck="false" enterkeyhint="go" placeholder="A fish or a place: tigerfish, Lesotho, Mooi River" oninput="findInput()" onkeydown="findKey(event)" onfocus="findFocus()" onblur="findBlur()"/>
+        <button type="button" class="find-clear" id="find-clear" onclick="findReset()" aria-label="Clear the search" hidden><svg aria-hidden="true"><use href="#i-x"/></svg></button>
+      </div>
+      <ul class="find-list" id="find-list" role="listbox" aria-label="Places and fish" hidden></ul>
     </div>
   </header>
 
