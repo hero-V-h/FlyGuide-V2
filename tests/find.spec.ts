@@ -6,8 +6,8 @@ test('the region pill follows the map: Africa, a country, a region with its sub-
   await expect(page.locator('#region-pill-label')).toHaveText('Africa');
   await expect(page.locator('#hero-tag')).toHaveText(/^Africa · \d+ countries$/);
   await page.evaluate(() => (window as any).mapCountry('BW')); await waitFlight(page);
-  await expect(page.locator('#region-pill-label')).toHaveText('Botswana');
-  await expect(page.locator('#region-pill-sub')).toContainText('Africa');
+  await expect(page.locator('#region-pill-label')).toHaveText('Africa');
+  await expect(page.locator('#region-pill-sub')).toHaveText('Botswana · choose a region');
   await page.evaluate(() => (window as any).mapRegion('bw_panhandle')); await waitFlight(page);
   await expect(page.locator('#region-pill-label')).toHaveText('Okavango Panhandle');
   await expect(page.locator('#region-pill-sub')).toHaveText('Botswana');
