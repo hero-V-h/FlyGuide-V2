@@ -35,7 +35,6 @@ function foldAll(root, cardSel, headSel, note){ if (root) root.querySelectorAll(
 function toggleFold(head){
   var card = head.closest('.fold'), open = !card.classList.contains('open');
   card.classList.toggle('open', open); head.setAttribute('aria-expanded', String(open));
-  if (open && _imgLoadQueue.length) _processImgQueue();
 }
 document.addEventListener('click', function(e){
   var head = e.target.closest && e.target.closest('.fold-head');
@@ -44,17 +43,6 @@ document.addEventListener('click', function(e){
 document.addEventListener('keydown', function(e){
   if ((e.key === 'Enter' || e.key === ' ') && e.target.classList && e.target.classList.contains('fold-head')){ e.preventDefault(); toggleFold(e.target); }
 });
-
-// Fly photos: fetched when their card is open, and shown only once they have arrived.
-// (A hidden image marked "lazy" is never fetched, so the attribute goes.)
-var baseMakeFlyImg = makeFlyImg;
-makeFlyImg = function(k, n, t, h){ return baseMakeFlyImg(k, n, t, h).replace(' loading="lazy"', ''); };
-var baseImgQueue = _processImgQueue;
-_processImgQueue = function(){
-  var wait = _imgLoadQueue.filter(function(i){ var el = $id(i.uid); return el && el.closest('.fold:not(.open)'); });
-  _imgLoadQueue = _imgLoadQueue.filter(function(i){ return wait.indexOf(i) < 0; });
-  baseImgQueue(); _imgLoadQueue = wait;
-};
 
 // ── Rearrange the shared screens once, before the app starts ──
 (function layout(){
@@ -445,3 +433,25 @@ findPick = function(i){
   if (at[1]) document.querySelectorAll('.know-nav-btn').forEach(function(b){ if ((b.getAttribute('onclick') || '').indexOf("'" + at[1] + "'") > -1) b.click(); });
 };
 openFind = function(){ var i = $id('find-input'); i.focus({ preventScroll: true }); i.select(); };
+
+// ── Sidebar: full, or a strip of icons (wide screens; remembered on this device) ──
+function setSide(slim){
+  document.body.classList.toggle('side-slim', slim);
+  var b = $id('side-toggle'), t = slim ? 'Expand the sidebar' : 'Collapse the sidebar';
+  b.setAttribute('aria-expanded', String(!slim)); b.setAttribute('aria-label', t); b.title = t;
+  document.querySelectorAll('.side-nav button').forEach(function(n){
+    if (!n._name) n._name = n.textContent.replace(/Pro$/, '').trim();
+    if (slim) n.title = n._name; else n.removeAttribute('title');
+  });
+}
+function toggleSide(){
+  var slim = !document.body.classList.contains('side-slim'), c = MAP.cam, home = levelCam(), s = c.s;
+  var moved = Math.abs(Math.log(c.s / home.s)) > 0.01 || Math.hypot(c.x - home.x, c.y - home.y) * c.s > 4;
+  setSide(slim);
+  try { localStorage.setItem('fg_side', slim ? 'slim' : 'full'); } catch(e) {}
+  // the map refits itself when its size changes: put back a view the user had moved to
+  if (moved && currentPanel === 'explore') requestAnimationFrame(function(){ requestAnimationFrame(function(){ MAP.cam = { x: c.x, y: c.y, s: s }; renderMap(); placeLabels(); }); });
+}
+// the whole search box is the target, not just the text field inside it
+$id('find').querySelector('.find-box').addEventListener('click', function(e){ if (!e.target.closest('button')) $id('find-input').focus(); });
+(function(){ var v = null; try { v = localStorage.getItem('fg_side'); } catch(e) {} setSide(v === 'slim'); })();

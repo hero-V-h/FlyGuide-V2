@@ -479,6 +479,13 @@ textarea{min-height:96px;resize:vertical}
 .badge.nymph{background:var(--slate-tint);color:var(--slate)}
 .badge.streamer{background:var(--rust-tint);color:var(--rust)}
 .badge.wet{background:var(--surface-3);color:var(--ink-2)}
+.fly-photo{margin:0 var(--s-200)}
+.fly-photo img{display:block;width:100%;height:auto;aspect-ratio:2/1;object-fit:cover;border-radius:var(--r-lg);background:var(--surface-3)}
+.fly-photo img:not([src]){visibility:hidden}
+.fly-photo figcaption{display:flex;flex-wrap:wrap;align-items:center;gap:0 var(--s-75);padding-top:var(--s-50);font-size:12px;line-height:16px;color:var(--ink-3)}
+.fly-photo figcaption b{font-weight:650;color:var(--ink-2)}
+.fly-photo figcaption a{display:inline-flex;align-items:center;min-height:24px;color:inherit;text-decoration:none}
+.fly-photo figcaption a:is(:hover,:focus-visible){text-decoration:underline}
 .fly-img-wrap{margin:0 var(--s-200);border-radius:var(--r-lg)!important;overflow:hidden;background:var(--surface-3)}
 /* placeholder until a photo loads: contour plate with the pattern name */
 .fly-ph{position:relative;isolation:isolate;width:100%;height:100%;display:flex;align-items:center;justify-content:center;gap:var(--s-75);flex-direction:column;color:var(--ink-3);background:var(--surface-2)}
@@ -608,8 +615,6 @@ textarea{min-height:96px;resize:vertical}
 .species-header{padding:var(--s-200) var(--s-300);color:#fff}
 .species-name{font-size:26px;line-height:28px;font-weight:800;font-stretch:var(--condensed);text-transform:uppercase;letter-spacing:.01em}
 .species-latin{font-size:14px;line-height:20px;color:rgb(255 255 255 / .94)}
-.species-img-wrap{position:relative;height:180px;background:var(--surface-3);overflow:hidden}
-.species-img-credit{position:absolute;right:var(--s-75);bottom:var(--s-75);font-size:12px;line-height:16px;color:#fff;background:rgb(0 0 0 / .55);padding:var(--s-25) var(--s-75);border-radius:var(--r-sm)}
 .species-body{padding:var(--s-200) var(--s-300) var(--s-300)}
 .species-stat-row{display:flex;flex-wrap:wrap;gap:var(--s-50)}
 .species-stat{font-size:12px;line-height:16px;font-weight:500;padding:var(--s-50) var(--s-75);border-radius:var(--r-sm);background:var(--surface-3);color:var(--ink-2)}

@@ -219,7 +219,7 @@ details[open] > summary::after{transform:translateY(4px) rotate(-135deg)!importa
 .rig-scope{margin-top:var(--s-200)}
 .confidence-bar{background:none;border:0;padding:0;margin-bottom:var(--s-75)}
 .quiet .fly.enter{animation:none}
-.fly-img-wrap:not(:has(img[style*="display: block"])){display:none}
+.fly-img-wrap{display:none}
 .paywall-banner-title,.log-entry-venue{font-size:18px;line-height:24px;font-stretch:92%;font-weight:700;text-transform:none}
 .paywall-banner{border-radius:var(--r-xl);background:var(--surface);color:var(--ink);border:1px solid var(--border)}
 .paywall-banner .paywall-banner-title{color:var(--ink)}.paywall-banner .paywall-banner-sub{color:var(--ink-2)}
@@ -356,3 +356,30 @@ details[open] > summary::after{transform:translateY(4px) rotate(-135deg)!importa
 @media (prefers-reduced-motion:reduce){.place,.map-foot,.fold > .fold-head::after{transition:none}.sheet,.sheet.open{transition:opacity 160ms ease}}
 @media print{.bar,.subtabs,.tabbar,.page-head,.rec-form,#results,.rec-results .sec-head{display:none!important}main{padding:0!important}}
 .mk-venue .v-label{max-width:min(240px,58vw);overflow:hidden;text-overflow:ellipsis}
+
+/* ── Sidebar collapse ── */
+.side-toggle{display:none}
+@media (min-width:960px){
+  .side-toggle{display:grid;place-items:center;position:absolute;top:18px;right:8px;width:40px;height:40px;border-radius:var(--r-md);color:var(--ink-3)}
+  .side-toggle svg{width:20px;height:20px}
+  .bar .brand{padding-right:40px;gap:var(--s-75);font-size:16px;white-space:nowrap}
+  .side-slim{--side:68px}
+  .side-slim .bar{align-items:center;padding-left:var(--s-75);padding-right:var(--s-75);gap:var(--s-100)}
+  .side-slim .brand{padding:0}
+  .side-slim .brand-word,.side-slim .you-text,.side-slim .pro-tag{display:none}
+  .side-slim .side-toggle{position:static;width:44px}
+  .side-slim .side-nav{width:100%;align-items:center}
+  .side-slim .side-nav button{width:44px;min-height:44px;padding:0;justify-content:center;gap:0;font-size:0}
+  .side-slim .side-nav h2{width:28px;height:1px;padding:0;margin:var(--s-75) 0;background:var(--border-strong);font-size:0;flex-shrink:0}
+  .side-slim .you{padding:var(--s-75) 0 0}
+  /* search is an icon until it is used, then it opens over the page */
+  .side-slim .find{width:44px;height:44px}
+  .side-slim .find-box{width:44px;overflow:hidden;padding:0 12px}
+  .side-slim .find-box svg{flex-shrink:0}
+  .side-slim .find-box input{cursor:pointer}
+  .side-slim .find:focus-within .find-box{width:320px;position:absolute;left:0;z-index:2;box-shadow:0 0 0 3px var(--olive-tint),var(--sh-2)}
+  .side-slim .find:focus-within .find-box input{cursor:text}
+  .side-slim .find:not(:focus-within) .find-clear{display:none}
+}
+@media (min-width:960px) and (hover:hover) and (pointer:fine){.side-toggle:hover{background:var(--surface-2);color:var(--ink)}}
+@media (min-width:960px) and (max-height:700px){.side-slim .side-nav button{min-height:38px}}

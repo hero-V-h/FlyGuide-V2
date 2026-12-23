@@ -24,7 +24,6 @@ var currentUser = null;
 var billingCycle = 'monthly';
 var selectedPlan = 'pro';
 var chatHistory = [];
-var _imgLoadQueue = [];
 var lastFocus = null;
 var toastTimer = null;
 

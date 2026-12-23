@@ -177,3 +177,19 @@ test('size budget for every phase (§3)', async ({}, info) => {
     expect(html).not.toMatch(/['"]secret['"]\s*:/i);
   }
 });
+
+test('fly photos are built in, credited, and never fetched from another site', async ({ page }) => {
+  const outside: string[] = [];
+  page.on('request', (r) => { if (/wiki/.test(r.url())) outside.push(r.url()); });
+  await openApp(page); await asOwner(page);
+  const bad = await page.evaluate(() => { const w = window as any, all = new Set(Object.values(w.REGIONS).flatMap((r: any) => Object.keys(r.flies || {})));
+    return Object.keys(w.FLY_PHOTOS).filter((k) => !all.has(k) || !document.querySelector('script[data-img="' + w.FLY_PHOTOS[k][0] + '"]') || !(w.FLY_PHOTO_CREDITS[w.FLY_PHOTOS[k][0]] || []).every(Boolean)); });
+  expect(bad).toEqual([]);
+  await page.evaluate(() => (window as any).setRegion('dullstroom', { silent: true }));
+  await go(page, 'flybox');
+  const photo = page.locator('#flybox-list .fly', { hasText: 'Parachute Adams' }).locator('.fly-photo').first();
+  await photo.scrollIntoViewIfNeeded();
+  await expect.poll(() => photo.locator('img').evaluate((i: HTMLImageElement) => i.naturalWidth)).toBeGreaterThan(399);
+  await expect(photo.locator('a')).toHaveAttribute('href', /commons\.wikimedia\.org/);
+  expect(outside).toEqual([]);
+});

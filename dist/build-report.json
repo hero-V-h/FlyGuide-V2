@@ -5,12 +5,12 @@
       "phase": 1,
       "file": "dist/FlyGuide_v21_phase1.html",
       "artifact": "dist/FlyGuide_v21_phase1.artifact.html",
-      "htmlBytes": 4293595,
+      "htmlBytes": 4490428,
       "mapImageryRawBytes": 2126214,
       "dataBytes": 255122,
       "heroPhotoRawBytes": 312146,
-      "scriptBytes": 747469,
-      "cssBytes": 225497,
+      "scriptBytes": 748064,
+      "cssBytes": 225835,
       "rollout": {
         "wave": 1,
         "show": [
@@ -28,12 +28,12 @@
       "phase": 2,
       "file": "dist/FlyGuide_v21_phase2.html",
       "artifact": "dist/FlyGuide_v21_phase2.artifact.html",
-      "htmlBytes": 5474525,
+      "htmlBytes": 5876778,
       "mapImageryRawBytes": 2831062,
       "dataBytes": 483385,
       "heroPhotoRawBytes": 312146,
-      "scriptBytes": 986564,
-      "cssBytes": 225497,
+      "scriptBytes": 987159,
+      "cssBytes": 225835,
       "rollout": {
         "wave": 2,
         "show": [
@@ -56,12 +56,12 @@
       "phase": 3,
       "file": "dist/FlyGuide_v21.html",
       "artifact": "dist/FlyGuide_v21.artifact.html",
-      "htmlBytes": 5747470,
+      "htmlBytes": 6149723,
       "mapImageryRawBytes": 2831062,
       "dataBytes": 706008,
       "heroPhotoRawBytes": 312146,
-      "scriptBytes": 1259509,
-      "cssBytes": 225497,
+      "scriptBytes": 1260104,
+      "cssBytes": 225835,
       "rollout": {
         "wave": 3,
         "show": [

@@ -124,7 +124,8 @@ All of D1–D4 matched the extracted v19 values exactly (after whitespace and da
 | Tides | No API. Spring/neap estimated from the moon phase, labelled "approx." | Medium |
 | EOX 2016 imagery | All baked imagery, CC BY 4.0 | Low |
 | Natural Earth | Borders | Low |
-| FishBase, GBIF, Wikimedia | Not bundled | — |
+| FishBase, GBIF | Not bundled | — |
+| Wikimedia Commons | 21 fly photos, resized and cropped; public domain, CC BY or CC BY-SA. Photographer, licence and source link shown under each photo | Low |
 | Operator, club and FOSAF pages | Cited and linked per record; no text or photos copied | Low |
 | UK FCDO | Advisory text with source and date | Low |
 
@@ -244,7 +245,7 @@ The HTML file grew about 60 KB, because JSON inside a JavaScript string needs es
 - Accounts live in each browser (`fg_users`, base64 passwords). This is a demo, not secure auth.
 - Chat and live payments need a small backend before launch. Never put a secret key in client code.
 - Open-Meteo in a paid product needs its paid plan (OD-4).
-- The claude.ai preview blocks live weather, Wikipedia photos, chat, CSV download and printing. Accounts, consent and the permit wallet last only for the visit there.
+- The claude.ai preview blocks live weather, chat, CSV download and printing. Accounts, consent and the permit wallet last only for the visit there.
 - Regulation data is a dated snapshot (29 Nov 2026), and several tariffs have expired (Ezemvelo 31 Oct 2026; UWA). The app shows dates and is not a legal authority.
 - DWS flows are not shown. Tides are a moon-phase estimate.
 - Venue pins mark general areas, not access points.
@@ -252,6 +253,15 @@ The HTML file grew about 60 KB, because JSON inside a JavaScript string needs es
 - The POPIA addendum and ECTA clause are drafts pending legal review.
 
 See [docs/v21-tables.md](docs/v21-tables.md) for the coordinate table, flagged records, rules to re-verify and advisories to re-check.
+
+## Fly photos
+
+Fly photos never loaded: the hidden images were marked `loading="lazy"`, which browsers never fetch while hidden. The links behind them were poor too: 9 articles no longer exist, "Copper John" now leads to a prison, and several pointed at insects, not flies.
+
+- **Now built in:** 21 photos for 26 flies, about 290 KB, chosen by eye to show the named pattern. Where a photo shows a variant or a close relative, the caption says so. The app no longer contacts Wikipedia.
+- **No photo:** the other flies keep the name plate (hidden in the prototype). No clear, freely licensed photo of the pattern was found in the Wikipedia articles checked.
+- **To add or change one:** edit `src/data/fly-photos.json`, then run `python3 scripts/fetch-photos.py <cache folder>`. The script stops on any licence it does not recognise.
+- **Phase 1 build** uses 400 px copies to stay under its size limit (4.28 of 4.30 MB). The full app is at 5.86 of 6.00 MB and the prototype at 5.91, so there is room for only a few more photos.
 
 ## Proto-FlyGuide (prototype)
 
@@ -265,5 +275,5 @@ Build it with `npm run build:proto` (output `dist/Proto-FlyGuide.html` and `.art
 - **Pick a fly, rigs, tippet:** results show on arrival and follow the form. Less used conditions sit under More conditions.
 - **Long lists:** flies, species, rules and operators show one line each until opened. Learn on a phone went from 21,435 to 1,358 px, Rules from 25,218 to 8,318 px, Fly box from 9,700 to 2,539 px.
 - **Shared code touched:** `FEATURE.mapFull` and `FEATURE.proto` switches in `map.js` and `log.js` (off in the app), and one icon name in `find.js`.
-- **Known, in the app only:** fly photos never load there, because the hidden images are marked `loading="lazy"`. The prototype loads them when a card is opened.
+- **Sidebar:** collapses to a strip of icons with the button beside the name; the choice is kept on the device.
 - **Tests:** `tests/proto.spec.ts`, including one that checks both builds give the same picks for the same conditions.

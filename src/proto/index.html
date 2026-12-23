@@ -15,6 +15,7 @@
 <!-- One header for every screen: a row on phones, the sidebar on wide screens -->
 <header class="bar" id="topbar">
   <a class="brand" href="#explore" onclick="event.preventDefault();go('explore')" aria-label="Proto-FlyGuide, open the map"><span class="brand-mark"><svg><use href="#i-fly"/></svg></span><span class="brand-word">Proto-FlyGuide</span></a>
+  <button type="button" class="side-toggle" id="side-toggle" onclick="toggleSide()" aria-controls="side-nav" aria-expanded="true" aria-label="Collapse the sidebar" title="Collapse the sidebar"><svg><use href="#i-sidebar"/></svg></button>
   <div class="find" id="find">
     <label class="sr-only" for="find-input">Search for a fish, a place or a tool</label>
     <div class="find-box">
@@ -24,7 +25,7 @@
     </div>
     <ul class="find-list" id="find-list" role="listbox" aria-label="Fish, places and tools" hidden></ul>
   </div>
-  <nav class="side-nav" aria-label="All features">
+  <nav class="side-nav" id="side-nav" aria-label="All features">
     <button type="button" data-go="explore"><svg><use href="#i-map"/></svg>Map</button>
     <button type="button" data-go="recommend"><svg><use href="#i-target"/></svg>Pick a fly</button>
     <h2>Flies and rigs</h2>

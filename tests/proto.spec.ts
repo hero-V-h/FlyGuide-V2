@@ -210,13 +210,33 @@ test.describe('Proto-FlyGuide', () => {
     await expect.poll(at).toBe('half');
   });
 
-  test('fly photos load when a card is open', async ({ page }) => {
-    const png = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==', 'base64');
+  test('the sidebar collapses to icons, stays that way, and every feature still opens', async ({ page }) => {
+    test.skip(phone(page), 'Phones use the tab bar');
+    await open(page); await settled(page);
+    const width = async () => (await page.locator('.bar').boundingBox())!.width;
+    const wide = await width(), stage = (await page.locator('#map-stage').boundingBox())!.width;
+    await page.getByRole('button', { name: 'Collapse the sidebar' }).click();
+    expect(await width()).toBeLessThan(80);
+    expect((await page.locator('#map-stage').boundingBox())!.width).toBeGreaterThan(stage + 120);
+    for (const name of ['Fly box', 'Rules and permits', 'Stats']) {
+      await page.getByRole('navigation', { name: 'All features' }).getByRole('button', { name }).click();
+      await expect(page.getByRole('heading', { level: 1, name })).toBeVisible();
+    }
+    await page.locator('.find-box').click(); await page.keyboard.type('knots');
+    expect((await page.locator('.find-box').boundingBox())!.width).toBeGreaterThan(300);
+    await page.keyboard.press('Enter');
+    await expect(page.locator('#know-knots')).toBeVisible();
+    await page.reload(); await expect(page.locator('body')).toHaveClass(/side-slim/);
+    await page.getByRole('button', { name: 'Expand the sidebar' }).click();
+    expect(await width()).toBe(wide);
+  });
+
+  test('fly photos show when a card is open', async ({ page }) => {
     await open(page);
-    await page.route(/wiki(p|m)edia\.org/, (r) => /summary/.test(r.request().url()) ? r.fulfill({ json: { thumbnail: { source: 'https://upload.wikimedia.org/x.png' } }, headers: { 'access-control-allow-origin': '*' } }) : r.fulfill({ body: png, contentType: 'image/png' }));
     await page.evaluate(() => (window as any).go('flybox'));
-    const card = page.locator('#flybox-list .fly:has(img)').first();
+    const card = page.locator('#flybox-list .fly:has(.fly-photo)').first();
     await card.locator('.fly-header').click();
-    await expect(card.locator('img')).toBeVisible();
+    await expect(card.locator('.fly-photo img')).toHaveJSProperty('naturalWidth', 560);
+    await expect(card.locator('.fly-photo a')).toBeVisible();
   });
 });

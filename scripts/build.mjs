@@ -41,7 +41,7 @@ const PHOSPHOR = {
   caret: 'caret-down', back: 'arrow-left', arrow: 'arrow-right', plus: 'plus', minus: 'minus', x: 'x', lock: 'lock',
   pin: 'map-pin', cloud: 'cloud-sun', moon: 'moon', water: 'waves', gauge: 'gauge', sun: 'sun', link: 'link',
   ruler: 'ruler', chart: 'chart-bar', chat: 'chat-circle', calendar: 'calendar-blank', info: 'info', bolt: 'lightning',
-  scroll: 'scroll', fish: 'fish', print: 'printer', crosshair: 'crosshair', warning: 'warning', globe: 'globe-hemisphere-east', camera: 'camera', trash: 'trash', check: 'check', user: 'user-circle', sparkle: 'sparkle', shield: 'shield-check', search: 'magnifying-glass'
+  scroll: 'scroll', fish: 'fish', print: 'printer', crosshair: 'crosshair', warning: 'warning', globe: 'globe-hemisphere-east', camera: 'camera', trash: 'trash', check: 'check', user: 'user-circle', sidebar: 'sidebar-simple', sparkle: 'sparkle', shield: 'shield-check', search: 'magnifying-glass'
 };
 function sprite() {
   let s = '<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><defs>\n';
@@ -61,13 +61,17 @@ const HERO = ['dullstroom', 'kzn', 'ec', 'cape'];
 // Images travel as inert base64 blocks after the app script (see imgBlocks), never inside the JavaScript:
 // the engine only tokenises them, and the app turns each into a Blob URL the first time it is shown.
 const heroJs = 'var REGION_HERO_IMAGES = imgStore(' + JSON.stringify(Object.fromEntries(HERO.map((k) => [k, 'hero-' + k]))) + ');\n';
+// Fly photos: key → [image, what it shows if not the exact fly]; image → [photographer, licence, source page]
+const CREDITS = JSON.parse(read('assets/flies/credits.json'));
+const photosJs = `var FLY_PHOTOS = ${JSON.stringify(Object.fromEntries(Object.entries(JSON.parse(read('src/data/fly-photos.json'))).filter(([k]) => k[0] !== '_').map(([k, v]) => [k, ['fly-' + CREDITS[v.file].img, v.shows || '']])))};
+var FLY_PHOTO_CREDITS = ${JSON.stringify(Object.fromEntries(Object.values(CREDITS).map((c) => ['fly-' + c.img, [c.by, c.licence, c.page]])))};\n`;
 const b64 = (file) => fs.readFileSync(r(file)).toString('base64');
 
 // ── App script, in load order ──
 const ORDER = [
   'src/js/core/img-store.js', 'src/data/config.js', '@features', 'src/config/pricing.js', 'src/config/payment.js', 'src/config/rollout.js',
   'src/data/regions.js', 'src/data/rigs.js', 'src/data/weather.js', 'src/data/chat.js',
-  'src/data/wiki.js', 'src/data/legal.js', 'src/data/notifications.js', 'src/data/knowledge.js', 'src/data/geo.js',
+  '@photos', 'src/data/legal.js', 'src/data/notifications.js', 'src/data/knowledge.js', 'src/data/geo.js',
   '@africa', 'src/data/africa/closures.js', 'src/data/africa/rule-logic.js',
   '@hero', '@map',
   'src/js/core/state.js', 'src/js/core/a11y.js', 'src/js/core/images.js', 'src/js/core/tides.js', 'src/js/core/catalog.js', 'src/js/core/gates.js',
@@ -80,7 +84,7 @@ const ORDER = [
 ];
 if (PROTO) ORDER.splice(ORDER.indexOf('src/js/ui/init.js'), 0, 'src/proto/proto.js');
 // Build-time inputs that are not part of the bundle
-const BUILD_ONLY = new Set(['src/data/corrections.js']);
+const BUILD_ONLY = new Set(['src/data/wiki.js', 'src/data/corrections.js']);
 // Every src/js and src/config file must be listed, so nothing is silently left out
 const listed = new Set(ORDER.filter((f) => !f.startsWith('@')));
 for (const dir of ['src/js/core', 'src/js/core/payments', 'src/js/ui', 'src/data', 'src/config']) for (const f of fs.readdirSync(r(dir))) if (f.endsWith('.js') && !listed.has(`${dir}/${f}`) && !BUILD_ONLY.has(`${dir}/${f}`)) throw new Error('Not in build order: ' + dir + '/' + f);
@@ -160,6 +164,7 @@ const jsonVar = (name, v) => `var ${name} = JSON.parse(${JSON.stringify(JSON.str
 const mapJs = jsonVar('MAP_DATA', MAP_DATA) + '\n';
 const imgBlocks = [
   ...HERO.map((k) => ['hero-' + k, `assets/hero/${k}.webp`]),
+  ...Object.values(CREDITS).map((c) => ['fly-' + c.img, `assets/flies/${P === 1 ? 'small/' : ''}${c.img}.webp`]),
   ...images.map((i) => ['map-' + i.id, 'assets/map/' + i.file])
 ].map(([id, file]) => `<script type="text/plain" data-img="${id}" data-mime="image/${file.split('.').pop()}">${b64(file)}</script>`).join('\n');
 
@@ -168,7 +173,7 @@ const NAMES = ALL_ISO.map((c) => ({ iso: c.iso2, phase: c.phase, names: [c.name.
 const featuresJs = `var COUNTRY_NAMES = ${JSON.stringify(NAMES)};\nvar PHASE = ${P};\nvar BUILD_DATE = '${BUILD_DATE}';\nvar FEATURE = ${JSON.stringify({ africaView: true, homeLevel: P === 1 ? 'country' : 'africa', saltwater: true, whatsNew: true, permitWallet: true, ...(PROTO ? { proto: true, mapFull: true } : {}) })};\nvar ROLLOUT_DEFAULT = ${JSON.stringify(ROLLOUT_FOR[P])};\n`;
 let app = '';
 for (const f of ORDER) {
-  const code = f === '@hero' ? heroJs : f === '@map' ? mapJs : f === '@africa' ? africa.js : f === '@features' ? featuresJs : read(f);
+  const code = f === '@hero' ? heroJs : f === '@photos' ? photosJs : f === '@map' ? mapJs : f === '@africa' ? africa.js : f === '@features' ? featuresJs : read(f);
   app += `\n/* ${f} */\n` + code + '\n';
 }
 const appOut = (await esbuild.transform(app, { loader: 'js', target: 'es2019', minify: !DEV, legalComments: 'none', charset: 'utf8' })).code;
