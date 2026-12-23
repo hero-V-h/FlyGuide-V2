@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="en-ZA">
+<head>
+<!--FROM:head-->
+</head>
+<body class="proto">
+<!--BUILD:icons-->
+<a class="skip" href="#main">Skip to content</a>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<!--FROM:AUTH-->
+
+<!--FROM:PLANS-->
+
+<!-- One header for every screen: a row on phones, the sidebar on wide screens -->
+<header class="bar" id="topbar">
+  <a class="brand" href="#explore" onclick="event.preventDefault();go('explore')" aria-label="Proto-FlyGuide, open the map"><span class="brand-mark"><svg><use href="#i-fly"/></svg></span><span class="brand-word">Proto-FlyGuide</span></a>
+  <div class="find" id="find">
+    <label class="sr-only" for="find-input">Search for a fish, a place or a tool</label>
+    <div class="find-box">
+      <svg aria-hidden="true"><use href="#i-search"/></svg>
+      <input id="find-input" type="search" role="combobox" aria-expanded="false" aria-controls="find-list" aria-autocomplete="list" autocomplete="off" spellcheck="false" enterkeyhint="go" placeholder="Fish, place or tool" oninput="findInput()" onkeydown="findKey(event)" onfocus="findFocus()" onblur="findBlur()"/>
+      <button type="button" class="find-clear" id="find-clear" onclick="findReset()" aria-label="Clear the search" hidden><svg aria-hidden="true"><use href="#i-x"/></svg></button>
+    </div>
+    <ul class="find-list" id="find-list" role="listbox" aria-label="Fish, places and tools" hidden></ul>
+  </div>
+  <nav class="side-nav" aria-label="All features">
+    <button type="button" data-go="explore"><svg><use href="#i-map"/></svg>Map</button>
+    <button type="button" data-go="recommend"><svg><use href="#i-target"/></svg>Pick a fly</button>
+    <h2>Flies and rigs</h2>
+    <button type="button" data-go="flybox"><svg><use href="#i-fly"/></svg>Fly box</button>
+    <button type="button" data-go="hatch"><svg><use href="#i-calendar"/></svg>Hatch calendar</button>
+    <button type="button" data-go="rig"><svg><use href="#i-link"/></svg>Rig builder<span class="pro-tag">Pro</span></button>
+    <button type="button" data-go="tippet"><svg><use href="#i-ruler"/></svg>Tippet guide<span class="pro-tag">Pro</span></button>
+    <h2>Guide</h2>
+    <button type="button" data-go="knowledge"><svg><use href="#i-book"/></svg>Learn</button>
+    <button type="button" data-go="rules"><svg><use href="#i-scroll"/></svg>Rules and permits</button>
+    <button type="button" data-go="chat"><svg><use href="#i-chat"/></svg>Ask FlyGuide<span class="pro-tag">Pro</span></button>
+    <h2>Your fishing</h2>
+    <button type="button" data-go="log"><svg><use href="#i-notebook"/></svg>Catch log<span class="pro-tag">Pro</span></button>
+    <button type="button" data-go="stats"><svg><use href="#i-chart"/></svg>Stats<span class="pro-tag">Pro</span></button>
+  </nav>
+  <button type="button" class="you" id="you-btn" onclick="openMenu()" aria-label="Account, alerts and settings" aria-haspopup="dialog">
+    <span class="you-pic"><svg><use href="#i-user"/></svg><span class="dot-badge" id="notif-dot"></span></span>
+    <span class="you-text"><b id="you-name">Guest</b><small id="you-plan">Account and settings</small></span>
+  </button>
+</header>
+
+<!-- Phones: the other screens in the open tab's group -->
+<nav class="subtabs" id="subtabs" aria-label="In this section" hidden></nav>
+
+<main id="main">
+
+<!-- The map is the home screen: the map, and one panel about the place it shows -->
+<section id="panel-explore" class="panel active" aria-labelledby="explore-title">
+  <h1 class="sr-only" id="explore-title">The waters of Africa</h1>
+  <div id="map-section">
+    <div class="map-card" id="map-card">
+      <aside class="place" id="place" data-map-cover aria-label="About this place">
+        <button type="button" class="grab" id="grab" onclick="sheetStep()" aria-label="Show more of the list"><i></i></button>
+        <div class="place-slot" id="place-slot-panel"></div>
+        <div class="place-acts" id="place-acts"></div>
+        <div class="place-tabs" id="place-tabs" role="tablist" aria-label="About this region" hidden>
+          <button type="button" role="tab" id="tab-waters" aria-controls="map-side" aria-selected="true" onclick="placeTab('waters')">Waters</button>
+          <button type="button" role="tab" id="tab-season" aria-controls="place-season" aria-selected="false" onclick="placeTab('season')">Season</button>
+        </div>
+        <div class="place-scroll" id="place-scroll">
+          <div class="map-side" id="map-side" aria-live="polite"></div>
+          <div class="season" id="place-season" role="tabpanel" aria-labelledby="tab-season" hidden>
+            <figure class="plate"><div class="hero-media" id="hero-media"></div><div class="plate-typo" id="plate-typo" aria-hidden="true"></div>
+              <figcaption class="sr-only"><b id="plate-name">Dullstroom</b> <span id="plate-sub"></span></figcaption></figure>
+            <h2 class="season-h" id="ov-title">Calendar</h2>
+            <p class="season-p" id="ov-best"></p>
+            <div class="season-bar" id="season-bar" role="list" aria-label="Season rating by month"></div>
+            <div class="legend"><span><i class="lg-prime"></i>Prime</span><span><i class="lg-good"></i>Good</span><span><i class="lg-tech"></i>Technical</span><span><i class="lg-wd"></i>Weather dependent</span><span><i class="lg-closed"></i>Closed</span><span><i class="lg-unknown"></i>No data</span></div>
+            <h3 class="season-h" id="tm-title">This month</h3>
+            <p class="season-p" id="tm-flies"></p>
+            <p class="season-p muted" id="tm-note"></p>
+            <div id="tm-rules"></div>
+            <dl class="facts"><div><dt>Fly patterns</dt><dd id="hp-flies"></dd></div><div><dt>Waters</dt><dd id="hp-venues"></dd></div><div><dt>Prime season</dt><dd id="hp-best"></dd></div></dl>
+          </div>
+        </div>
+      </aside>
+      <div class="map-stage" id="map-stage" role="region" aria-label="Satellite map of fly fishing regions">
+        <div class="map-world" id="map-world" aria-hidden="true"></div>
+        <div class="map-overlay" id="map-overlay"></div>
+        <div class="map-ui">
+          <div class="place-slot" id="place-slot-map">
+            <div class="place-head" id="place-head">
+              <div class="crumb" id="crumb"><button type="button" onclick="mapUp()" id="crumb-home" aria-label="Back to Africa"><svg><use href="#i-back"/></svg><span hidden>Africa</span></button><span class="here" id="crumb-here" hidden></span></div>
+              <button type="button" class="region-pill" onclick="openFind()" aria-label="Africa"><span class="lbl"><b id="region-pill-label">Africa</b><small id="region-pill-sub">Choose a country</small></span></button>
+            </div>
+          </div>
+          <div class="zoom-ctl">
+            <button type="button" onclick="mapZoomBy(1.6)" aria-label="Zoom in"><svg><use href="#i-plus"/></svg></button>
+            <button type="button" onclick="mapZoomBy(1/1.6)" aria-label="Zoom out"><svg><use href="#i-minus"/></svg></button>
+            <button type="button" onclick="mapRecenter()" aria-label="Recenter"><svg><use href="#i-crosshair"/></svg></button>
+          </div>
+        </div>
+        <div class="map-foot">
+          <div class="scalebar" id="scalebar"><span id="scale-txt">100 km</span><i id="scale-bar"></i></div>
+          <div class="map-foot-r">
+            <div class="map-hint" id="map-hint" hidden></div>
+            <div class="map-attr" id="map-attr">
+              <button type="button" class="map-attr-btn" id="map-attr-btn" onclick="toggleAttribution()" aria-expanded="false" aria-controls="map-attr-full" aria-label="Show full map credits"><svg><use href="#i-info"/></svg></button>
+              <span class="map-attr-short">EOxCloudless 2016 · Natural Earth</span>
+              <span class="map-attr-full" id="map-attr-full">Imagery: EOxCloudless <a href="https://cloudless.eox.at" target="_blank" rel="noopener">cloudless.eox.at</a> by EOX IT Services GmbH (Contains modified Copernicus Sentinel data 2016), CC BY 4.0 · Borders: Natural Earth</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <!-- Written by the shared engine; the panel above shows the same facts once -->
+  <div hidden><span id="hero-tag"></span><span id="hero-title"></span><span id="hero-sub"></span></div>
+</section>
+
+<div class="wrap">
+<!--FROM:RECOMMEND-->
+
+<!--FROM:FLY BOX-->
+
+<!--FROM:HATCH-->
+
+<!--FROM:RIG-->
+
+<!--FROM:TIPPET-->
+
+<!--FROM:LEARN-->
+
+<!--FROM:RULES AND PERMITS-->
+
+<!--FROM:CHAT-->
+
+<!--FROM:CATCH LOG-->
+
+<!--FROM:STATS-->
+</div>
+</main>
+
+<nav class="tabbar" aria-label="Primary">
+  <button type="button" class="tab" data-group="map" onclick="goGroup('map')"><svg><use href="#i-map"/></svg>Map</button>
+  <button type="button" class="tab" data-group="pick" onclick="goGroup('pick')"><svg><use href="#i-target"/></svg>Pick a fly</button>
+  <button type="button" class="tab" data-group="flies" onclick="goGroup('flies')"><svg><use href="#i-fly"/></svg>Flies</button>
+  <button type="button" class="tab" data-group="guide" onclick="goGroup('guide')"><svg><use href="#i-book"/></svg>Guide</button>
+  <button type="button" class="tab" data-group="log" onclick="goGroup('log')"><svg><use href="#i-notebook"/></svg>Log</button>
+</nav>
+
+<!-- Account, alerts, appearance and legal in one place -->
+<div class="sheet" id="menu-sheet" role="dialog" aria-modal="true" aria-label="Account, alerts and settings">
+  <div class="sheet-handle"></div>
+  <button type="button" class="menu-you" onclick="closeSheets(true);accountButton()"><span class="avatar-btn" id="account-avatar">?</span><span class="t"><b id="menu-name">Guest</b><small id="menu-plan">Sign in or create an account</small></span><svg><use href="#i-arrow"/></svg></button>
+  <span class="plan-chip" id="trial-chip" hidden></span>
+  <div class="menu-list">
+    <button type="button" onclick="showNotifications()"><svg><use href="#i-bell"/></svg>Alerts and tips</button>
+    <button type="button" id="theme-btn" onclick="toggleTheme()"><svg><use href="#i-moon"/></svg>Dark mode</button>
+    <button type="button" onclick="showWhatsNew()"><svg><use href="#i-sparkle"/></svg>What's new</button>
+    <button type="button" onclick="showConsent(true)"><svg><use href="#i-shield"/></svg>How FlyGuide handles your information</button>
+    <button type="button" onclick="closeSheets(true);showLegal('privacy')"><svg><use href="#i-lock"/></svg>Privacy policy</button>
+    <button type="button" onclick="closeSheets(true);showLegal('terms')"><svg><use href="#i-scroll"/></svg>Terms and conditions</button>
+  </div>
+</div>
+
+<!--FROM:SHEETS-->
+
+<!--BUILD:app-script-->
+</body>
+</html>

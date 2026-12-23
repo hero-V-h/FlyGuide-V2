@@ -14,7 +14,8 @@
     "corrections": "node scripts/apply-corrections.mjs",
     "import-brief": "node scripts/import-brief.mjs",
     "validate": "node scripts/validate-data.mjs",
-    "build:all": "node scripts/build.mjs --all"
+    "build:all": "node scripts/build.mjs --all",
+    "build:proto": "node scripts/build.mjs --proto"
   },
   "devDependencies": {
     "@phosphor-icons/core": "^2.1.1",

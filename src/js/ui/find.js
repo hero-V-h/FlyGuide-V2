@@ -114,7 +114,7 @@ function renderFindList(){
   var list = document.getElementById('find-list'), inp = document.getElementById('find-input');
   var q = FIND.q.trim();
   if (!q){ list.hidden = true; inp.setAttribute('aria-expanded', 'false'); inp.removeAttribute('aria-activedescendant'); return; }
-  var icon = { species: 'fish', country: 'globe', region: 'map', water: 'water', town: 'pin' };
+  var icon = { species: 'fish', country: 'globe', region: 'map', water: 'water', town: 'pin', page: 'grid' };
   list.innerHTML = FIND.items.length ? FIND.items.map(function(e, i){
     return '<li role="option" id="find-opt-' + i + '" class="find-opt' + (i === FIND.active ? ' active' : '') + '" aria-selected="' + (i === FIND.active) + '" onpointerdown="event.preventDefault()" onclick="findPick(' + i + ')">' + ic(icon[e.kind]) + '<span class="t"><b>' + esc(e.label) + '</b><span>' + esc(e.sub) + '</span></span><span class="find-kind">' + FIND_KIND[e.kind] + '</span></li>';
   }).join('') : '<li class="find-none" role="presentation">Nothing found for “' + esc(q) + '”. Try a fish (tigerfish, trout), a country, a region or a water.</li>';

@@ -252,3 +252,18 @@ The HTML file grew about 60 KB, because JSON inside a JavaScript string needs es
 - The POPIA addendum and ECTA clause are drafts pending legal review.
 
 See [docs/v21-tables.md](docs/v21-tables.md) for the coordinate table, flagged records, rules to re-verify and advisories to re-check.
+
+## Proto-FlyGuide (prototype)
+
+A second shell over the same data and engine, to try a quieter layout. The app itself is unchanged.
+Build it with `npm run build:proto` (output `dist/Proto-FlyGuide.html` and `.artifact.html`).
+
+- **Source:** `src/proto/index.html` (shell), `proto.css` (added after `styles.css`) and `proto.js` (loaded just before `init.js`, extends the shared functions). Forms, sheets and legal text are pulled from `src/index.html` by their section comments, so they stay in step.
+- **Navigation:** no More menu. A sidebar lists all 11 features on wide screens; phones have five tabs (Map, Pick a fly, Flies, Guide, Log) with sub-tabs. Alerts, theme, what's new, account and legal share one menu.
+- **Map:** fills the screen, with one panel (a draggable sheet on phones) that holds waters, season and shortcuts for the place shown. The place name appears once and still says Africa unless a region is open. One finger pans and the wheel zooms.
+- **Search:** on every screen, and also finds tools and Learn sections.
+- **Pick a fly, rigs, tippet:** results show on arrival and follow the form. Less used conditions sit under More conditions.
+- **Long lists:** flies, species, rules and operators show one line each until opened. Learn on a phone went from 21,435 to 1,358 px, Rules from 25,218 to 8,318 px, Fly box from 9,700 to 2,539 px.
+- **Shared code touched:** `FEATURE.mapFull` and `FEATURE.proto` switches in `map.js` and `log.js` (off in the app), and one icon name in `find.js`.
+- **Known, in the app only:** fly photos never load there, because the hidden images are marked `loading="lazy"`. The prototype loads them when a card is opened.
+- **Tests:** `tests/proto.spec.ts`, including one that checks both builds give the same picks for the same conditions.

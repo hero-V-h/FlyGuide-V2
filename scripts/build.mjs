@@ -8,6 +8,7 @@
 //   npm run build -- --phase=2     southern Africa launch build → dist/FlyGuide_v21_phase2.html
 //   npm run build -- --all         all three phases
 //   npm run build -- --dev         readable output
+//   npm run build:proto            Proto-FlyGuide, the decluttered prototype → dist/Proto-FlyGuide.html (src/proto)
 // Before bundling it applies the §12 corrections, re-imports the brief and validates the data.
 import fs from 'node:fs';
 import path from 'node:path';
@@ -21,10 +22,12 @@ const r = (p) => path.join(ROOT, p);
 const read = (p) => fs.readFileSync(r(p), 'utf8');
 const DEV = process.argv.includes('--dev');
 // One app: the default build carries all of Africa (phase 3). Phases 1 and 2 remain as staged launch builds (§21).
+// The prototype is the full app (phase 3 data and engine) in another shell: src/proto
+const PROTO = process.argv.includes('--proto');
 const phaseArg = (process.argv.find((a) => a.startsWith('--phase=')) || '--phase=3').split('=')[1];
-const PHASES = process.argv.includes('--all') ? [1, 2, 3] : [Number(phaseArg)];
+const PHASES = PROTO ? [3] : process.argv.includes('--all') ? [1, 2, 3] : [Number(phaseArg)];
 if (!PHASES.every((p) => [1, 2, 3].includes(p))) throw new Error('--phase must be 1, 2 or 3');
-const OUT_NAME = (p) => p === 3 ? 'dist/FlyGuide_v21.html' : `dist/FlyGuide_v21_phase${p}.html`;
+const OUT_NAME = (p) => PROTO ? 'dist/Proto-FlyGuide.html' : p === 3 ? 'dist/FlyGuide_v21.html' : `dist/FlyGuide_v21_phase${p}.html`;
 const BUILD_DATE = new Date().toISOString().slice(0, 10);
 
 // ── Data pipeline: corrections → brief import → validation (fails the build on any error) ──
@@ -38,7 +41,7 @@ const PHOSPHOR = {
   caret: 'caret-down', back: 'arrow-left', arrow: 'arrow-right', plus: 'plus', minus: 'minus', x: 'x', lock: 'lock',
   pin: 'map-pin', cloud: 'cloud-sun', moon: 'moon', water: 'waves', gauge: 'gauge', sun: 'sun', link: 'link',
   ruler: 'ruler', chart: 'chart-bar', chat: 'chat-circle', calendar: 'calendar-blank', info: 'info', bolt: 'lightning',
-  scroll: 'scroll', fish: 'fish', print: 'printer', crosshair: 'crosshair', warning: 'warning', globe: 'globe-hemisphere-east', camera: 'camera', trash: 'trash', check: 'check', sparkle: 'sparkle', shield: 'shield-check', search: 'magnifying-glass'
+  scroll: 'scroll', fish: 'fish', print: 'printer', crosshair: 'crosshair', warning: 'warning', globe: 'globe-hemisphere-east', camera: 'camera', trash: 'trash', check: 'check', user: 'user-circle', sparkle: 'sparkle', shield: 'shield-check', search: 'magnifying-glass'
 };
 function sprite() {
   let s = '<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><defs>\n';
@@ -75,6 +78,7 @@ const ORDER = [
   'src/js/ui/water-card.js', 'src/js/ui/tackle-card.js', 'src/js/ui/operator-card.js', 'src/js/ui/country-list.js', 'src/js/ui/map.js', 'src/js/ui/find.js', 'src/js/ui/rules.js', 'src/js/ui/permit-wallet.js',
   'src/js/ui/consent.js', 'src/js/ui/my-data.js', 'src/js/ui/whats-new.js', 'src/js/ui/theme.js', 'src/js/ui/init.js'
 ];
+if (PROTO) ORDER.splice(ORDER.indexOf('src/js/ui/init.js'), 0, 'src/proto/proto.js');
 // Build-time inputs that are not part of the bundle
 const BUILD_ONLY = new Set(['src/data/corrections.js']);
 // Every src/js and src/config file must be listed, so nothing is silently left out
@@ -161,7 +165,7 @@ const imgBlocks = [
 
 const africa = africaFor(P);
 const NAMES = ALL_ISO.map((c) => ({ iso: c.iso2, phase: c.phase, names: [c.name.replace(/ \(.*\)$/, '').replace(/ & /, ' and '), ...(ALIASES[c.iso2] || [])] }));
-const featuresJs = `var COUNTRY_NAMES = ${JSON.stringify(NAMES)};\nvar PHASE = ${P};\nvar BUILD_DATE = '${BUILD_DATE}';\nvar FEATURE = ${JSON.stringify({ africaView: true, homeLevel: P === 1 ? 'country' : 'africa', saltwater: true, whatsNew: true, permitWallet: true })};\nvar ROLLOUT_DEFAULT = ${JSON.stringify(ROLLOUT_FOR[P])};\n`;
+const featuresJs = `var COUNTRY_NAMES = ${JSON.stringify(NAMES)};\nvar PHASE = ${P};\nvar BUILD_DATE = '${BUILD_DATE}';\nvar FEATURE = ${JSON.stringify({ africaView: true, homeLevel: P === 1 ? 'country' : 'africa', saltwater: true, whatsNew: true, permitWallet: true, ...(PROTO ? { proto: true, mapFull: true } : {}) })};\nvar ROLLOUT_DEFAULT = ${JSON.stringify(ROLLOUT_FOR[P])};\n`;
 let app = '';
 for (const f of ORDER) {
   const code = f === '@hero' ? heroJs : f === '@map' ? mapJs : f === '@africa' ? africa.js : f === '@features' ? featuresJs : read(f);
@@ -176,15 +180,32 @@ const shim = (await esbuild.transform(read('src/js/storage-shim.js'), { loader: 
 // Topographic contour texture, generated (see scripts/contours.mjs) and used as a CSS mask
 // --topo is a larger sheet for the page background, so lines stay fine on wide screens
 const contourCss = ':root{--contours:url("' + contourDataUri({ seed: 11 }) + '");--topo:url("' + contourDataUri({ w: 1600, h: 1000, seed: 23, nx: 120, ny: 76, count: 30, hillCount: 28 }) + '")}\n';
-const css = (await esbuild.transform(contourCss + read('src/styles.css'), { loader: 'css', minify: !DEV, target: ['chrome100', 'safari15', 'firefox100'] })).code;
+const css = (await esbuild.transform(contourCss + read('src/styles.css') + (PROTO ? read('src/proto/proto.css') : ''), { loader: 'css', minify: !DEV, target: ['chrome100', 'safari15', 'firefox100'] })).code;
 
 const safeScript = (s) => s.replace(/<\/script/gi, '<\\/script').replace(/<!--/g, '<\\!--');
 const headScripts =
   '<script>' + safeScript(shim.trim()) + '</script>';   // Chart.js loads on demand when Stats opens (log.js)
 
 let html = read('src/index.html');
+if (PROTO) {
+  // The prototype's shell pulls every unchanged screen from src/index.html by its section
+  // comment, so forms, sheets and legal text stay in step with the app.
+  const src = html, section = (name) => {
+    const from = src.indexOf(`<!-- ═══ ${name} ═══ -->`);
+    if (from < 0) throw new Error('Prototype: no section ' + name);
+    const next = src.indexOf('<!-- ═══', from + 10), end = next < 0 ? src.indexOf('<!--BUILD:app-script-->') : next;
+    return src.slice(from, end).replace(/<footer[\s\S]*?<\/footer>\s*<\/div>\s*<\/main>/, '').trim();
+  };
+  html = read('src/proto/index.html').replace('<!--FROM:head-->', () => src.slice(src.indexOf('<meta charset'), src.indexOf('</head>')).trim())
+    .replace(/<!--FROM:([A-Z ]+)-->/g, (_, name) => section(name));
+  const swap = (a, b) => { if (!html.includes(a)) throw new Error('Prototype: text not found: ' + a); html = html.replace(a, b); };
+  swap('</svg></span><span>FlyGuide</span></div>', '</svg></span><span>Proto-FlyGuide</span></div>');
+  swap('Four regions. One guide in your pocket.', 'Fly fishing across Africa, in one guide.');
+  swap("Fly picks weighted to today's water, local venue notes and hatch calendars for Dullstroom, the Drakensberg, the Eastern Cape Highlands and the Cape streams.", 'See the waters, the rules and the right fly for today. Sign in for every region, or look around Dullstroom first.');
+  html = html.replace(/content="FlyGuide"\/>/, 'content="Proto-FlyGuide"/>');
+}
 // Title and meta follow the phase (§10)
-const TITLE = P === 1 ? 'FlyGuide · South African fly fishing guide' : 'FlyGuide · African fly fishing guide';
+const TITLE = PROTO ? 'Proto-FlyGuide' : P === 1 ? 'FlyGuide · South African fly fishing guide' : 'FlyGuide · African fly fishing guide';
 const DESC = P === 1 ? 'Condition weighted fly recommendations, venue guides, hatch calendars, rules and a satellite map for South Africa\'s trout, yellowfish, tigerfish and estuary waters.' : 'Condition weighted fly recommendations, rules and a satellite map for fly fishing across Africa: trout, yellowfish, tigerfish and saltwater flats.';
 html = html.replace(/<title>[^<]*<\/title>/, `<title>${TITLE}</title>`)
   .replace(/<meta name="description" content="[^"]*"\/>/, `<meta name="description" content="${DESC}"/>`)
@@ -216,12 +237,12 @@ let art = html
   .replace(/^<!DOCTYPE html>\s*/i, '')
   .replace(/<html[^>]*>\s*/i, '').replace(/<\/html>\s*$/i, '')
   .replace(/<head>\s*/i, '').replace(/<\/head>\s*/i, '')
-  .replace(/<body>\s*/i, '').replace(/<\/body>\s*/i, '')
+  .replace(/<body[^>]*>\s*/i, '').replace(/<\/body>\s*/i, '')
   .replace(/<meta charset="UTF-8"\/>\s*/i, '')
   .replace(/<meta name="viewport"[^>]*>\s*/i, '')
-  .replace(/<title>[^<]*<\/title>/i, '<title>' + (P === 3 ? 'FlyGuide' : P === 2 ? 'FlyGuide Southern Africa' : 'FlyGuide South Africa') + '</title>\n'
+  .replace(/<title>[^<]*<\/title>/i, '<title>' + (PROTO ? 'Proto-FlyGuide' : P === 3 ? 'FlyGuide' : P === 2 ? 'FlyGuide Southern Africa' : 'FlyGuide South Africa') + '</title>\n'
     + '<meta name="claude:search" content="A fly fishing guide app on a satellite map: pick a country and region, see its waters, and get fly recommendations for the day. Search for a fish or a place to fly the map there. It also has a fly box, hatch calendars, rules and permits, and a catch log. Similar to an angling atlas or trip planner.">\n'
-    + '<script>document.documentElement.lang="en-ZA"</script>');
+    + '<script>document.documentElement.lang="en-ZA"' + (PROTO ? ';document.body&&document.body.classList.add("proto")' : '') + '</script>');
 for (const t of ['<html', '<head>', '<body', 'name="viewport"']) if (art.toLowerCase().includes(t.toLowerCase())) throw new Error('Artifact variant still contains ' + t);
 fs.writeFileSync(ART, art);
 }
@@ -245,5 +266,5 @@ const reports = [];
 for (const P of PHASES) reports.push(await buildPhase(P));
 const prev = fs.existsSync(r('dist/build-report.json')) ? JSON.parse(read('dist/build-report.json')) : {};
 const all = Array.isArray(prev.phases) ? prev.phases.filter((x) => !PHASES.includes(x.phase)) : [];
-fs.writeFileSync(r('dist/build-report.json'), JSON.stringify({ built: BUILD_DATE, phases: [...all, ...reports].sort((a, b) => a.phase - b.phase) }, null, 2));
+if (!PROTO) fs.writeFileSync(r('dist/build-report.json'), JSON.stringify({ built: BUILD_DATE, phases: [...all, ...reports].sort((a, b) => a.phase - b.phase) }, null, 2));
 if (reports.some((x) => x.overBudget)) { console.error('Over budget (§3). STOP §24: propose options.'); process.exit(1); }

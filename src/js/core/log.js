@@ -181,10 +181,11 @@ function renderStatsBase() {
  var c2 = document.getElementById('chart-flies');
  if (c2) { chartFlies = new Chart(c2.getContext('2d'),{type:'bar',data:{labels:flyLabels,datasets:[{data:flyCData,backgroundColor:palette,borderRadius:4}]},options:{indexAxis:'y',plugins:{legend:{display:false}},scales:{x:{beginAtZero:true,ticks:{color:cssVar('--ink-3'),font:{family:'Archivo',size:12}},grid:{color:cssVar('--border')}},y:{ticks:{color:cssVar('--ink-3'),font:{family:'Archivo',size:12}},grid:{display:false}}}}}); }
  var rCounts = {Dullstroom:0,'KwaZulu-Natal':0,'Eastern Cape':0,'Cape Streams':0};
- for (var i=0;i<catchEntries.length;i++){var rn=catchEntries[i].region||'Unknown';if(rCounts[rn]!==undefined)rCounts[rn]++;}
+ for (var i=0;i<catchEntries.length;i++){var rn=catchEntries[i].region||'Unknown';if(rCounts[rn]!==undefined)rCounts[rn]++;else if(FEATURE.proto)rCounts[rn]=1;}
+ if (FEATURE.proto) for (var z in rCounts) if (!rCounts[z]) delete rCounts[z];
  if (chartRegions) chartRegions.destroy();
  var c3 = document.getElementById('chart-regions');
- if (c3) { chartRegions = new Chart(c3.getContext('2d'),{type:'doughnut',data:{labels:Object.keys(rCounts),datasets:[{data:Object.values(rCounts),backgroundColor:palette.slice(0,4),borderWidth:0}]},options:{plugins:{legend:{position:'bottom',labels:{color:cssVar('--ink-2'),font:{family:'Archivo',size:13},padding:14}}}}}); }
+ if (c3) { chartRegions = new Chart(c3.getContext('2d'),{type:'doughnut',data:{labels:Object.keys(rCounts),datasets:[{data:Object.values(rCounts),backgroundColor:FEATURE.proto?palette:palette.slice(0,4),borderWidth:0}]},options:{plugins:{legend:{position:'bottom',labels:{color:cssVar('--ink-2'),font:{family:'Archivo',size:13},padding:14}}}}}); }
 }
 
 // Chart.js (cdnjs) loads the first time Stats has something to chart, not on every visit

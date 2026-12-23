@@ -336,7 +336,7 @@ function placeLabels(){
   var obstacles = [{ x0: W - 16 - Z.w - g, y0: 0, x1: W, y1: 16 + Z.h + g }, { x0: 0, y0: 0, x1: 16 + C.w + g, y1: 16 + C.h + g }, { x0: 0, y0: H - 44, x1: W, y1: H }];
   // the footer chrome as drawn (hint, credits, scale bar)
   var sr = document.getElementById('map-stage').getBoundingClientRect();
-  document.querySelectorAll('#map-stage .map-foot .map-hint, #map-stage .map-foot .map-attr, #map-stage .scalebar').forEach(function(el){
+  document.querySelectorAll('#map-stage .map-foot .map-hint, #map-stage .map-foot .map-attr, #map-stage .scalebar, [data-map-cover]').forEach(function(el){
     var r = el.getBoundingClientRect(); if (!r.width || getComputedStyle(el).opacity === '0') return;
     obstacles.push({ x0: r.left - sr.left - 4, y0: r.top - sr.top - 4, x1: r.right - sr.left + 4, y1: r.bottom - sr.top + 4 });
   });
@@ -509,15 +509,17 @@ function bindMapGestures(){
   var hintDone = function(){ document.getElementById('map-stage').classList.add('used'); };
   ['pointerdown', 'wheel'].forEach(function(t){ st.addEventListener(t, function(e){ if (t === 'wheel' && !(e.ctrlKey || e.metaKey)) return; if (!e.target.closest('button,a')) hintDone(); }, { passive: true }); });
   st.addEventListener('pointerdown', function(e){
-    if (e.target.closest('button,a')) return;
+    // on a full-screen map a drag may start on a name or a pin; without movement it is still a tap
+    var onMark = !!FEATURE.mapFull && !!e.target.closest('.mk');
+    if (e.target.closest('button,a') && !onMark) return;
     if (ids().length >= 2) return;                      // ignore extra touches mid gesture
     if (!ids().length) moved = 0;
-    var touchAtHome = e.pointerType === 'touch' && !st.classList.contains('zoomed');
+    var touchAtHome = e.pointerType === 'touch' && !FEATURE.mapFull && !st.classList.contains('zoomed');
     MAP.pointers[e.pointerId] = { x: e.clientX, y: e.clientY };
     var n = ids().length;
     if (n === 1){ if (touchAtHome) return; last = { x: e.clientX, y: e.clientY }; moved = 0; }
     if (n === 2){ var a = MAP.pointers[ids()[0]], b = MAP.pointers[ids()[1]]; pinch = { d: Math.hypot(a.x - b.x, a.y - b.y) || 1, s: MAP.cam.s }; last = null; }
-    try { st.setPointerCapture(e.pointerId); } catch(err) {}
+    if (!onMark || n === 2) try { st.setPointerCapture(e.pointerId); } catch(err) {}
     stopFlight();
   });
   // Pointer moves are coalesced: the latest position is applied once per animation frame
@@ -535,7 +537,7 @@ function bindMapGestures(){
       zoomAt((a.x + b.x) / 2 - r.left, (a.y + b.y) / 2 - r.top, target / MAP.cam.s);
     } else if (last && list.length === 1){
       var p = MAP.pointers[list[0]], dx = p.x - last.x, dy = p.y - last.y; moved += Math.abs(dx) + Math.abs(dy);
-      if (moved > 3) st.classList.add('dragging');
+      if (moved > 3 && !st.classList.contains('dragging')){ st.classList.add('dragging'); if (FEATURE.mapFull) try { st.setPointerCapture(+list[0]); } catch(err) {} }
       MAP.cam = clampCam({ x: MAP.cam.x - dx / MAP.cam.s, y: MAP.cam.y - dy / MAP.cam.s, s: MAP.cam.s });
       last = { x: p.x, y: p.y }; renderMap();
     }
@@ -545,12 +547,12 @@ function bindMapGestures(){
     delete MAP.pointers[e.pointerId];
     var n = ids().length;
     if (n < 2) pinch = null;
-    if (n === 1 && !(e.pointerType === 'touch' && !st.classList.contains('zoomed'))){ var p = MAP.pointers[ids()[0]]; last = { x: p.x, y: p.y }; }
+    if (n === 1 && !(e.pointerType === 'touch' && !FEATURE.mapFull && !st.classList.contains('zoomed'))){ var p = MAP.pointers[ids()[0]]; last = { x: p.x, y: p.y }; }
     if (!n){ last = null; st.classList.remove('dragging'); if (MAP.mode === 'africa' && moved > 3) placeLabels(); }
   }
   st.addEventListener('pointerup', end); st.addEventListener('pointercancel', end);
   st.addEventListener('wheel', function(e){
-    if (!(e.ctrlKey || e.metaKey)) return;   // plain scroll keeps scrolling the page
+    if (!FEATURE.mapFull && !(e.ctrlKey || e.metaKey)) return;   // plain scroll keeps scrolling the page
     e.preventDefault();
     var r = st.getBoundingClientRect();
     zoomAt(e.clientX - r.left, e.clientY - r.top, Math.exp(-e.deltaY * 0.0022));
