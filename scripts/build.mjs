@@ -219,7 +219,9 @@ let art = html
   .replace(/<body>\s*/i, '').replace(/<\/body>\s*/i, '')
   .replace(/<meta charset="UTF-8"\/>\s*/i, '')
   .replace(/<meta name="viewport"[^>]*>\s*/i, '')
-  .replace(/<title>[^<]*<\/title>/i, '<title>' + (P === 3 ? 'FlyGuide' : P === 2 ? 'FlyGuide Southern Africa' : 'FlyGuide South Africa') + '</title>\n<script>document.documentElement.lang="en-ZA"</script>');
+  .replace(/<title>[^<]*<\/title>/i, '<title>' + (P === 3 ? 'FlyGuide' : P === 2 ? 'FlyGuide Southern Africa' : 'FlyGuide South Africa') + '</title>\n'
+    + '<meta name="claude:search" content="A fly fishing guide app on a satellite map: pick a country and region, see its waters, and get fly recommendations for the day. Search for a fish or a place to fly the map there. It also has a fly box, hatch calendars, rules and permits, and a catch log. Similar to an angling atlas or trip planner.">\n'
+    + '<script>document.documentElement.lang="en-ZA"</script>');
 for (const t of ['<html', '<head>', '<body', 'name="viewport"']) if (art.toLowerCase().includes(t.toLowerCase())) throw new Error('Artifact variant still contains ' + t);
 fs.writeFileSync(ART, art);
 }
