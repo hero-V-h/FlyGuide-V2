@@ -640,6 +640,26 @@ function setCrumb(){
   }
   document.getElementById('map-hint').textContent = MAP.mode !== 'africa' && MAP.mode !== 'country' ? 'Tap a numbered pin for details.' : 'Drag to pan. Pinch or hold Ctrl and scroll to zoom.';
   chipCache = null;
+  updatePlace();
+}
+// The header pill and the Explore eyebrow name the selected region, with its sub-region under it.
+// With no region selected they say Africa (or, inside a country, the country).
+function updatePlace(){
+  var pill = document.querySelector('.region-pill'), lbl, sub, tag;
+  if (MAP.mode === 'africa'){
+    var n = visibleCountries().length;
+    lbl = 'Africa'; sub = 'Choose a country'; tag = 'Africa · ' + n + (n === 1 ? ' country' : ' countries');
+  } else if (MAP.mode === 'country'){
+    var rn = visibleRegionsOf(MAP.country).length;
+    lbl = countryName(MAP.country); sub = 'Africa · choose a region'; tag = lbl + (rn ? ' · ' + rn + (rn === 1 ? ' region' : ' regions') : '');
+  } else {
+    var k = MAP.mode;
+    lbl = REGION_META[k].short; sub = LEGACY_KEYS.indexOf(k) > -1 ? REGION_META[k].sub : countryName(regionCountry(k)); tag = REGIONS[k].tag;
+  }
+  document.getElementById('region-pill-label').textContent = lbl;
+  document.getElementById('region-pill-sub').textContent = sub;
+  document.getElementById('hero-tag').textContent = tag;
+  pill.setAttribute('aria-label', (MAP.mode === 'africa' || MAP.mode === 'country' ? 'No region selected: ' + lbl : 'Region: ' + lbl + ', ' + sub) + '. Choose a region on the map');
 }
 
 function mapAfrica(){

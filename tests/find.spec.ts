@@ -1,14 +1,24 @@
 import { test, expect, openApp, asOwner, asGuest, waitFlight, APP, DIST } from './helpers';
 
-// The header names the region and, under it, its area or country
-test('the region pill shows the region and its sub-region', async ({ page }) => {
+// The header names the selected region and, under it, its area or country; with none selected, Africa
+test('the region pill follows the map: Africa, a country, a region with its sub-region', async ({ page }) => {
   await openApp(page, { file: APP }); await asOwner(page);
-  await expect(page.locator('#region-pill-label')).toHaveText('Dullstroom');
-  await expect(page.locator('#region-pill-sub')).toHaveText('Mpumalanga Highlands');
-  await page.evaluate(() => (window as any).setRegion('bw_panhandle', { silent: true }));
+  await expect(page.locator('#region-pill-label')).toHaveText('Africa');
+  await expect(page.locator('#hero-tag')).toHaveText(/^Africa · \d+ countries$/);
+  await page.evaluate(() => (window as any).mapCountry('BW')); await waitFlight(page);
+  await expect(page.locator('#region-pill-label')).toHaveText('Botswana');
+  await expect(page.locator('#region-pill-sub')).toContainText('Africa');
+  await page.evaluate(() => (window as any).mapRegion('bw_panhandle')); await waitFlight(page);
   await expect(page.locator('#region-pill-label')).toHaveText('Okavango Panhandle');
   await expect(page.locator('#region-pill-sub')).toHaveText('Botswana');
   await expect(page.locator('.region-pill')).toHaveAttribute('aria-label', /Okavango Panhandle, Botswana/);
+  await page.evaluate(() => (window as any).mapRegion('dullstroom')); await waitFlight(page);
+  await expect(page.locator('#region-pill-label')).toHaveText('Dullstroom');
+  await expect(page.locator('#region-pill-sub')).toHaveText('Mpumalanga Highlands');
+  await expect(page.locator('#hero-tag')).toContainText('Mpumalanga Highlands');
+  // back up to Africa: no region selected
+  await page.evaluate(() => (window as any).mapAfrica()); await waitFlight(page);
+  await expect(page.locator('#region-pill-label')).toHaveText('Africa');
   // the account button stays inside the header on a phone
   const vw = page.viewportSize()!.width;
   expect((await page.locator('#account-avatar').boundingBox())!.x + 40).toBeLessThanOrEqual(vw);

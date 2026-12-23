@@ -34,15 +34,10 @@ function setRegion(regionKey, opts){
   try { localStorage.setItem('fg_region', regionKey); } catch(e) {}
   var R = REGIONS[regionKey];
   setHero(regionKey);
-  document.getElementById('hero-tag').textContent = R.tag;
   document.getElementById('plate-name').textContent = R.name;
   document.getElementById('plate-sub').textContent = REGION_META[regionKey].sub;
   var iso = regionCountry(regionKey);
-  // the header names the region and, under it, its area (legacy regions) or its country
-  var pillSub = LEGACY_KEYS.indexOf(regionKey) > -1 ? REGION_META[regionKey].sub : countryName(iso);
-  document.getElementById('region-pill-label').textContent = REGION_META[regionKey].short;
-  document.getElementById('region-pill-sub').textContent = pillSub;
-  document.querySelector('.region-pill').setAttribute('aria-label', 'Region: ' + REGION_META[regionKey].short + ', ' + pillSub + '. Change region');
+  updatePlace();
   ['rec-eyebrow','fb-eyebrow','ha-eyebrow'].forEach(function(id){ document.getElementById(id).textContent = R.name; });
   var pr = primeRanges(R.hatch);
   document.getElementById('hp-flies').textContent = Object.keys(R.flies).length;
